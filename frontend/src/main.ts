@@ -1,11 +1,12 @@
-// Einstieg: Symbole als Paket, die Gestaltung aus dem Appkern (Leitstand, Anmeldung, Aufklappliste, Hilfe, Vorlagen),
+// Einstieg: Symbole als Paket, die Gestaltung aus dem Appkern (Leitstand, Anmeldung, Aufklappliste, Hilfe, Vorlage Flächen
+// in allen Breiten, fest über data-vorlage in index.html),
 // die der Pinnwand, dann die App.
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "appkern-oberflaeche/leitstand.css";
 import "appkern-oberflaeche/anmeldung.css";
 import "appkern-oberflaeche/auswahl.css";
 import "appkern-oberflaeche/hilfe.css";
-import "appkern-oberflaeche/vorlagen.css";
+import "appkern-oberflaeche/vorlagen-alle-breiten.css";
 import "./stil/pinnwand.css";
 import "./stil/board.css";
 import "./stil/detail.css";

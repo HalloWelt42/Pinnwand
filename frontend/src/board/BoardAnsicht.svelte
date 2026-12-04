@@ -133,7 +133,7 @@
   </div>
 </div>
 <div class="pw-werkzeuge">
-  <Suchfeld placeholder="Im Board suchen: Titel, Inhalt, Labels, Kommentare" wert={a.filter.suche} aria-label="Im Board suchen"
+  <Suchfeld placeholder="Im Board suchen" title="Sucht in Titel, Inhalt, Labels und Kommentaren" wert={a.filter.suche} aria-label="Im Board suchen"
             oninput={(e) => sucheSetzen(schluessel, e.currentTarget.value)} onkeydown={(e) => { if (e.key === "Escape") sucheSetzen(schluessel, ""); }} />
   <Hilfepunkt thema="filter" abschnitt="suche" titel="Hilfe zu Suchen und Filtern" />
   <button class="chip" class:aktiv={filterZahl > 0} aria-expanded={tafel} onclick={() => (tafel = !tafel)}

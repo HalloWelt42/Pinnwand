@@ -270,13 +270,13 @@
 .pw-kalender-block .ort { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); white-space: nowrap; }
 .pw-kalender-block.kurz { flex-direction: row; align-items: center; gap: 6px; padding-top: 0; padding-bottom: 0; }
 .pw-kalender-block.kurz .ort { display: none; }
-/* Karten und Termine tragen ihren Titel auf bis zu zwei Zeilen */
+/* Karten und Termine: Punkt, Schlüssel und Zeichen oben, der Titel ganz darunter in voller Breite der Zelle */
 .pw-kalender-eintrag.ist-karte, .pw-kalender-tag .pw-kalender-eintrag.termin { height: auto; min-height: 26px; align-items: flex-start;
                                                                             padding: 4px 6px; white-space: normal; line-height: 1.3; }
 .pw-kalender-eintrag.ist-karte .titel, .pw-kalender-tag .pw-kalender-eintrag.termin .titel {
   flex: 1 1 0; overflow-wrap: break-word; hyphens: auto; }
-.pw-kalender-tag .pw-kalender-eintrag.termin { flex-wrap: wrap; }
-.pw-kalender-tag .pw-kalender-eintrag.termin .titel { flex-basis: 100%; overflow-wrap: anywhere; }
+.pw-kalender-eintrag.ist-karte, .pw-kalender-tag .pw-kalender-eintrag.termin { flex-wrap: wrap; row-gap: 2px; }
+.pw-kalender-eintrag.ist-karte .titel, .pw-kalender-tag .pw-kalender-eintrag.termin .titel { flex-basis: 100%; overflow-wrap: break-word; }
 .pw-kalender-eintrag.ist-karte .pw-farbpunkt { margin-top: 5px; }
 .pw-kalender-eintrag.ist-karte .zeichen, .pw-kalender-tag .pw-kalender-eintrag.termin .zeichen { margin-top: 3px; }
 .pw-kalender-woche .jetzt { position: absolute; left: -3px; right: -3px; height: 2px; background: var(--akzent-flaeche); z-index: 2; }

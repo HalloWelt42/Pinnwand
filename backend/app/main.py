@@ -31,7 +31,7 @@ def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None, uh
     """`transport` und `uhr` nur für Tests (Kellerwolke und Leitstelle nachgestellt, feste Uhr). Die Sicherung des
     Appkerns (wöchentlich nach der Regel, Einstellungen, Sicherung) schreibt nach `sicherungen` (ohne Angabe neben den
     Daten: im Container /app/sicherungen)."""
-    geruest = Geruest(name="Pinnwand", kennung="pinnwand", rolle="plant Arbeit auf Boards", symbol="fa-thumbtack", farbe="#2f8f86", fassung=FASSUNG,
+    geruest = Geruest(name="Pinnwand", kennung="pinnwand", rolle="plant Arbeit auf Boards", symbol="fa-thumbtack", symbolbild="/symbol-frei.svg", farbe="#2f8f86", fassung=FASSUNG,
                       daten=daten, einstellungen=AppEinstellungen, oberflaeche=WURZEL / "frontend" / "dist",
                       push=True, sicherungen=sicherungen, transport=transport)
     ablage = KellerwolkeAblage(geruest)

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+<title>Pinnwand</title>
+<rect x="1" y="0" width="14" height="16" fill="#7d4521"/><rect x="0" y="1" width="16" height="14" fill="#7d4521"/><rect x="1" y="1" width="14" height="14" fill="#c9965a"/><rect x="2" y="2" width="5" height="5" fill="#ffe45c"/><rect x="9" y="2" width="5" height="5" fill="#ffffff"/><rect x="2" y="9" width="5" height="5" fill="#9fd0ff"/><rect x="9" y="9" width="5" height="5" fill="#ffc566"/><rect x="4" y="2" width="1" height="1" fill="#e0322a"/><rect x="11" y="2" width="1" height="1" fill="#2f7ce0"/><rect x="4" y="9" width="1" height="1" fill="#2fb35a"/><rect x="11" y="9" width="1" height="1" fill="#e0322a"/>
+</svg>

@@ -1,18 +1,12 @@
 """Was jeder Person allein gehört: ihre Ordner in der Seitenleiste (anlegen, umbenennen, löschen, ordnen, ein Board
-einsortieren) und ihr Kürzel. Ordner ordnen nur, sie tragen keine Rechte; ein gelöschter Ordner lässt seine Boards ohne
-Ordner stehen. Das Kürzel ist nur Anzeige auf Karten (Zeiten, Kommentare und Rechte hängen am Konto); nach einer
-Änderung liest die Anmeldung das Konto neu."""
+einsortieren). Ordner ordnen nur, sie tragen keine Rechte; ein gelöschter Ordner lässt seine Boards ohne Ordner stehen.
+Kürzel und Farbe einer Person setzt `konten.py`."""
 
 from __future__ import annotations
-
-import re
 
 from ..modell import Kennung, Konto, Ordner
 from .boards import anzahl, name_pruefen, neue_reihenfolge
 from .rahmen import Abgelehnt, Antwort, Anwendung, Kontext, neue_kennung
-
-#: Kürzel einer Person: ein bis drei Buchstaben, groß geschrieben
-PERSON_KUERZEL = re.compile(r"^[A-ZÄÖÜ]{1,3}$")
 
 
 class OrdnerZeile(Ordner):
@@ -119,24 +113,5 @@ class Persoenliches:
             if schon_da:
                 return f"{b.name} umsortiert"
             return f"{b.name} liegt jetzt im Ordner {ziel.name}" if ziel else f"{b.name} liegt jetzt ohne Ordner"
-
-        return await self.a.aendern(konto, arbeit)
-
-    # --- Eigenes Kürzel -----------------------------------------------------------------------------------------
-
-    async def kuerzel_setzen(self, konto: Konto, kuerzel: str) -> Antwort:
-        """Ein bis drei Buchstaben; gilt für alle sofort auf Karten, in Listen und im Board."""
-        neu = kuerzel.strip().upper()
-
-        def arbeit(k: Kontext) -> str | None:
-            if not PERSON_KUERZEL.match(neu):
-                raise Abgelehnt("Ein Kürzel hat ein bis drei Buchstaben")
-            d = k.s.lies("konten", konto.id)
-            if d is None:
-                raise Abgelehnt("Dein Konto gibt es nicht (mehr)", 404)
-            if d.get("kuerzel") == neu:
-                return None
-            k.s.schreib("konten", {**d, "kuerzel": neu})
-            return f"Dein Kürzel ist jetzt {neu}"
 
         return await self.a.aendern(konto, arbeit)

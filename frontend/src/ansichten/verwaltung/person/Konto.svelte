@@ -4,11 +4,10 @@
   // zurücksetzen oder löschen, bestätigt mit dem Namen (ohne Rückweg).
   import { modulIrgendwo } from "../../../daten/abfragen";
   import { abmelden } from "appkern-oberflaeche";
-  import { eigenesKuerzelSetzen } from "../../../daten/anwendung/boards.svelte";
   import { ICH } from "../../../daten/ich";
   import { konto } from "../../../daten/stand.svelte";
   import Person from "../../../board/Person.svelte";
-  import { kontoLoeschen, kontoZuruecksetzen } from "../../../daten/anwendung/konten.svelte";
+  import { aussehenSetzen, kontoLoeschen, kontoZuruecksetzen } from "../../../daten/anwendung/konten.svelte";
   import Endgueltig from "../../../teile/Endgueltig.svelte";
   import { Hilfepunkt } from "appkern-oberflaeche";
 
@@ -25,7 +24,7 @@
 
   async function kuerzelSetzen(e: Event): Promise<void> {
     const feld = e.currentTarget as HTMLInputElement;
-    await eigenesKuerzelSetzen(feld.value);
+    await aussehenSetzen(ICH, { kuerzel: feld.value });
     feld.value = ich.kuerzel;
   }
 </script>

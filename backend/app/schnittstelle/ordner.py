@@ -1,5 +1,5 @@
 """Wege an dem, was der Person allein gehört: Ordner (anlegen, ordnen, umbenennen, löschen, ein Board einsortieren),
-das eigene Kürzel und das eigene Konto (zurücksetzen, löschen; andere Konten nur als Besitzer der App). Feste Pfade
+Kürzel und Farbe und das Konto (zurücksetzen, löschen samt Vorschau der Folgen; andere Konten nur als Besitzer der App). Feste Pfade
 stehen vor denen mit Kennung."""
 
 from __future__ import annotations
@@ -8,7 +8,8 @@ from fastapi import APIRouter, Depends
 from pydantic import Field
 
 from ..anwendung.rahmen import Antwort
-from ..modell import Kennung, Konto, Modell
+from ..anwendung.konten import Kontofolgen
+from ..modell import Farbe, Kennung, Konto, Modell
 from .boards import Name, Reihenfolge
 from .zugriff import Zugriff
 
@@ -25,8 +26,11 @@ class Bestaetigung(Modell):
     bestaetigung: str
 
 
-class Kuerzel(Modell):
-    kuerzel: str
+class Aussehen(Modell):
+    #: ein bis drei Buchstaben, eindeutig unter den Personen; ohne Angabe bleibt es
+    kuerzel: str | None = None
+    #: ohne Angabe bleibt sie
+    farbe: Farbe | None = None
 
 
 def router(z: Zugriff) -> APIRouter:
@@ -61,8 +65,12 @@ def router(z: Zugriff) -> APIRouter:
     async def loeschen_konto(konto_id: Kennung, e: Bestaetigung, konto: Konto = Depends(ich)) -> Antwort:
         return await tun(d.konten.zuruecksetzen(konto, konto_id, e.bestaetigung, loeschen=True))
 
-    @r.post("/ich/kuerzel", response_model=Antwort)
-    async def kuerzel(e: Kuerzel, konto: Konto = Depends(ich)) -> Antwort:
-        return await tun(d.persoenlich.kuerzel_setzen(konto, e.kuerzel))
+    @r.get("/konten/{konto_id}/folgen", response_model=Kontofolgen)
+    async def folgen(konto_id: Kennung, loeschen: bool = False, konto: Konto = Depends(ich)) -> Kontofolgen:
+        return await tun(d.konten.folgen(konto, konto_id, loeschen=loeschen))
+
+    @r.post("/konten/{konto_id}/aussehen", response_model=Antwort)
+    async def aussehen(konto_id: Kennung, e: Aussehen, konto: Konto = Depends(ich)) -> Antwort:
+        return await tun(d.konten.aussehen_setzen(konto, konto_id, kuerzel=e.kuerzel, farbe=e.farbe))
 
     return r

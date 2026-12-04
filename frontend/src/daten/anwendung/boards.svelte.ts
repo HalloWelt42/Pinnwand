@@ -319,8 +319,3 @@ export async function ordnerOrdnen(ids: Kennung[]): Promise<boolean> {
 export function ordnerSetzen(boardId: Kennung, ordnerId: Kennung, stelle?: number): Promise<boolean> {
   return schicken(`/boards/${boardId}/ordner`, { ordner: ordnerId || null, stelle: ordnerId ? stelle ?? null : null });
 }
-
-/** Eigenes Kürzel (nur Anzeige auf Karten; Zeiten, Kommentare und Rechte hängen am Konto) */
-export function eigenesKuerzelSetzen(kuerzel: string): Promise<boolean> {
-  return schicken("/ich/kuerzel", { kuerzel });
-}

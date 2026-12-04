@@ -55,14 +55,18 @@ async def test_besitzer_loescht_ein_konto(pw: Pinnwand):
     await abgelehnt(pw, "bert", "/konten/1/entfernen", {"bestaetigung": "anna"}, 403,
                     "Andere Konten setzt nur der Besitzer der App zurück oder löscht sie")
     a = await ok(pw, "anna", "/konten/2/entfernen", {"bestaetigung": "bert"})
-    assert a["meldung"] == "Konto bert gelöscht: aus 1 Board ausgetragen"
+    assert a["meldung"] == "Konto bert gelöscht: aus 1 Board ausgetragen, Zugang zur App entzogen"
     assert await konto(pw, "anna", "2") is None
     assert [m["kellerwolke"] for m in (await pw.stand("anna"))["boards"][0]["mitglieder"]] == ["anna"]
     await abgelehnt(pw, "anna", "/konten/2/entfernen", {"bestaetigung": "bert"}, 404, "Dieses Konto gibt es nicht (mehr)")
-    # meldet bert sich wieder an, ist er neu und ohne Boards
-    s = await pw.stand("bert")
-    assert s["boards"] == [] and (await konto(pw, "bert", "2"))["fassung"] == 1
     assert haus["id"] in {b["id"] for b in await zeilen(pw, "boards")}
+    # sein Zugang ist entzogen (HELF-339): bert kommt nicht mehr hinein, bis ihn jemand wieder einlädt
+    assert "bert" not in pw.app.state.geruest.einstellungen.stand.weitere_konten
+    assert (await pw.anmelden("bert")).status_code == 403
+    await ok(pw, "anna", f"/boards/{haus['id']}/mitglieder", {"kellerwolke": "bert"})
+    assert (await pw.anmelden("bert")).status_code == 200
+    s = await pw.stand("bert")                                        # wieder angemeldet, ist er neu
+    assert [b["id"] for b in s["boards"]] == [haus["id"]] and (await konto(pw, "bert", "2"))["fassung"] == 1
 
 
 async def test_einziger_besitzer_gibt_den_besitz_weiter(pw: Pinnwand):
@@ -73,3 +77,50 @@ async def test_einziger_besitzer_gibt_den_besitz_weiter(pw: Pinnwand):
     [b] = (await pw.stand("bert"))["boards"]
     assert b["id"] == haus["id"] and [(m["kellerwolke"], m["rolle"]) for m in b["mitglieder"]] == [("bert", "besitzer")]
     assert (await pw.stand("anna"))["boards"] == []
+
+
+async def test_folgen_vorher_zeigen(pw: Pinnwand):
+    """Die Vorschau rechnet wie die Tat (HELF-339): welche Boards gehen, aus welchen das Konto geht, wer den Besitz
+    übernimmt, an welchen offenen Karten die Zuständigkeit wegfällt, was ihm allein gehört und ob der Zugang geht."""
+    haus = await mit_bert(pw)                                         # anna allein Besitzerin, bert Mitglied
+    werk = await pw.board("anna", "Werkstatt", "WERK")                # anna allein
+    await pw.karte("anna", werk, "Hobeln")
+    await pw.karte("anna", werk, "Schleifen")
+    c = await pw.karte("anna", haus, "Fenster")
+    await ok(pw, "anna", f"/karten/{c['id']}/bearbeiten", {"felder": {"zustaendig": ["1"]}})
+    await direkt(pw, "zeiteintraege", zeit("z-a", "1", haus["id"]))
+    r = await pw.get("bert", "/konten/1/folgen")
+    assert (r.status_code, r.json()["detail"]) == (403, "Andere Konten setzt nur der Besitzer der App zurück oder löscht sie")
+    f = (await pw.get("anna", "/konten/1/folgen")).json()
+    assert [(b["kuerzel"], b["karten"]) for b in f["boardsWeg"]] == [("WERK", 2)]
+    assert [(b["kuerzel"], b["frei"], b["besitzAn"]) for b in f["boardsRaus"]] == [("HAUS", [c["schluessel"]], "bert")]
+    assert f["eigenes"] == [{"was": "Zeiteintrag", "anzahl": 1}] and f["sekunden"] == 60
+    assert f["zugangEntzogen"] is None and not f["loeschen"]
+    # bert löschen: anna besitzt die App, bert steht unter Weitere Konten
+    f = (await pw.get("anna", "/konten/2/folgen", params={"loeschen": True})).json()
+    assert f["boardsWeg"] == [] and [b["besitzAn"] for b in f["boardsRaus"]] == [None] and f["zugangEntzogen"] == "bert"
+    # und die Tat folgt ihr
+    a = await ok(pw, "anna", "/konten/1/zuruecksetzen", {"bestaetigung": "anna"})
+    assert a["meldung"] == "Konto anna zurückgesetzt: 1 Board gelöscht, aus 1 Board ausgetragen"
+    assert [(m["kellerwolke"], m["rolle"]) for m in (await pw.stand("bert"))["boards"][0]["mitglieder"]] == [("bert", "besitzer")]
+
+
+async def test_kuerzel_eindeutig_und_farbe(pw: Pinnwand):
+    """Kürzel sind eindeutig unter den Personen, die Ablehnung nennt ein freies; die Farbe wählt jede Person selbst, Kürzel
+    und Farbe anderer setzt nur der Besitzer der App (HELF-339)."""
+    await mit_bert(pw)
+    assert [k["kuerzel"] for k in (await pw.stand("anna"))["konten"]] == ["AN", "BE"]
+    await abgelehnt(pw, "bert", "/konten/2/aussehen", {"kuerzel": "an"}, 409, "AN hat schon anna; frei wäre etwa BER")
+    await abgelehnt(pw, "bert", "/konten/1/aussehen", {"farbe": "rose"}, 403, "Kürzel und Farbe anderer setzt nur der Besitzer der App")
+    a = await ok(pw, "bert", "/konten/2/aussehen", {"farbe": "rose", "kuerzel": "bk"})
+    assert a["meldung"] == "Dein Kürzel ist jetzt BK, Deine Farbe ist jetzt Rose" and a["rueckgaengig"]
+    a = await ok(pw, "anna", "/konten/2/aussehen", {"kuerzel": "BB"})
+    assert a["meldung"] == "bert hat jetzt das Kürzel BB"
+    assert [(k["kuerzel"], k["farbe"]) for k in (await pw.stand("anna"))["konten"]][1] == ("BB", "rose")
+    assert (await pw.post("anna", "/konten/1/aussehen", {"farbe": "lila"})).status_code == 422
+
+
+async def test_neues_konto_bekommt_freies_kuerzel(pw: Pinnwand):
+    await ok(pw, "anna", "/konten/1/aussehen", {"kuerzel": "BE"})
+    await mit_bert(pw)
+    assert [k["kuerzel"] for k in (await pw.stand("anna"))["konten"]] == ["BE", "BER"]

@@ -38,9 +38,18 @@ MODUL_NAMEN = {
 
 
 class Zugang(Protocol):
-    """Wer die App nutzen darf. Eingeladene Kontonamen werden freigeschaltet; entzogen wird nie selbsttätig."""
+    """Wer die App nutzen darf. Eingeladene Kontonamen werden freigeschaltet; entzogen wird nur, wenn ihr Konto gelöscht
+    wird."""
 
     async def freischalten(self, namen: Iterable[str]) -> None: ...
+
+    async def entziehen(self, name: str) -> bool:
+        """Nimmt den Kontonamen aus den freigeschalteten; False, wenn er dort nicht stand."""
+        ...
+
+    def freigeschaltet(self) -> list[str]:
+        """Die Kontonamen, die die App außer ihrem Besitzer nutzen dürfen."""
+        ...
 
     def besitzer(self) -> str | None:
         """Der Kontoname, dem der App-Schlüssel gehört (Besitzer der App); None, solange die App nicht eingerichtet ist."""

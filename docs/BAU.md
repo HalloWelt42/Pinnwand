@@ -43,7 +43,7 @@ tools/probebetrieb.py  das Backend mit der nachgestellten Kellerwolke der Tests,
   Stand), nie still überschrieben (Konflikt im Kartendetail, M-55).
 - Personen sind Konten der Kellerwolke. Eingeladen wird per Kontoname der Kellerwolke: das Mitglied steht mit diesem
   Namen im Board, der Name kommt in die Einstellung "Weitere Konten" des Gerüsts (über die Schnittstelle `Zugang`;
-  entzogen wird dort nur von Hand), beim ersten Anmelden entsteht das Konto der Pinnwand mit Kennung, Name und Kürzel,
+  entzogen wird er, wenn das Konto gelöscht wird, sonst von Hand), beim ersten Anmelden entsteht das Konto der Pinnwand mit Kennung, Name und Kürzel,
   und wartende Einladungen gelten ab dann mit der Kennung.
 
 ## 3. Eine Änderung

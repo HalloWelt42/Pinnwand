@@ -119,7 +119,7 @@ Besitzer; nach der Anmeldung zeigt die Pinnwand Heute und "Live verbunden" im Fu
 
 Andere Personen kommen über ein Board dazu: in den Einstellungen des Boards unter Mitglieder per Kontoname der
 Kellerwolke einladen. Die Einladung trägt den Namen unter Einstellungen, App und Verbindungen, Weitere Konten ein; ab dann darf die Person
-sich anmelden und sieht das Board. Entzogen wird der Zugang dort nur von Hand.
+sich anmelden und sieht das Board. Entzogen wird der Zugang, wenn ihr Konto in der Pinnwand gelöscht wird, sonst von Hand.
 
 Probe: die eingeladene Person meldet sich an und sieht das Board in der Seitenleiste.
 

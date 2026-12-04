@@ -59,8 +59,9 @@ Unter **Wie du erscheinst**:
 
 - **Name**: kommt aus der Kellerwolke. Dort änderst du ihn, dann gilt er für alle eigenen Apps.
 - **Kürzel**: ein bis drei Buchstaben, die im Kreis auf Karten, in Listen und im Board für dich stehen. Tippe das neue
-  Kürzel ein und verlasse das Feld; es gilt sofort für alle. Das Kürzel ist nur Anzeige: Zeiten, Kommentare und Rechte
-  hängen an deinem Konto, nicht am Kürzel.
+  Kürzel ein und verlasse das Feld; es gilt sofort für alle. Jedes Kürzel gibt es nur einmal: ist es vergeben, nennt die
+  Meldung, wer es hat, und ein freies. Das Kürzel ist nur Anzeige: Zeiten, Kommentare und Rechte hängen an deinem Konto,
+  nicht am Kürzel.
 - **Kennung**: fest; an ihr erkennt dich jedes Board.
 
 Wochenstunden, Urlaub und Bundesland gehören zu deinem Zeitkonto unter **Arbeitszeit** (siehe
@@ -150,7 +151,8 @@ Den Reiter **Konten** sieht nur, wem die App gehört (der App-Schlüssel der Pin
 jedes Konto der Pinnwand mit Kürzel, Namen in der Kellerwolke und wie viele Boards ihr teilt. Je Konto:
 
 - **Zurücksetzen**: wie unter [Konto](hilfe:einstellungen/konto) beschrieben, für dieses Konto.
-- **Löschen**: ebenso, und das Konto verschwindet; ist die Person gerade angemeldet, meldet ihre Pinnwand sie ab.
+- **Löschen**: ebenso, und das Konto verschwindet; ist die Person gerade angemeldet, meldet ihre Pinnwand sie ab. Ihr
+  Name geht dabei aus **Weitere Konten**: sie kommt erst wieder hinein, wenn jemand sie neu zu einem Board einlädt.
 
 Beides geht ohne Rückweg; zur Sicherheit tippst du den Namen des Kontos ein. Wer sich überhaupt anmelden darf, steht
 unter **App und Verbindungen**, Gruppe **Zugang**, **Weitere Konten**.

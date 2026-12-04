@@ -425,15 +425,15 @@ async def test_ordner(pw: Pinnwand):
     await ok(pw, "bert", f"/boards/{haus['id']}/ordner", {"ordner": eigen["id"]})       # Rechte im Board braucht es nicht
 
 
-# --- Eigenes Kürzel ----------------------------------------------------------------------------------------------
+# --- Kürzel und Farbe ----------------------------------------------------------------------------------------------
 
 async def test_eigenes_kuerzel(pw: Pinnwand):
-    a = await ok(pw, "anna", "/ich/kuerzel", {"kuerzel": " ab "})
+    a = await ok(pw, "anna", "/konten/1/aussehen", {"kuerzel": " ab "})
     assert a["meldung"] == "Dein Kürzel ist jetzt AB" and a["rueckgaengig"]
     assert "1" not in pw.app.state.dienste.konten._bekannt                           # die Anmeldung liest neu
     assert (await pw.stand("anna"))["konten"][0]["kuerzel"] == "AB"
     assert pw.app.state.dienste.konten._bekannt["1"].kuerzel == "AB"
-    assert (await ok(pw, "anna", "/ich/kuerzel", {"kuerzel": "AB"}))["geaendert"] == []
-    assert (await ok(pw, "anna", "/ich/kuerzel", {"kuerzel": "Öz"}))["meldung"] == "Dein Kürzel ist jetzt ÖZ"
+    assert (await ok(pw, "anna", "/konten/1/aussehen", {"kuerzel": "AB"}))["geaendert"] == []
+    assert (await ok(pw, "anna", "/konten/1/aussehen", {"kuerzel": "Öz"}))["meldung"] == "Dein Kürzel ist jetzt ÖZ"
     for falsch in ("", "ABCD", "A1"):
-        await abgelehnt(pw, "anna", "/ich/kuerzel", {"kuerzel": falsch}, 400, "Ein Kürzel hat ein bis drei Buchstaben")
+        await abgelehnt(pw, "anna", "/konten/1/aussehen", {"kuerzel": falsch}, 400, "Ein Kürzel hat ein bis drei Buchstaben")

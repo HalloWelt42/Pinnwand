@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from ..modell import MODULE_DA, Board, Kennung, Konto, Mitglied, Rolle
+from ..modell import MODULE_DA, Board, Karte, Kennung, Konto, Mitglied, Rolle
 from ..regeln.board import modul_von, spalte_von
 from ..vorlagen import ALLE_RECHTE
 from .aufbau import karten_des_boards
@@ -56,6 +56,22 @@ def einziger_besitzer(b: Board, m: Mitglied) -> bool:
     return m.rolle == BESITZER and len(besitzer(b)) == 1
 
 
+def nachfolger(b: Board, m: Mitglied) -> Mitglied | None:
+    """Wer den Besitz übernimmt, wenn `m` als einziger Besitzer geht: das nächste angemeldete Mitglied; None, wenn `m`
+    nicht einziger Besitzer ist oder niemand sonst angemeldet ist."""
+    if not einziger_besitzer(b, m):
+        return None
+    return next((x for x in b.mitglieder if x.konto and x.konto != m.konto), None)
+
+
+def offene_zustaendigkeiten(k: Kontext, b: Board, konto: Kennung) -> list[Karte]:
+    """Karten des Boards in offenen Spalten, für die das Konto zuständig ist; beim Austragen fällt es dort weg."""
+    def offen(c: Karte) -> bool:
+        spalte = spalte_von(b, c.spalte)
+        return not (spalte and spalte.erledigt)
+    return [c for c in karten_des_boards(k, b) if konto in c.zustaendig and offen(c)]
+
+
 def austragen(k: Kontext, b: Board, m: Mitglied) -> int:
     """Nimmt ein angemeldetes Mitglied aus dem Board (das Board speichert der Aufrufer): sein Timer dort bucht, an offenen
     Karten fällt seine Zuständigkeit weg, aus Serien und Terminen des Boards und aus seinen Ordnern geht es heraus.
@@ -64,14 +80,11 @@ def austragen(k: Kontext, b: Board, m: Mitglied) -> int:
     name = mitglied_name(k, m)
     b.mitglieder = [x for x in b.mitglieder if x.kellerwolke != m.kellerwolke]
     zeiterfassung.timer_im_board_beenden(k, b.id, m.konto)
-    frei = 0
-    for c in karten_des_boards(k, b):
-        spalte = spalte_von(b, c.spalte)
-        if m.konto in c.zustaendig and not (spalte and spalte.erledigt):
-            c.zustaendig = [x for x in c.zustaendig if x != m.konto]
-            vermerken(k, c, f"hat {name} als zuständig entfernt")
-            speichern(k, c)
-            frei += 1
+    frei = offene_zustaendigkeiten(k, b, m.konto)
+    for c in frei:
+        c.zustaendig = [x for x in c.zustaendig if x != m.konto]
+        vermerken(k, c, f"hat {name} als zuständig entfernt")
+        speichern(k, c)
     for d in k.s.alle("serien", "board=?", (b.id,)):
         if m.konto in d.get("teilnehmer", []):
             k.s.schreib("serien", {**d, "teilnehmer": [x for x in d["teilnehmer"] if x != m.konto]})
@@ -82,7 +95,7 @@ def austragen(k: Kontext, b: Board, m: Mitglied) -> int:
     for d in k.s.alle("ordner", "konto=?", (m.konto,)):
         if b.id in d.get("boards", []):
             k.s.schreib("ordner", {**d, "boards": [x for x in d["boards"] if x != b.id]})
-    return frei
+    return len(frei)
 
 
 class Mitglieder:

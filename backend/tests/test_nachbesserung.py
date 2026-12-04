@@ -23,7 +23,7 @@ async def test_rueckgaengig_trotz_gelesenem_hinweis(pw: Pinnwand):
 
 async def test_konto_nach_rueckgaengig_neu_gelesen(pw: Pinnwand):
     konten = pw.app.state.dienste.konten
-    a = await ok(pw, "anna", "/ich/kuerzel", {"kuerzel": "AX"})
+    a = await ok(pw, "anna", "/konten/1/aussehen", {"kuerzel": "AX"})
     await pw.stand("anna")
     assert konten._bekannt["1"].kuerzel == "AX"
     await ok(pw, "anna", f"/rueckgaengig/{a['rueckgaengig']}")

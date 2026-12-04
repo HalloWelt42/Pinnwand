@@ -1,5 +1,6 @@
 """Probebetrieb: das Backend mit der nachgestellten Kellerwolke und Leitstelle der Tests (backend/tests/nachgestellt.py),
-eingerichtet und bereit zum Anmelden als anna, bert oder cora (Passwort "geheim"); die Leitstelle antwortet mit
+eingerichtet und bereit zum Anmelden als anna, bert oder cora (Passwort "geheim"), anna mit einem Beispielboard PROBE samt
+Zeiterfassung und Karten; die Leitstelle antwortet mit
 Beispielen in der verlangten Form, die Transkription hat ein Telefonat, die Vertonung spricht stille Sätze (cora
 darf beide nicht nutzen). Für die Prüfung der echten Oberfläche ohne echte
 Zugangsdaten; die Daten liegen in einem eigenen Ordner.
@@ -27,6 +28,25 @@ from nachgestellt import (  # noqa: E402
 )
 
 
+#: Karten des Beispielboards: Titel, Spalte (Stelle in der Vorlage), fällig
+BEISPIELKARTEN = [("Erste Aufgabe", 0, None), ("Zweite Aufgabe mit Termin", 0, "2026-12-20"), ("In Arbeit", 1, None)]
+
+
+def beispielboard(basis: str, kopf: dict[str, str]) -> None:
+    """Legt für anna ein Board mit Zeiterfassung und Karten an, solange sie keins hat: Ohne Board fehlen der
+    Ansichtsprüfung Board, Karte, Liste, Kalender, Zeitachse, Archiv und Einstellungen des Boards, und die Wege der
+    Module (etwa /zeiten am Telefon) gibt es nicht."""
+    stand = httpx.get(f"{basis}/stand", headers=kopf).json()
+    if stand["boards"]:
+        return
+    httpx.post(f"{basis}/boards", headers=kopf, json={"vorlage": stand["vorlagen"][0]["id"], "name": "Probe", "kuerzel": "PROBE"}).raise_for_status()
+    board = httpx.get(f"{basis}/stand", headers=kopf).json()["boards"][0]
+    httpx.post(f"{basis}/boards/{board['id']}/module/zeiterfassung", headers=kopf, json={"an": True}).raise_for_status()
+    for titel, stelle, faellig in BEISPIELKARTEN:
+        httpx.post(f"{basis}/boards/{board['id']}/karten", headers=kopf,
+                   json={"titel": titel, "spalte": board["spalten"][stelle]["id"], "faellig": faellig}).raise_for_status()
+
+
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument("--daten", type=Path, required=True)
@@ -44,6 +64,7 @@ def main() -> None:
             token = httpx.post(f"{basis}/anmeldung", json={"kennung": "anna", "passwort": PASSWORT}).json()["token"]
             httpx.patch(f"{basis}/einstellungen", headers={"X-Kellerwolke-Sitzung": token},
                         json={"werte": LEITSTELLE_EINRICHTUNG | TRANSKRIPTION_EINRICHTUNG | VORLESEN_EINRICHTUNG}).raise_for_status()
+            beispielboard(basis, {"X-Kellerwolke-Sitzung": token})
             break
         except httpx.HTTPError:
             time.sleep(0.1)

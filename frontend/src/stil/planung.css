@@ -287,6 +287,11 @@
 
 /* eigene Fläche, rollt in beide Richtungen; Kopf oben und Namen links bleiben stehen */
 .pw-zeitachse-raum { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: var(--r3); background: var(--bereich); }
+/* Schmale Fenster: die Zeitachse wächst mit ihren Zeilen und rollt nur seitlich, senkrecht rollt die Seite; ein Rollfeld in
+   beide Richtungen wäre eine zweite Hauptfläche neben der Seite */
+@media (max-width: 1000px) {
+  .pw-planung-raum.pw-zeitachse, .pw-zeitachse .pw-planung-haupt, .pw-zeitachse-raum { flex: none; }
+}
 .pw-zeitachse-flaeche { position: relative; min-height: 100%; }
 .pw-zeitachse-kopf { position: sticky; top: 0; z-index: 4; display: flex; background: var(--bereich); box-shadow: 0 1px 0 var(--rand); }
 .pw-zeitachse-kopf .ecke { position: sticky; left: 0; z-index: 5; width: var(--name); flex: none; display: flex; align-items: flex-end;

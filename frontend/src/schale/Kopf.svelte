@@ -68,7 +68,7 @@
   {#if timer && timerKarte}
     <div class="pw-laeuft" class:angehalten={!timer.seit} title={timer.seit ? "Dein Timer läuft (eine Karte zur Zeit)" : "Dein Timer ist angehalten"}>
       <i class="fa-solid {timer.seit ? 'fa-circle-play pw-akzent' : 'fa-circle-pause'}"></i>
-      <span class="titel"><span class="pw-schluessel">{timerKarte.schluessel}</span> {timerKarte.titel}</span>
+      <span class="titel" title="{timerKarte.schluessel} {timerKarte.titel}"><span class="pw-schluessel">{timerKarte.schluessel}</span> {timerKarte.titel}</span>
       <span class="zeit">{dauer(zeitDerKarte(timerKarte.id), true)}</span>
       {#if timer.seit}
         <button class="pw-timer laeuft" title="Anhalten: die Sitzung wird gebucht, fortsetzen geht später" onclick={anhalten}><i class="fa-solid fa-pause"></i></button>

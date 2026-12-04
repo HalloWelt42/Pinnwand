@@ -35,9 +35,9 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 .pw-uebersicht-zeile {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--a3);
   padding: var(--a2) var(--a3); background: var(--karte); border-radius: var(--r2); border: 1px solid transparent;
-  box-shadow: 0 1px 0 var(--rand);
+ 
 }
-.pw-uebersicht-zeile.laeuft { border-color: color-mix(in srgb, var(--akzent-flaeche) 55%, transparent); }
+.pw-uebersicht-zeile.laeuft { border-color: transparent; background: color-mix(in srgb, var(--akzent-flaeche) 14%, var(--karte)); }
 .pw-uebersicht-zeile .inhalt { min-width: 0; display: flex; flex-direction: column; gap: var(--a1); }
 .pw-uebersicht-zeile .titel, .pw-uebersicht-termin .titel { color: var(--text); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
 .pw-uebersicht-zeile .titel:hover, .pw-uebersicht-termin .titel:hover { color: var(--akzent); }
@@ -47,7 +47,7 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 
 /* Abhaken: runder Knopf, das Häkchen wird beim Überfahren grün */
 .pw-uebersicht-haken {
-  width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  width: var(--pw-h-mittel); height: var(--pw-h-mittel); flex: none; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
   background: transparent; border: 2px solid var(--rand-stark); color: var(--text-3);
   transition: background var(--schnell), border-color var(--schnell), color var(--schnell);
 }
@@ -58,7 +58,7 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 .pw-uebersicht-laeuft {
   display: flex; align-items: center; gap: var(--a2) var(--a4); flex-wrap: wrap; padding: var(--a2) var(--a3) var(--a2) var(--a4);
   border-radius: var(--r3); background: color-mix(in srgb, var(--akzent-flaeche) var(--toenung), transparent);
-  border: 1px solid color-mix(in srgb, var(--akzent-flaeche) 45%, transparent);
+  border: 1px solid transparent;
 }
 .pw-uebersicht-laeuft .symbol { color: var(--akzent); font-size: var(--titel); }
 .pw-uebersicht-laeuft .was { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; }
@@ -70,13 +70,13 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 .pw-uebersicht-laeuft .zeit { font-family: var(--schrift-zahl); font-size: var(--titel); font-weight: 700; color: var(--akzent); min-width: 0; }
 .pw-uebersicht-laeuft .knoepfe { display: flex; flex-wrap: wrap; gap: var(--a2); }
 /* angehalten: nichts läuft, darum ohne Bernstein */
-.pw-uebersicht-laeuft.angehalten { background: var(--bereich); border-color: var(--rand-stark); }
+.pw-uebersicht-laeuft.angehalten { background: var(--bereich); border-color: transparent; }
 .pw-uebersicht-laeuft.angehalten .symbol, .pw-uebersicht-laeuft.angehalten .zeit { color: var(--text-2); }
 
 /* Termin */
 .pw-uebersicht-termin {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--a3);
-  padding: var(--a2) var(--a3); background: var(--karte); border-radius: var(--r2); box-shadow: 0 1px 0 var(--rand);
+  padding: var(--a2) var(--a3); background: var(--karte); border-radius: var(--r2);
 }
 .pw-uebersicht-termin .wann { display: flex; flex-wrap: wrap; gap: 0 var(--a2); font-family: var(--schrift-zahl); font-size: var(--klein); color: var(--text-2); line-height: 1.3; }
 .pw-uebersicht-termin .wann b { color: var(--text); font-weight: 600; }
@@ -87,13 +87,13 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 .pw-uebersicht-filter { margin-bottom: 0; }
 .pw-uebersicht-hinweis {
   display: grid; grid-template-columns: 136px minmax(0, 1fr) auto auto; align-items: center; gap: var(--a2) var(--a3);
-  padding: var(--a2) var(--a3); border-radius: var(--r2); background: var(--karte); box-shadow: 0 1px 0 var(--rand);
+  padding: var(--a2) var(--a3); border-radius: var(--r2); background: var(--karte);
   border: 1px solid transparent;
 }
-.pw-uebersicht-hinweis.neu { background: color-mix(in srgb, var(--info) 9%, var(--karte)); border: 1px solid color-mix(in srgb, var(--info) 35%, transparent); }
+.pw-uebersicht-hinweis.neu { background: color-mix(in srgb, var(--info) 9%, var(--karte)); border: 1px solid transparent; }
 .pw-uebersicht-hinweis:not(.neu) .text { font-weight: 500; color: var(--text-2); }
 .pw-uebersicht-hinweis .art {
-  display: inline-flex; align-items: center; gap: var(--a2); height: 30px; padding: 0 var(--a2); border-radius: var(--r1); justify-self: start;
+  display: inline-flex; align-items: center; gap: var(--a2); height: var(--pw-h-klein); padding: 0 var(--a2); border-radius: var(--r1); justify-self: start;
   font-size: var(--marke); font-weight: 700; white-space: nowrap;
   background: color-mix(in srgb, var(--f, var(--stahl)) var(--toenung), transparent); color: var(--f, var(--stahl));
 }
@@ -119,11 +119,11 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 .pw-uebersicht-sammel.aktiv { background: color-mix(in srgb, var(--akzent-flaeche) 8%, var(--bereich)); }
 .pw-uebersicht-sammel .anzahl { display: inline-flex; align-items: center; gap: var(--a2); flex-wrap: wrap; color: var(--text); font-weight: 600; }
 .pw-uebersicht-sammel .anzahl .schwach { font-weight: 500; }
-.pw-uebersicht-sammel select.eingabe { height: 36px; font-size: var(--klein); }
+.pw-uebersicht-sammel select.eingabe { height: var(--pw-h-mittel); font-size: var(--klein); }
 .pw-uebersicht-sammel .rechts { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--a2); align-items: center; }
 /* Zuweisen mit der gemeinsamen Personenwahl (schwebend), schmal in der Leiste */
 .pw-uebersicht-person { width: 250px; max-width: 100%; }
-.pw-uebersicht-person .suche { height: 36px; font-size: var(--klein); }
+.pw-uebersicht-person .suche { height: var(--pw-h-mittel); font-size: var(--klein); }
 
 .pw-uebersicht-tabelle { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--bereich); border-radius: var(--r3); }
 .pw-uebersicht-liste td { background: var(--bereich); white-space: nowrap; }
@@ -167,7 +167,7 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 /* ═══ Archiv ═══════════════════════════════════════════════════════════════════════════════════════════════ */
 
 .pw-uebersicht-suchzeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--a2); }
-.pw-uebersicht-suchzeile .suche { max-width: 520px; height: 40px; }
+.pw-uebersicht-suchzeile .suche { max-width: 520px; height: var(--pw-h-gross); }
 .pw-uebersicht-archiv { background: var(--bereich); border-radius: var(--r3); }
 .pw-uebersicht-archiv tbody tr { cursor: pointer; }
 .pw-uebersicht-archiv td.karte-zelle a { color: var(--text); font-weight: 600; overflow-wrap: break-word; }

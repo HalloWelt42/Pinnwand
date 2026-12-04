@@ -9,13 +9,13 @@
 .pw-boardkopf .pfad { font-size: var(--klein); color: var(--text-3); width: 100%; margin-top: calc(-1 * var(--a2)); display: flex; gap: var(--a2); align-items: center; flex-wrap: wrap; }
 .pw-boardkopf .rechts { margin-left: auto; display: flex; gap: var(--a2); align-items: center; flex-wrap: wrap; }
 .pw-werkzeuge { display: flex; align-items: center; gap: var(--a2); flex-wrap: wrap; padding: 0 var(--a6) var(--a3); }
-.pw-werkzeuge .suche { flex: 1 1 200px; min-width: 160px; max-width: 360px; height: 40px; }
+.pw-werkzeuge .suche { flex: 1 1 200px; min-width: 160px; max-width: 360px; height: var(--pw-h-gross); }
 .pw-werkzeuge .rechts { margin-left: auto; display: flex; gap: var(--a2); align-items: center; flex-wrap: wrap; }
 /* Verschieben pausiert: ein Klick setzt Suche, Filter, Personen und Sortierung zurück; ohne Sperre hält es nur den Platz */
 .pw-pausiert.frei { visibility: hidden; }
 .pw-pausiert {
-  display: inline-flex; align-items: center; gap: var(--a2); height: 36px; padding: 0 var(--a3); border-radius: var(--r2); cursor: pointer;
-  border: 1px solid color-mix(in srgb, var(--info) 35%, transparent); background: color-mix(in srgb, var(--info) var(--toenung), transparent);
+  display: inline-flex; align-items: center; gap: var(--a2); height: var(--pw-h-mittel); padding: 0 var(--a3); border-radius: var(--r2); cursor: pointer;
+  border: 1px solid transparent; background: color-mix(in srgb, var(--info) var(--toenung), transparent);
   color: var(--info); font-size: var(--klein); font-weight: 600;
 }
 .pw-pausiert:hover { border-color: var(--info); }
@@ -29,9 +29,9 @@
 }
 .pw-filtertafel-zeile { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .pw-filtertafel-zeile .etikett { width: 96px; flex: none; }
-.pw-filtertafel-zeile .chip { height: 32px; }
+.pw-filtertafel-zeile .chip { height: var(--pw-h-mittel); }
 .pw-filtertafel-zeile .chip .pw-person { width: 24px; height: 24px; margin-left: -3px; }
-.pw-filtertafel-zeile .stufen button { height: 30px; }
+.pw-filtertafel-zeile .stufen button { height: var(--pw-h-klein); }
 .pw-filtertafel-fuss { display: flex; align-items: center; gap: var(--a2); flex-wrap: wrap; font-size: var(--klein); }
 .pw-filtertafel-fuss .schwach { margin-right: auto; }
 
@@ -47,13 +47,13 @@
   background: var(--bereich); border-radius: var(--r3, var(--r2));
 }
 .pw-spalte.eingeklappt { width: 52px; }
-.pw-spalte.ziel { background: color-mix(in srgb, var(--akzent-flaeche) 8%, var(--bereich)); outline: 1px dashed color-mix(in srgb, var(--akzent-flaeche) 55%, transparent); }
-.pw-spalte-gezogen { box-shadow: var(--schatten-schwebend); outline: 1px solid color-mix(in srgb, var(--akzent-flaeche) 60%, transparent); }
+.pw-spalte.ziel { background: color-mix(in srgb, var(--akzent-flaeche) 16%, var(--bereich)); }
+.pw-spalte-gezogen { box-shadow: var(--schatten-schwebend); }
 .pw-spalte-kopf { display: flex; align-items: center; gap: var(--a2); padding: var(--a3) var(--a3) var(--a2); }
-.pw-spalte-kopf .name { font-weight: 700; font-size: var(--gross); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pw-spalte-kopf .name { font-weight: 700; font-size: var(--gross); min-width: 0; overflow-wrap: anywhere; }
 .pw-spalte-kopf .rechts { margin-left: auto; display: flex; align-items: center; gap: 2px; }
-.pw-spalte-kopf .knopf.symbol.klein { width: 32px; height: 32px; }
-.pw-spalte-griff { display: inline-grid; place-items: center; width: 20px; height: 28px; margin-right: -4px; flex: none; color: var(--text-3); cursor: grab; border-radius: var(--r1); }
+.pw-spalte-kopf .knopf.symbol.klein { width: var(--pw-h-mittel); height: var(--pw-h-mittel); }
+.pw-spalte-griff { display: inline-grid; place-items: center; width: 20px; height: var(--pw-h-klein); margin-right: -4px; flex: none; color: var(--text-3); cursor: grab; border-radius: var(--r1); }
 .pw-spalte-griff:hover { color: var(--text); background: var(--karte-2); }
 /* Grenze: dünner Füllbalken unter dem Kopf in der Farbe der Spalte, Bernstein genau an der Grenze, rot darüber */
 .pw-grenzbalken { height: 4px; margin: -4px var(--a3) 4px; border-radius: 2px; background: var(--mulde); overflow: hidden; flex: none; }
@@ -61,7 +61,7 @@
 .pw-grenzbalken.voll > span { background: var(--akzent-flaeche); }
 .pw-grenzbalken.ueber > span { background: var(--gefahr); }
 .pw-spalte-leiste { display: flex; align-items: center; gap: var(--a2); padding: 0 var(--a3) var(--a2); font-size: var(--klein); color: var(--text-3); min-height: 34px; }
-.pw-spalte-leiste select.eingabe { height: 34px; font-size: var(--klein); min-width: 0; }
+.pw-spalte-leiste select.eingabe { height: var(--pw-h-mittel); font-size: var(--klein); min-width: 0; }
 .pw-spalte-geladen { margin-left: auto; font-family: var(--schrift-zahl); white-space: nowrap; }
 .pw-spalte-karten { flex: 1; min-height: 60px; overflow-y: auto; overflow-x: clip; padding: 2px var(--a2) var(--a2); display: flex; flex-direction: column; gap: var(--a2); }
 .pw-spalte-fuss { padding: var(--a2); display: flex; flex-direction: column; gap: var(--a2); }
@@ -83,11 +83,11 @@
 
 /* Platzhalter beim Ziehen: das Element des Schattens blendet die Bibliothek aus, der gestrichelte Platz darin bleibt */
 .pw-schatten { visibility: visible; }
-.pw-karte.platzhalter.pw-schatten { min-height: 64px; align-items: center; justify-content: center; color: var(--text-3); font-size: var(--klein); cursor: default; }
-.pw-strich.pw-schatten { height: 14px; background: transparent; border: 1px dashed color-mix(in srgb, var(--f, var(--stahl)) 80%, transparent); }
+.pw-karte.platzhalter.pw-schatten { min-height: 64px; align-items: center; justify-content: flex-start; color: var(--text-3); font-size: var(--klein); cursor: default; }
+.pw-strich.pw-schatten { height: 14px; background: transparent; border: 1px solid transparent; }
 .pw-spalten-platz { background: transparent; }
-.pw-spalten-platz .pw-schatten { flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: var(--a2); border-radius: var(--r3);
-                                 border: 1px dashed var(--rand-stark); color: var(--text-3); font-size: var(--klein); }
+.pw-spalten-platz .pw-schatten { flex: 1; margin: 0; display: flex; align-items: center; justify-content: flex-start; gap: var(--a2); border-radius: var(--r3);
+                                 border: 1px solid transparent; color: var(--text-3); font-size: var(--klein); }
 
 /* Menü einer Spalte: schwebt in der Spalte unter dem Kopf */
 /* Sortierung einer Spalte (HELF-50): kleines Symbol im Kopf, darunter die Auswahl */
@@ -95,7 +95,7 @@
 .pw-sortierwahl-liste {
   position: absolute; top: calc(100% + 4px); right: 0; z-index: 7; width: 240px; max-width: calc(100vw - 32px);
   display: flex; flex-direction: column; gap: 2px; padding: var(--a2);
-  background: var(--karte); border: 1px solid var(--rand-stark); border-radius: var(--r3); box-shadow: var(--schatten-schwebend);
+  background: var(--karte); border: 0; border-radius: var(--r3); box-shadow: var(--schatten-schwebend);
 }
 .pw-sortierwahl-liste button {
   display: flex; align-items: center; gap: var(--a2); min-height: 40px; padding: 0 var(--a3); border: 0; border-radius: var(--r2);
@@ -108,10 +108,10 @@
 .pw-spaltenmenue {
   position: absolute; top: 48px; left: var(--a2); right: var(--a2); z-index: 6; max-height: calc(100% - 56px); overflow-y: auto;
   display: flex; flex-direction: column; gap: var(--a3); padding: var(--a3); outline: 0;
-  background: var(--karte); border: 1px solid var(--rand-stark); border-radius: var(--r3); box-shadow: var(--schatten-schwebend);
+  background: var(--karte); border: 0; border-radius: var(--r3); box-shadow: var(--schatten-schwebend);
 }
 .pw-spaltenmenue-feld { display: flex; flex-direction: column; gap: var(--a1); min-width: 0; }
-.pw-spaltenmenue-feld > .eingabe { width: 100%; height: 36px; }
+.pw-spaltenmenue-feld > .eingabe { width: 100%; height: var(--pw-h-mittel); }
 .pw-spaltenmenue-feld .pw-verwaltung-zahl { justify-content: flex-start; }
 .pw-spaltenmenue-befehle { display: flex; flex-direction: column; gap: 2px; padding-top: var(--a2); border-top: 1px solid var(--rand); }
 .pw-spaltenmenue-befehle .knopf { justify-content: flex-start; width: 100%; }
@@ -119,15 +119,15 @@
 .pw-spaltenmenue .wahl { gap: var(--a2); margin-top: var(--a2); }
 .pw-spaltenmenue .wahl label { position: relative; padding: var(--a2) var(--a3); background: var(--karte); }
 .pw-spaltenmenue .wahl input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-.pw-spaltenmenue .wahl label:has(input:focus-visible) { outline: 2px solid color-mix(in srgb, var(--akzent-flaeche) 70%, transparent); outline-offset: 2px; }
-.pw-spaltenmenue .wahl select.eingabe { display: block; width: 100%; height: 36px; margin: var(--a1) 0; }
+.pw-spaltenmenue .wahl label:has(input:focus-visible) { background: var(--fokus-flaeche); }
+.pw-spaltenmenue .wahl select.eingabe { display: block; width: 100%; height: var(--pw-h-mittel); margin: var(--a1) 0; }
 .pw-spaltenmenue-warnung { color: var(--warn); }
 .pw-spaltenmenue-warnung i { margin-right: var(--a1); }
 
 /* Neue Spalte am Ende des Streifens */
 .pw-neue-spalte { width: 280px; flex: none; display: flex; flex-direction: column; gap: var(--a2); }
 .pw-neue-spalte-flaeche { display: flex; flex-direction: column; gap: var(--a2); padding: var(--a3); background: var(--bereich); border-radius: var(--r3);
-                          border: 1px solid color-mix(in srgb, var(--akzent-flaeche) 55%, transparent); }
+                          border: 1px solid transparent; }
 .pw-neue-spalte-flaeche .zeile-knoepfe { display: flex; gap: var(--a2); flex-wrap: wrap; }
 .pw-neue-spalte-flaeche .hinweistext { font-size: var(--marke); color: var(--text-3); }
 
@@ -135,20 +135,21 @@
 .pw-karte {
   position: relative; background: var(--karte); border-radius: var(--r2); padding: var(--a3);
   display: flex; flex-direction: column; gap: var(--a2); cursor: pointer;
-  box-shadow: 0 1px 0 var(--rand); border: 1px solid transparent;
+  border: 1px solid transparent;
   transition: background var(--schnell), border-color var(--schnell);
 }
 .pw-karte:hover { background: var(--karte-2); }
-.pw-karte.offen { border-color: color-mix(in srgb, var(--akzent-flaeche) 60%, transparent); }
+.pw-karte.offen { border-color: transparent; background: color-mix(in srgb, var(--akzent-flaeche) 14%, var(--karte)); }
 .pw-karte.idee { background: color-mix(in srgb, var(--flieder) 7%, var(--karte)); }
-.pw-karte.gezogen { box-shadow: var(--schatten-schwebend); transform: rotate(1.5deg); border-color: color-mix(in srgb, var(--akzent-flaeche) 55%, transparent); }
-.pw-karte.mitgezogen { outline: 1px dashed color-mix(in srgb, var(--akzent-flaeche) 60%, transparent); outline-offset: 2px; }
-.pw-karte.platzhalter { background: transparent; border: 1px dashed var(--rand-stark); box-shadow: none; min-height: 78px; }
-.pw-karte.geaendert { border-color: color-mix(in srgb, var(--info) 55%, transparent); }
+.pw-karte.gezogen { box-shadow: var(--schatten-schwebend); transform: rotate(1.5deg); }
+.pw-karte.mitgezogen { background: var(--wahl); }
+.pw-karte.platzhalter { background: var(--akzent-weich); border-color: transparent; min-height: 78px; }
+.pw-karte.geaendert { border-color: transparent; background: color-mix(in srgb, var(--info) 14%, var(--karte)); }
 .pw-karte .cover { height: 6px; border-radius: var(--r1); background: var(--f, var(--stahl)); margin-bottom: 2px; }
 .pw-karte .titel { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .pw-karte-auszug {
   margin: -2px 0 0; font-size: var(--klein); line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere;
+  /* gewollter Anriss der Beschreibung: zwei Zeilen, der volle Text steht in der Karte */
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 .pw-karte .labels { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -169,36 +170,36 @@
 .pw-karte-aktionen { position: absolute; top: 6px; right: 6px; z-index: 1; display: flex; gap: 4px; opacity: 0; transition: opacity var(--schnell); }
 .pw-karte:hover .pw-karte-aktionen, .pw-karte:focus-within .pw-karte-aktionen, .pw-karte.kettenquelle .pw-karte-aktionen { opacity: 1; }
 .pw-karte-aktion {
-  width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--r2); cursor: pointer;
-  border: 1px solid var(--rand-stark); background: var(--karte-2); color: var(--text-2); font-size: var(--klein);
+  width: var(--pw-h-klein); height: var(--pw-h-klein); display: grid; place-items: center; border-radius: var(--r2); cursor: pointer;
+  border: 1px solid transparent; background: var(--karte-2); color: var(--text-2); font-size: var(--klein);
 }
 .pw-karte-aktion:hover { background: var(--karte-3); color: var(--text); }
 .pw-kettengriff { cursor: grab; touch-action: none; }
-.pw-karte.kettenquelle { opacity: 0.6; border: 1px dashed var(--info); }
+.pw-karte.kettenquelle { opacity: 0.6; border: 1px solid transparent; }
 .pw-karte.kettenziel { border-color: var(--info); background: color-mix(in srgb, var(--info) 10%, var(--karte)); }
 /* die Marke folgt dem Zeiger; rechts im Fenster steht sie links davon */
 .pw-kettenmarke {
   position: fixed; z-index: 50; pointer-events: none; transform: translate(14px, 14px);
-  display: inline-flex; align-items: center; gap: var(--a2); height: 32px; padding: 0 var(--a3); border-radius: var(--r2); white-space: nowrap;
-  background: var(--karte); border: 1px dashed var(--info); color: var(--text); font-size: var(--klein); font-weight: 600; box-shadow: var(--schatten-schwebend);
+  display: inline-flex; align-items: center; gap: var(--a2); height: var(--pw-h-mittel); padding: 0 var(--a3); border-radius: var(--r2); white-space: nowrap;
+  background: var(--karte); border: 0; color: var(--text); font-size: var(--klein); font-weight: 600; box-shadow: var(--schatten-schwebend);
 }
 .pw-kettenmarke.links { transform: translate(calc(-100% - 14px), 14px); }
 .pw-kettenmarke i { color: var(--info); }
 .pw-kettenmarke.bereit { border-style: solid; background: color-mix(in srgb, var(--info) 14%, var(--karte)); }
 
 /* Marker der Karte: Gruppe (gefüllt bei geteilter Zeit), Priorität als Punkt mit Wort im Hinweis, Zeit über der Schätzung */
-.pw-gruppe { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--info) 45%, transparent); color: var(--info); }
+.pw-gruppe { background: color-mix(in srgb, var(--info) 10%, transparent); color: var(--info); }
 .pw-gruppe i { color: var(--info); }
 .pw-gruppe.geteilt { box-shadow: none; background: color-mix(in srgb, var(--info) var(--toenung), transparent); }
 /* Punkt der Priorität; die Farbe setzt prioFarbe (anzeige.ts) als --prio */
 .pw-prio { width: 10px; height: 10px; border-radius: 50%; flex: none; display: inline-block; background: var(--prio, var(--stahl)); }
-.pw-timer.ueber { color: var(--gefahr); border-color: color-mix(in srgb, var(--gefahr) 55%, transparent); }
+.pw-timer.ueber { color: var(--gefahr); border-color: transparent; background: color-mix(in srgb, var(--gefahr) 14%, var(--karte)); }
 .pw-timer.laeuft.ueber { background: var(--gefahr-flaeche); color: var(--auf-farbe); border-color: transparent; }
 .pw-timer.fremd.ueber { background: color-mix(in srgb, var(--gefahr) var(--toenung), transparent); }
 
 /* Schnelleingabe in einer Spalte */
 .pw-schnell { background: var(--karte); border-radius: var(--r2); padding: var(--a2); display: flex; flex-direction: column; gap: var(--a2);
-              border: 1px solid color-mix(in srgb, var(--akzent-flaeche) 55%, transparent); }
+              border: 1px solid transparent; }
 .pw-schnell textarea.eingabe { min-height: 64px; }
 .pw-schnell .zeile-knoepfe { display: flex; gap: var(--a2); align-items: center; flex-wrap: wrap; }
 .pw-schnell .hinweistext { font-size: var(--marke); color: var(--text-3); }
@@ -206,10 +207,10 @@
 .pw-entwurf { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--a2); align-items: center; }
 .pw-entwurf input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--violett); }
 .pw-entwurf .inhalt { display: contents; }
-.pw-entwurf .hinweistext { grid-column: 2; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pw-entwurf .hinweistext { grid-column: 2; overflow-wrap: anywhere; }
 .pw-entwurf.aus .hinweistext { opacity: 0.6; }
 
 
 /* Platzhalter beim Ziehen: hier landet die Karte, verknüpfte ziehen mit */
 .pw-karte.platzhalter.pw-ablage { align-items: flex-start; justify-content: center; gap: var(--a1); color: var(--akzent); font-size: var(--klein); cursor: default;
-                                  background: color-mix(in srgb, var(--akzent-flaeche) 6%, transparent); border-color: color-mix(in srgb, var(--akzent-flaeche) 60%, transparent); }
+                                  background: color-mix(in srgb, var(--akzent-flaeche) 6%, transparent); border-color: transparent; }

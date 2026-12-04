@@ -19,11 +19,11 @@
   <span class="pw-farbwahl-palette" role="radiogroup" aria-label={wofuer}>
     {#if keine}
       <button type="button" role="radio" aria-checked={!wert} class="kein" class:gewaehlt={!wert} title="Keine" aria-label="{wofuer}: keine"
-              onclick={() => { waehlen(undefined); offen = false; }}></button>
+              onclick={() => { waehlen(undefined); offen = false; }}>{#if !wert}<i class="fa-solid fa-check"></i>{/if}</button>
     {/if}
     {#each FARBEN as f (f)}
       <button type="button" role="radio" aria-checked={wert === f} data-farbe={f} class:gewaehlt={wert === f} title={FARBNAMEN[f]}
-              aria-label="{wofuer}: {FARBNAMEN[f]}" onclick={() => { waehlen(f); offen = false; }}></button>
+              aria-label="{wofuer}: {FARBNAMEN[f]}" onclick={() => { waehlen(f); offen = false; }}>{#if wert === f}<i class="fa-solid fa-check"></i>{/if}</button>
     {/each}
   </span>
 {/snippet}

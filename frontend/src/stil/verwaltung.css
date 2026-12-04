@@ -56,9 +56,9 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
 .pw-verwaltung-eintrag { display: flex; flex-direction: column; gap: var(--a2); min-width: 0; padding: var(--a3) var(--a4);
                          background: var(--bereich); border-radius: var(--r2); border: 1px solid transparent; }
 .bereich .pw-verwaltung-eintrag { background: var(--karte); }
-.pw-verwaltung-eintrag.gefahr { border-color: color-mix(in srgb, var(--gefahr) 45%, transparent); }
+.pw-verwaltung-eintrag.gefahr { border-color: transparent; background: color-mix(in srgb, var(--gefahr) 14%, var(--karte)); }
 .pw-verwaltung-eintrag .oben { display: flex; align-items: center; gap: var(--a2); flex-wrap: wrap; min-width: 0; }
-.pw-verwaltung-eintrag .oben .pw-verwaltung-name { flex: 1 1 200px; max-width: 420px; height: 38px; font-weight: 600; }
+.pw-verwaltung-eintrag .oben .pw-verwaltung-name { flex: 1 1 200px; max-width: 420px; height: var(--pw-h-mittel); font-weight: 600; }
 .pw-verwaltung-eintrag .oben .pw-personen { margin-left: var(--a2); }
 .pw-verwaltung-eintrag .oben > :last-child { margin-left: auto; }
 /* Angaben in festen Spalten, damit sie über alle Einträge untereinander stehen */
@@ -66,27 +66,27 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
                                   gap: var(--a2) var(--a4); padding-left: 32px; min-width: 0; }
 .pw-verwaltung-eintrag .angaben.pw-verwaltung-optionen { display: flex; flex-wrap: wrap; }
 .pw-verwaltung-eintrag .angabe { display: inline-flex; align-items: center; gap: var(--a2); flex-wrap: wrap; font-size: var(--klein); color: var(--text-2); min-width: 0; }
-.pw-verwaltung-eintrag .angabe select.eingabe { height: 36px; }
+.pw-verwaltung-eintrag .angabe select.eingabe { height: var(--pw-h-mittel); }
 /* die Symbole der Spalte (HELF-165) brauchen eine ganze Zeile */
 .pw-verwaltung-eintrag .angabe.pw-verwaltung-symbol { grid-column: 1 / -1; }
 /* die aufgeklappte Palette bricht in ihrer Angabe um, das Etikett bleibt davor */
 .pw-verwaltung-eintrag .angabe > .pw-farbwahl { flex: 1 1 0; }
 /* Labels gleich breit, damit die Namensfelder untereinander stehen */
-.pw-verwaltung-eintrag .oben > .pw-label { min-width: 96px; justify-content: center; }
-.pw-verwaltung-griff { width: 24px; height: 36px; display: inline-grid; place-items: center; flex: none; border-radius: var(--r1);
+.pw-verwaltung-eintrag .oben > .pw-label { min-width: 96px; }
+.pw-verwaltung-griff { width: 24px; height: var(--pw-h-mittel); display: inline-grid; place-items: center; flex: none; border-radius: var(--r1);
                        color: var(--text-3); cursor: grab; }
 .pw-verwaltung-griff:hover { background: var(--karte-2); color: var(--text); }
 .pw-verwaltung-artsymbol { width: 24px; text-align: center; color: var(--text-3); flex: none; }
-.pw-verwaltung-optionen .chip { height: 34px; padding-right: 2px; cursor: default; }
-.pw-verwaltung-optionen .chip .knopf.symbol.klein { width: 28px; height: 28px; }
-.pw-verwaltung-optionen .eingabe { height: 34px; width: 180px; }
+.pw-verwaltung-optionen .chip { height: var(--pw-h-mittel); padding-right: 2px; cursor: default; }
+.pw-verwaltung-optionen .chip .knopf.symbol.klein { width: var(--pw-h-klein); height: var(--pw-h-klein); }
+.pw-verwaltung-optionen .eingabe { height: var(--pw-h-mittel); width: 180px; }
 .pw-verwaltung-chips { display: flex; flex-wrap: wrap; gap: var(--a2); }
-.pw-verwaltung-fest { cursor: default; height: 30px; }
+.pw-verwaltung-fest { cursor: default; height: var(--pw-h-klein); }
 .pw-verwaltung-fest i { color: var(--text-3); }
 
 /* Rückfrage in einem Eintrag: Wahl, wohin die Karten gehen */
 .pw-verwaltung-rueckfrage .wahl { margin-top: var(--a2); }
-.pw-verwaltung-rueckfrage select.eingabe { height: 34px; margin-left: var(--a1); }
+.pw-verwaltung-rueckfrage select.eingabe { height: var(--pw-h-mittel); margin-left: var(--a1); }
 .pw-verwaltung-rueckfrage .wahl label > div > span + span { margin-top: var(--a1); }
 .pw-verwaltung-folge { margin: var(--a2) 0 0; }
 .pw-verwaltung-folge i { margin-right: var(--a2); color: var(--text-3); }
@@ -94,11 +94,11 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
 /* Wahlkarten mit verstecktem Knopf: der Kreis zeigt die Wahl, die Tastatur erreicht sie */
 .pw-verwaltung-wahl label { position: relative; }
 .pw-verwaltung-wahl input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-.pw-verwaltung-wahl label:has(input:focus-visible) { outline: 2px solid color-mix(in srgb, var(--akzent-flaeche) 70%, transparent); outline-offset: 2px; }
+.pw-verwaltung-wahl label:has(input:focus-visible) { background: var(--fokus-flaeche); }
 
 /* ═══ Tabellen: Rechte, Mitglieder, Hinweise ═════════════════════════════════════════════════════════════ */
 
-.pw-verwaltung-tabelle select.eingabe { height: 36px; max-width: 220px; }
+.pw-verwaltung-tabelle select.eingabe { height: var(--pw-h-mittel); max-width: 220px; }
 .pw-verwaltung-tabelle td.haken input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gut); vertical-align: middle; }
 /* das Schloss steht neben dem Häkchen, ohne es aus der Mitte zu schieben; die Zelle ist sein Anker, sonst hinge es am
    Rahmen außerhalb des Rollfelds und rollte nicht mit */
@@ -109,7 +109,7 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
 .pw-verwaltung-matrix tr.aus td { color: var(--text-3); }
 .pw-verwaltung-matrix tr.aus b { font-weight: 600; }
 @container tabelle (min-width: 901px) {
-  .pw-verwaltung-tabelle th.haken, .pw-verwaltung-tabelle td.haken { text-align: center; width: 150px; }
+  .pw-verwaltung-tabelle th.haken, .pw-verwaltung-tabelle td.haken { width: 150px; }
   .pw-verwaltung-tabelle td.pw-verwaltung-aktion { text-align: right; }
 }
 .pw-verwaltung-person { display: flex; align-items: center; gap: var(--a3); min-width: 0; }
@@ -124,7 +124,7 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
 .pw-verwaltung-tabelle .schalter { vertical-align: middle; }
 
 /* gewählte Person vor dem Einladen */
-.pw-verwaltung-gewaehlt { height: 40px; padding-right: 2px; }
+.pw-verwaltung-gewaehlt { height: var(--pw-h-gross); padding-right: 2px; }
 
 /* ═══ Module ═════════════════════════════════════════════════════════════════════════════════════════════ */
 
@@ -147,7 +147,7 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
 .pw-verwaltung-schritte > li { display: flex; flex-direction: column; gap: var(--a3); min-width: 0; }
 .pw-verwaltung-schritte h2 { display: flex; align-items: center; gap: var(--a3); flex-wrap: wrap; }
 .pw-verwaltung-schritte .stufen { align-self: flex-start; }
-.pw-verwaltung-nr { width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; flex: none;
+.pw-verwaltung-nr { width: var(--pw-h-klein); height: var(--pw-h-klein); border-radius: 50%; display: inline-grid; place-items: center; flex: none;
                     font-family: var(--schrift-zahl); font-size: var(--klein); font-weight: 700; background: var(--karte-2); color: var(--text-2); }
 .pw-verwaltung-nr.fertig { background: color-mix(in srgb, var(--gut) var(--toenung), transparent); color: var(--gut); }
 .pw-verwaltung-frei { font-size: var(--klein); font-weight: 500; }
@@ -159,11 +159,11 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
 .pw-verwaltung-raster > label { font-weight: 600; font-size: var(--klein); color: var(--text-2); }
 .pw-verwaltung-raster > .eingabe { width: 100%; max-width: 420px; }
 .pw-verwaltung-raster .pw-verwaltung-kuerzelfeld { width: 130px; flex: none; font-family: var(--schrift-zahl); font-weight: 700; letter-spacing: 0.06em; }
-.pw-verwaltung-kuerzelchip { height: 32px; font-family: var(--schrift-zahl); font-weight: 700; letter-spacing: 0.04em; }
+.pw-verwaltung-kuerzelchip { height: var(--pw-h-mittel); font-family: var(--schrift-zahl); font-weight: 700; letter-spacing: 0.04em; }
 .pw-verwaltung-eingeladen { display: flex; flex-direction: column; gap: 2px; }
 .pw-verwaltung-eingeladen .zeile { padding: 6px var(--a2); flex-wrap: wrap; }
 .pw-verwaltung-eingeladen .wer { flex: 1 1 160px; }
-.pw-verwaltung-eingeladen select.eingabe { height: 36px; }
+.pw-verwaltung-eingeladen select.eingabe { height: var(--pw-h-mittel); }
 .pw-verwaltung-abschluss { display: flex; align-items: center; justify-content: flex-end; gap: var(--a2) var(--a3); flex-wrap: wrap; padding-top: var(--a4); }
 .pw-verwaltung-abschluss > span { flex: 1 1 260px; }
 

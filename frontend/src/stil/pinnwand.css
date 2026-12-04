@@ -15,18 +15,27 @@
 [data-farbe="violett"] { --f: var(--violett); }
 [data-farbe="stahl"] { --f: var(--stahl); }
 
+/* ═══ Maße ═══════════════════════════════════════════════════════════════════════════════════════════════
+   Drei Höhen für alles Bedienbare, abgeleitet von der Knopfhöhe des Appkerns: sie wachsen mit der Schriftstufe, damit
+   größere Schrift nichts abschneidet (auf Stufe klein 28, 36 und 42 Pixel). Das Telefon behält seine Tippflächen, die
+   Zeitachse ihre Pixelgeometrie. */
+:root {
+  --pw-h-klein: calc(var(--knopf-hoehe) - 14px);  /* Personen, Marken, kleine Symbolknöpfe, Einträge im Kalender */
+  --pw-h-mittel: calc(var(--knopf-hoehe) - 6px);  /* Felder, Knöpfe und Chips in Zeilen und Karten */
+  --pw-h-gross: var(--knopf-hoehe);               /* Suchfelder, Hauptfelder, Kopf */
+}
+
 /* ═══ Kleine Bausteine ════════════════════════════════════════════════════════════════════════════════════ */
 
 /* Person: Kürzel im Kreis, getönt in ihrer Farbe; Name steht im Hinweis */
 .pw-person {
-  width: 30px; height: 30px; flex: none; border-radius: 50%; display: inline-grid; place-items: center;
+  width: var(--pw-h-klein); height: var(--pw-h-klein); flex: none; border-radius: 50%; display: inline-grid; place-items: center;
   font-family: var(--schrift-zahl); font-size: var(--marke); font-weight: 700; letter-spacing: 0.02em;
   background: color-mix(in srgb, var(--f, var(--stahl)) var(--toenung), var(--karte)); color: var(--f, var(--stahl));
-  box-shadow: 0 0 0 2px var(--karte);
 }
-/* ein App-Zugang (HELF-43): gestrichelter Ring statt voller Fläche, damit man ihn vom Menschen unterscheidet */
-.pw-person.app { outline: 1px dashed currentColor; outline-offset: 1px; }
-.pw-person.gross { width: 38px; height: 38px; font-size: var(--klein); }
+/* ein App-Zugang (HELF-43): eckig statt rund, damit man ihn vom Menschen unterscheidet */
+.pw-person.app { border-radius: var(--r1); }
+.pw-person.gross { width: var(--pw-h-mittel); height: var(--pw-h-mittel); font-size: var(--klein); }
 .pw-personen { display: inline-flex; align-items: center; gap: 3px; }
 .pw-personen .mehr { margin-left: 4px; font-size: var(--marke); color: var(--text-3); }
 
@@ -43,7 +52,7 @@
 
 /* Kleine Angaben auf Karte und in Listen (Schlüssel, Fälligkeit, Alter, Zähler) */
 .pw-angabe {
-  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 7px; border-radius: var(--r1);
+  display: inline-flex; align-items: center; gap: 5px; height: var(--pw-h-klein); padding: 0 7px; border-radius: var(--r1);
   font-family: var(--schrift-zahl); font-size: var(--marke); font-weight: 600; color: var(--text-2); white-space: nowrap;
 }
 .pw-angabe i { font-size: 12px; color: var(--text-3); }
@@ -72,35 +81,35 @@
 
 /* Timer-Knopf: Abspielen; läuft er, Bernstein mit Zeit */
 .pw-timer {
-  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: var(--r1);
+  display: inline-flex; align-items: center; gap: 6px; height: var(--pw-h-klein); padding: 0 9px; border-radius: var(--r1);
   border: 1px solid var(--rand); background: var(--karte-2); color: var(--text-2); cursor: pointer;
   font-family: var(--schrift-zahl); font-size: var(--marke); font-weight: 600;
 }
 .pw-timer i { font-size: 11px; }
-.pw-timer:hover { color: var(--text); border-color: var(--rand-stark); }
+.pw-timer:hover { color: var(--text); border-color: transparent; background: var(--karte-3); }
 .pw-timer.laeuft { background: var(--akzent-flaeche); color: var(--auf-akzent); border-color: transparent; }
 .pw-timer.fremd { background: color-mix(in srgb, var(--akzent-flaeche) var(--toenung), transparent); color: var(--akzent); border-color: transparent; cursor: default; }
 
 /* ═══ Kopf: Stunden, laufender Timer, Hinweise, Konto ═════════════════════════════════════════════════════ */
 
 .pw-marke-symbol {
-  width: 36px; height: 36px; border-radius: var(--r2); display: grid; place-items: center; flex: none;
+  width: var(--pw-h-mittel); height: var(--pw-h-mittel); border-radius: var(--r2); display: grid; place-items: center; flex: none;
   background: var(--app-farbe, var(--akzent-flaeche)); color: var(--auf-farbe);
 }
 .pw-marke-symbol i { font-size: 18px; }
 .pw-stunden { display: flex; gap: var(--a1); flex: none; color: inherit; text-decoration: none; }
 .pw-stunden:hover .wert { background: var(--karte-2); }
 .pw-stunden .wert {
-  display: inline-flex; flex-direction: column; justify-content: center; height: 44px; padding: 0 var(--a3);
+  display: inline-flex; flex-direction: column; justify-content: center; height: var(--pw-h-gross); padding: 0 var(--a3);
   border-radius: var(--r2); background: var(--bereich); line-height: 1.1;
 }
 .pw-stunden .wert span { font-size: var(--marke); color: var(--text-3); }
 .pw-stunden .wert b { font-family: var(--schrift-zahl); font-size: var(--klein); font-weight: 600; color: var(--text); }
 .pw-stunden .wert b small { color: var(--text-3); font-weight: 500; font-size: 1em; }
 .pw-laeuft {
-  display: inline-flex; align-items: center; gap: var(--a2); height: 44px; padding: 0 var(--a2) 0 var(--a3); flex: 0 1 auto; min-width: 0;
+  display: inline-flex; align-items: center; gap: var(--a2); height: var(--pw-h-gross); padding: 0 var(--a2) 0 var(--a3); flex: 0 1 auto; min-width: 0;
   border-radius: var(--r2); background: color-mix(in srgb, var(--akzent-flaeche) var(--toenung), transparent);
-  border: 1px solid color-mix(in srgb, var(--akzent-flaeche) 45%, transparent);
+  border: 1px solid transparent;
 }
 .pw-laeuft .titel { min-width: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--klein); }
 .pw-laeuft .zeit { font-family: var(--schrift-zahl); font-weight: 700; color: var(--akzent); font-size: var(--klein); min-width: 0; }
@@ -111,14 +120,14 @@
 @media (max-width: 980px) { .pw-kopfsuche { display: none; } }
 .pw-kopfsuche-treffer {
   position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 60; display: flex; flex-direction: column; padding: var(--a1);
-  background: var(--karte); border: 1px solid var(--rand-stark); border-radius: var(--r2); box-shadow: var(--schatten-schwebend);
+  background: var(--karte); border: 0; border-radius: var(--r2); box-shadow: var(--schatten-schwebend);
 }
 .pw-kopfsuche-treffer button {
   display: flex; align-items: center; gap: var(--a2); padding: var(--a2) var(--a3); min-width: 0; border: 0; border-radius: var(--r1);
   background: none; color: var(--text); text-align: left; cursor: pointer; font-size: var(--klein);
 }
 .pw-kopfsuche-treffer button:hover, .pw-kopfsuche-treffer button:focus-visible, .pw-kopfsuche-treffer button[aria-selected="true"] { background: var(--karte-2); }
-.pw-kopfsuche-treffer .titel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pw-kopfsuche-treffer .titel { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .pw-kopfsuche-treffer .board { color: var(--text-3); font-size: var(--marke); white-space: nowrap; }
 .pw-kopfsuche-treffer .leer-zeile { padding: var(--a2) var(--a3); font-size: var(--klein); color: var(--text-3); }
 .pw-glocke { position: relative; }
@@ -129,11 +138,11 @@
 .pw-ordner { display: flex; align-items: center; gap: var(--a2); min-height: 32px; padding: var(--a2) var(--a1) 2px var(--a3); color: var(--text-3);
              font-size: var(--marke); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 .pw-ordner > i { font-size: 12px; }
-.pw-ordner-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pw-ordner-knopf { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: var(--r2);
+.pw-ordner-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pw-ordner-knopf { flex: none; display: inline-grid; place-items: center; width: var(--pw-h-klein); height: var(--pw-h-klein); border: 0; border-radius: var(--r2);
                    background: none; color: var(--text-3); font-size: var(--marke); cursor: pointer; }
 .pw-ordner-knopf:hover { background: var(--bereich); color: var(--text); }
-.pw-ordner-feld { flex: 1; min-width: 0; height: 30px; padding: 0 var(--a2); font-size: var(--klein); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.pw-ordner-feld { flex: 1; min-width: 0; height: var(--pw-h-klein); padding: 0 var(--a2); font-size: var(--klein); text-transform: none; letter-spacing: 0; font-weight: 500; }
 .pw-ordner-rueckfrage { display: flex; flex-direction: column; gap: var(--a2); margin: 2px 0 var(--a1); padding: var(--a2) var(--a3); border-radius: var(--r2);
                         background: color-mix(in srgb, var(--gefahr) 12%, transparent); font-size: var(--klein); color: var(--text-2); }
 .pw-ordner-rueckfrage .knoepfe { display: flex; gap: var(--a2); justify-content: flex-end; }
@@ -142,7 +151,7 @@
 .pw-ordnerzone.leer { min-height: 34px; margin: 0 var(--a1); border-radius: var(--r2); background: color-mix(in srgb, var(--text-3) 8%, transparent); }
 .pw-ordnerzone.leer::before { content: "Leer: Board hierher ziehen"; padding: 8px var(--a3); font-size: var(--klein); color: var(--text-3); }
 .pw-ordner-neu { display: flex; gap: var(--a2); align-items: center; padding: 2px var(--a1); }
-.pw-ordner-neu .eingabe { flex: 1; min-width: 0; height: 36px; }
+.pw-ordner-neu .eingabe { flex: 1; min-width: 0; height: var(--pw-h-mittel); }
 .pw-boards-etikett { display: flex; align-items: center; gap: var(--a1); }
 /* Einträge der Seitenleiste, die etwas tun statt zu führen (Ordner anlegen, Hilfe, Einklappen), sehen aus wie Wege */
 button.navi { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
@@ -161,7 +170,7 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 :root[data-seitenleiste="schmal"] .navi.pw-boardnavi { padding: 8px 0; }
 :root[data-seitenleiste="schmal"] .navi.pw-boardnavi .pw-farbpunkt { display: none; }
 :root[data-seitenleiste="schmal"] .navi.pw-boardnavi .pw-boardkuerzel {
-  display: inline-grid; place-items: center; height: 26px; padding: 0 5px; border-radius: var(--r1); letter-spacing: 0.02em;
+  display: inline-grid; place-items: center; height: var(--pw-h-klein); padding: 0 5px; border-radius: var(--r1); letter-spacing: 0.02em;
   font-family: var(--schrift-zahl); font-size: var(--marke); font-weight: 700;
   background: color-mix(in srgb, var(--f, var(--stahl)) var(--toenung), transparent); color: var(--f, var(--stahl));
 }
@@ -177,7 +186,7 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 /* Die eine Meldung nach jeder Änderung: am Rechner unten rechts über dem Fuß (am Telefon: telefon.css) */
 .pw-meldungen { position: fixed; right: var(--a5); bottom: calc(var(--fuss-hoehe) + var(--a3)); display: flex; flex-direction: column; gap: var(--a2); z-index: 30; max-width: min(460px, calc(100% - 2 * var(--a5))); }
 .pw-meldung { display: flex; align-items: center; gap: var(--a3); padding: var(--a3) var(--a3) var(--a3) var(--a4); border-radius: var(--r2);
-              background: var(--karte-2); box-shadow: var(--schatten-schwebend); border: 1px solid var(--rand-stark); font-size: var(--klein); }
+              background: var(--karte-2); box-shadow: var(--schatten-schwebend); border: 0; font-size: var(--klein); }
 .pw-meldung > span { flex: 1; min-width: 0; }
 .pw-meldung i.zeichen { color: var(--info); }
 .pw-meldung.gefahr i.zeichen { color: var(--gefahr); }
@@ -186,18 +195,19 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 
 /* Farbwahl: Palette als Knöpfe, das Wort dabei; nie ein nativer Farbwähler */
 .pw-farbwahl { display: inline-flex; align-items: center; gap: var(--a2); flex-wrap: wrap; min-width: 0; }
-.pw-farbwahl .chip { height: 36px; }
+.pw-farbwahl .chip { height: var(--pw-h-mittel); }
 .pw-farbwahl .chip i { font-size: 11px; color: var(--text-3); }
 .pw-farbwahl-name { display: inline-flex; align-items: center; gap: 6px; font-size: var(--klein); color: var(--text-2); }
 .pw-farbwahl-palette { display: flex; flex-wrap: wrap; gap: 6px; }
-.pw-farbwahl-palette button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; background: var(--f, var(--stahl)); cursor: pointer; }
-.pw-farbwahl-palette button.kein { background: var(--karte-2); border-color: var(--rand-stark); }
-.pw-farbwahl-palette button.gewaehlt { box-shadow: 0 0 0 2px var(--hg), 0 0 0 4px var(--text); }
+.pw-farbwahl-palette button { width: var(--pw-h-klein); height: var(--pw-h-klein); border-radius: 50%; border: 0; padding: 0; display: inline-grid; place-items: center; background: var(--f, var(--stahl)); cursor: pointer; }
+.pw-farbwahl-palette button.kein { background: var(--karte-2); }
+/* gewählt: ein Haken auf kleiner Fläche, lesbar auf jeder Farbe */
+.pw-farbwahl-palette button i { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: var(--marke); background: var(--karte); color: var(--text); }
 
 /* Person finden: Textfeld mit Vorschlägen, die den Inhalt darunter schieben (nichts überdeckt) */
 .pw-personenwahl { display: flex; flex-direction: column; gap: var(--a1); max-width: 460px; min-width: 0; }
 .pw-personenwahl .suche { flex: none; max-width: none; width: 100%; }
-.pw-personenwahl-vorschlaege { display: flex; flex-direction: column; padding: var(--a1); background: var(--karte); border: 1px solid var(--rand-stark); border-radius: var(--r2); }
+.pw-personenwahl-vorschlaege { display: flex; flex-direction: column; padding: var(--a1); background: var(--karte); border-radius: var(--r2); }
 .pw-personenwahl-vorschlaege button {
   display: flex; align-items: center; gap: var(--a3); padding: var(--a2) var(--a3); min-width: 0;
   border: 0; border-radius: var(--r1); background: none; color: var(--text); text-align: left; cursor: pointer;
@@ -211,21 +221,21 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
   position: absolute; top: calc(100% + 4px); left: 0; z-index: 40; min-width: 100%; width: max-content; max-width: 420px;
   box-shadow: var(--schatten-schwebend);
 }
-.pw-personenwahl-neu { width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; flex: none;
-                       background: var(--karte-2); color: var(--text-3); font-size: var(--klein); box-shadow: 0 0 0 2px var(--karte); }
+.pw-personenwahl-neu { width: var(--pw-h-klein); height: var(--pw-h-klein); border-radius: 50%; display: inline-grid; place-items: center; flex: none;
+                       background: var(--karte-2); color: var(--text-3); font-size: var(--klein); }
 
 /* Dauer: ruhig wie Text, beim Überfahren und im Fokus als Feld erkennbar; Unlesbares rot statt still verworfen */
 .pw-dauerfeld {
-  width: 100%; min-width: 0; height: 34px; padding: 0 6px; text-align: right;
+  width: 100%; min-width: 0; height: var(--pw-h-mittel); padding: 0 6px; text-align: right;
   font-family: var(--schrift-zahl); font-size: var(--klein); font-weight: 600; color: var(--text);
   background: transparent; border: 1px solid transparent; border-radius: var(--r1); outline: 0;
 }
-.pw-dauerfeld:hover { border-color: var(--rand-stark); background: var(--karte); }
-.pw-dauerfeld:focus { border-color: color-mix(in srgb, var(--akzent-flaeche) 60%, transparent); background: var(--karte); }
-.pw-dauerfeld.gross { height: 38px; font-size: var(--gross); }
+.pw-dauerfeld:hover { border-color: transparent; background: var(--karte); }
+.pw-dauerfeld:focus { border-color: transparent; background: var(--karte); }
+.pw-dauerfeld.gross { height: var(--pw-h-mittel); font-size: var(--gross); }
 /* als Feld so hoch wie Eingaben und Knöpfe des Leitstands (42px), damit es neben ihnen bündig steht */
-.pw-dauerfeld.feld { border-color: var(--rand); background: var(--karte); text-align: left; padding: 0 var(--a3); height: 42px; }
-.pw-dauerfeld.falsch, .eingabe.falsch { border-color: color-mix(in srgb, var(--gefahr) 70%, transparent); background: color-mix(in srgb, var(--gefahr) 8%, var(--karte)); }
+.pw-dauerfeld.feld { border-color: var(--rand); background: var(--karte); text-align: left; padding: 0 var(--a3); height: var(--pw-h-gross); }
+.pw-dauerfeld.falsch, .eingabe.falsch { border-color: transparent; background: color-mix(in srgb, var(--gefahr) 8%, var(--karte)); }
 
 /* Datum als Textfeld in deutscher Schreibweise, darunter, was verstanden wurde */
 .pw-datumfeld { display: inline-flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -252,7 +262,7 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 .pw-md hr { height: 1px; border: 0; background: var(--rand-stark); }
 .pw-md .pw-md-tabelle { overflow-x: auto; }
 .pw-md table { border-collapse: collapse; font-size: var(--klein); }
-.pw-md :is(th, td) { padding: 4px var(--a2); border: 1px solid var(--rand-stark); text-align: left; vertical-align: top; }
+.pw-md :is(th, td) { padding: 4px var(--a2); border: 1px solid transparent; text-align: left; vertical-align: top; }
 /* Zellen brechen nur zwischen Wörtern (die Blase eines Kommentars bricht sonst mitten im Wort, HELF-94); ist die Tabelle
    breiter als der Platz, rollt sie in sich */
 .pw-md :is(th, td) { overflow-wrap: normal; word-break: normal; min-width: 7em; }
@@ -263,12 +273,12 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 
 /* Ganze Zahl in Grenzen (teile/Zahlfeld): Zahlenschrift, rechtsbündig, der Grund steht darunter */
 .pw-zahlfeld { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--a2); flex-wrap: wrap; min-width: 0; }
-.pw-zahlfeld .eingabe { width: 90px; height: 36px; text-align: right; font-family: var(--schrift-zahl); }
+.pw-zahlfeld .eingabe { width: 90px; height: var(--pw-h-mittel); text-align: right; font-family: var(--schrift-zahl); }
 .pw-zahlfeld .einheit { font-size: var(--klein); color: var(--text-3); }
 .pw-zahlfeld .fehler { flex-basis: 100%; font-size: var(--klein); color: var(--gefahr); }
 
 /* Priorität als Angabe mit Symbol, Farbe und Namen (Telefon, HELF-165); die Farbe setzt prioFarbe (anzeige.ts) als --prio */
-.pw-prio-angabe { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 var(--a3); border-radius: var(--r3); font-weight: 600;
+.pw-prio-angabe { display: inline-flex; align-items: center; gap: 6px; height: var(--pw-h-klein); padding: 0 var(--a3); border-radius: var(--r3); font-weight: 600;
                   color: var(--prio); background: color-mix(in srgb, var(--prio) var(--toenung), transparent); }
 
 /* ═══ Rückfrage ohne Rückweg (teile/Endgueltig.svelte): Folgen, Wort zum Eintippen, Knöpfe ═══════════════════════ */
@@ -282,7 +292,7 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 .pw-konten-wer b { display: flex; align-items: center; gap: var(--a2); }
 
 /* Nachladen am Ende langer Listen (HELF-50): der Knopf ist auch die Stelle, die beim Rollen die nächsten holt */
-.pw-nachladen { display: flex; justify-content: center; padding: var(--a3); }
+.pw-nachladen { display: flex; justify-content: flex-start; padding: var(--a3); }
 
 /* Bilder an Kommentaren (HELF-56): klein im Kommentar, groß über der Seite */
 .pw-kommentarbilder { display: flex; flex-wrap: wrap; gap: var(--a2); margin-top: var(--a2); }
@@ -301,8 +311,8 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 /* Schreibhilfe für Markdown (HELF-92): kleine Knöpfe über dem Feld, die Vorschau darunter */
 .pw-mdleiste { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .pw-mdleiste .pw-mdleiste-vorschau { margin-left: auto; }
-.pw-mdleiste.gross .knopf.symbol { width: 44px; height: 44px; }
-.pw-mdleiste.gross .pw-mdleiste-vorschau { height: 44px; }
+.pw-mdleiste.gross .knopf.symbol { width: var(--pw-h-gross); height: var(--pw-h-gross); }
+.pw-mdleiste.gross .pw-mdleiste-vorschau { height: var(--pw-h-gross); }
 .pw-mdleiste-ansicht { padding: var(--a2) var(--a3); border-radius: var(--r2); background: var(--karte-2); overflow-wrap: anywhere; }
 
 /* Eigenen Kommentar bearbeiten (HELF-94): der Stift in der Kopfzeile, das Feld an Stelle des Textes, die alte Fassung im Verlauf */

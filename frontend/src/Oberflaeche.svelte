@@ -66,6 +66,6 @@
   <Schale aktiv={treffer.navi}><treffer.komponente {...werte} /></Schale>
 {:else}
   <Schale aktiv=""><div class="rollfeld"><div class="hinweis warnung"><i class="fa-solid fa-triangle-exclamation"></i>
-    <div>Diesen Weg gibt es nicht: {weg.pfad}. <a href="/heute">Zu Heute</a></div></div></div></Schale>
+    <div>Diesen Weg gibt es nicht: {weg.pfad}. <a class="pw-ohne-umbruch" href="/heute">Zu Heute</a></div></div></div></Schale>
 {/if}
 <Hilfe />

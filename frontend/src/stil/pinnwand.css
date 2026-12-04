@@ -25,6 +25,9 @@
   --pw-h-gross: var(--knopf-hoehe);               /* Suchfelder, Hauptfelder, Kopf */
 }
 
+/* kurze Verweise und Zahlen, die als Ganzes gelesen werden ("Zu Heute") */
+.pw-ohne-umbruch { white-space: nowrap; }
+
 /* ═══ Kleine Bausteine ════════════════════════════════════════════════════════════════════════════════════ */
 
 /* Person: Kürzel im Kreis, getönt in ihrer Farbe; Name steht im Hinweis */

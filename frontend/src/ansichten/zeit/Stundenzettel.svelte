@@ -12,7 +12,7 @@
            zeitSetzbar } from "../../daten/abfragen";
   import { anhalten, fortsetzen, starten } from "../../daten/anwendung/timer.svelte";
   import { setzeTageszeit, zeitAufKartenLoeschen } from "../../daten/anwendung/zeiten.svelte";
-  import { datum, dauer, differenz, wocheText } from "../../daten/format";
+  import { datum, dauer, differenz, tagKurz, wocheText } from "../../daten/format";
   import { ICH } from "../../daten/ich";
   import { board, karte, stand } from "../../daten/stand.svelte";
   import { uhr } from "../../daten/uhr.svelte";
@@ -175,7 +175,7 @@
               {@const st = sollText(t)}
               <th class="tag" class:heute={t === heute} class:frei={frei(t)} class:offen={leiste?.art === "tag" && leiste.tag === t}>
                 <button class="pw-zeiten-tagknopf" title="Einträge von {datum(t, true)} ansehen" onclick={() => (leiste = { art: "tag", tag: t })}>
-                  <span class="wt">{datum(t, true)}</span>
+                  <span class="wt">{tagKurz(t)}</span><span class="wt">{datum(t)}</span>
                   {#if st.wort}<span class="soll" data-farbe={st.farbe || undefined} class:getoent={!!st.farbe}>{st.wort}</span>{/if}
                 </button>
               </th>

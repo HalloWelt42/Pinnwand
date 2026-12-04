@@ -19,10 +19,15 @@ export function differenz(sek: number): string {
   return `${s > 0 ? "+" : "-"}${dauer(Math.abs(s))}`;
 }
 
+/** Wochentag kurz: "Di" */
+export function tagKurz(iso: string): string {
+  return TAGE_KURZ[new Date(iso.slice(0, 10) + "T12:00:00").getDay()];
+}
+
 /** 27.10. oder mit Wochentag "Di 27.10." */
 export function datum(iso: string, mitTag = false): string {
   const t = `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
-  return mitTag ? `${TAGE_KURZ[new Date(iso.slice(0, 10) + "T12:00:00").getDay()]} ${t}` : t;
+  return mitTag ? `${tagKurz(iso)} ${t}` : t;
 }
 
 /** 27.10.2026, mit Wochentag "Di 27.10.2026" */

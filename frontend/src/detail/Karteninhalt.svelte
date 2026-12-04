@@ -246,7 +246,7 @@
               onclick={() => setzen({ zustaendig: k.zustaendig.filter((x) => x !== p) }, `${konto(p).name} nicht mehr zuständig`)}><i class="fa-solid fa-xmark"></i></button>{/if}</span>
         {/each}
         {#if schreiben}
-          <Personenwahl kandidaten={mitglieder} ausser={k.zustaendig} bind:text={zuweisen} platzhalter="Mitglied des Boards zuweisen"
+          <Personenwahl kandidaten={mitglieder} ausser={k.zustaendig} bind:text={zuweisen} platzhalter="Mitglied zuweisen"
                         waehlen={(p) => p.konto && setzen({ zustaendig: [...k.zustaendig, p.konto] }, `${p.name} zuständig`)} />
         {/if}
       </span>

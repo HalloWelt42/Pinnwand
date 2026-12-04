@@ -248,6 +248,33 @@ async def test_begleiter_meldet_beim_tageswechsel(pw: Pinnwand):
 
 
 
+async def test_gelesene_gehen_nach_sieben_tagen(pw: Pinnwand):
+    """HELF-339: ein gelesener Hinweis bleibt sieben Tage nach dem Lesen in der Liste, dann entfernt ihn der Tageslauf;
+    ungelesene bleiben, wie alt sie auch sind. Wieder ungelesen löscht die Lesezeit."""
+    b = await zu_dritt(pw)
+    for titel in ("Fenster", "Keller", "Dach"):
+        await bearbeiten(pw, "anna", await pw.karte("anna", b, titel), {"zustaendig": ["2"]})
+    frueh, spaet, offen = sorted(await hinweise(pw, "bert"), key=lambda h: h["text"])
+    await pw.post("bert", f"/hinweise/{frueh['id']}/gelesen")
+    [gelesen] = [h for h in await hinweise(pw, "bert") if h["id"] == frueh["id"]]
+    assert gelesen["gelesenAm"] == "2026-10-27T10:00:00"
+    await pw.post("bert", f"/hinweise/{spaet['id']}/gelesen")
+    await pw.post("bert", f"/hinweise/{spaet['id']}/gelesen", {"gelesen": False})
+    assert [h.get("gelesenAm") for h in await hinweise(pw, "bert") if h["id"] == spaet["id"]] == [None]
+
+    begleiter = Faelligkeit(pw.app.state.dienste.hinweise)
+    pw.zeiger.zeit += timedelta(days=7)
+    assert await begleiter.pruefen()
+    assert len(await hinweise(pw, "bert")) == 3                                   # genau sieben Tage: bleibt
+    pw.zeiger.zeit += timedelta(days=1)
+    assert await begleiter.pruefen()
+    assert sorted(h["id"] for h in await hinweise(pw, "bert")) == sorted([spaet["id"], offen["id"]])
+    await pw.post("bert", "/hinweise/alle-gelesen")
+    pw.zeiger.zeit += timedelta(days=8)
+    assert await begleiter.pruefen()
+    assert await hinweise(pw, "bert") == []
+
+
 async def test_buendeln_je_person_und_karte(pw: Pinnwand):
     """HELF-54: was eine Person an einer Karte tut, kommt in einen Hinweis, solange er ungelesen ist; die wichtigste Art
     gilt, und erst ein gelesener Hinweis beginnt ein neues Bündel. Nichts geht verloren."""

@@ -48,6 +48,8 @@ Groß- und Kleinschreibung spielen keine Rolle. Ein @ in Code oder in einer Adre
   wichtigste Art: **Zugewiesen** vor **Erwähnt** vor **Kommentar** vor **Verschoben**. Jeder Anlass steht im Text, es
   geht nichts verloren. Aufs Telefon kommt er erneut nur, wenn eine wichtigere Art dazukommt, etwa eine Zuweisung.
   Hast du ihn gelesen, beginnt der nächste Anlass einen neuen Hinweis.
+- Gelesene Hinweise bleiben sieben Tage nach dem Lesen in der Liste, dann entfernt die Pinnwand sie. Was geschah, steht
+  weiter im Verlauf der Karte. Ungelesene bleiben, bis du sie liest.
 
 ## Die Seite Hinweise {#seite}
 Die Seite öffnest du über die Glocke oder **Hinweise** in der Seitenleiste. Oben steht, wie viele Hinweise ungelesen

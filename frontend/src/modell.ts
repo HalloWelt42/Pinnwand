@@ -435,6 +435,8 @@ export interface Hinweis {
   schluessel?: string;
   text: string;
   gelesen: boolean;
+  /** wann gelesen; sieben Tage danach entfernt der Server den Hinweis (HELF-339) */
+  gelesenAm?: string;
 }
 
 /** Ein Termin, auf den deine Zeiteinträge zeigen, der selbst nicht im Stand ist (Board verlassen) */

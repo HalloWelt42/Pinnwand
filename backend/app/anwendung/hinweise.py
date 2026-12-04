@@ -48,6 +48,8 @@ BUENDEL_RANG = ("zugewiesen", "erwaehnt", "kommentar", "verschoben")
 BUENDEL_HOECHSTENS = 6
 #: so oft schaut der Begleiter, ob ein neuer Tag begonnen hat (Sekunden)
 TAKT_S = 300.0
+#: so viele Tage bleibt ein gelesener Hinweis in der Liste; danach steht der Anlass nur noch im Verlauf der Karte
+GELESEN_BLEIBT_TAGE = 7
 
 #: Erwähnung mit @ wie in der Darstellung (teile/markdown.ts): nicht hinter Buchstabe, Ziffer, Punkt oder @
 ERWAEHNUNG = re.compile(r"(?<![\w.@])@(\w(?:[\w.-]*\w)?)")
@@ -206,6 +208,7 @@ class Hinweise:
             if h.gelesen == gelesen:
                 return None
             h.gelesen = gelesen
+            h.gelesen_am = k.jetzt if gelesen else None
             k.s.schreib("hinweise", h.json_daten())
             return "Hinweis gelesen" if gelesen else "Hinweis ungelesen"
 
@@ -216,6 +219,7 @@ class Hinweise:
             offen = [Hinweis.model_validate(d) for d in k.s.alle("hinweise", "konto=? AND gelesen=0", (konto.id,))]
             for h in offen:
                 h.gelesen = True
+                h.gelesen_am = k.jetzt
                 k.s.schreib("hinweise", h.json_daten())
             n = len(offen)
             return f"{n} {'Hinweis' if n == 1 else 'Hinweise'} als gelesen markiert" if n else None
@@ -287,11 +291,30 @@ class Hinweise:
         return await self.a.aendern(PINNWAND, arbeit, rueckgaengig=False, melden=False)
 
 
+    async def gelesene_entfernen(self) -> Antwort:
+        """Entfernt gelesene Hinweise, die seit mehr als GELESEN_BLEIBT_TAGE Tagen gelesen sind (ohne Lesezeit: seit
+        ihrer Zeit). Der Anlass bleibt im Verlauf der Karte. Ohne Journal und Rückweg: Es sind viele, und zurückholen
+        will sie niemand (vom Nutzer so entschieden, HELF-339)."""
+
+        def arbeit(k: Kontext) -> str | None:
+            n = 0
+            for d in k.s.alle("hinweise", "gelesen=1"):
+                h = Hinweis.model_validate(d)
+                if tage_zwischen((h.gelesen_am or h.zeit)[:10], k.heute) > GELESEN_BLEIBT_TAGE:
+                    k.s.loesch("hinweise", h.id)
+                    n += 1
+            return f"{n} gelesene {'Hinweis' if n == 1 else 'Hinweise'} entfernt" if n else None
+
+        return await self.a.aendern(PINNWAND, arbeit, rueckgaengig=False, melden=False, ins_journal=False)
+
+
 class Faelligkeit(Begleiter):
-    """Meldet die fälligen Karten beim Start und danach bei jedem Tageswechsel (Ortszeit der Uhr). Ein Begleiter im
+    """Der Tageslauf der Hinweise: meldet die fälligen Karten und entfernt alte gelesene Hinweise, beim Start und danach
+    bei jedem Tageswechsel (Ortszeit der Uhr). Ein Begleiter im
     Prozess, weil die Pinnwand als ein Prozess läuft und der Hinweis den Tag braucht, nicht die Minute: alle paar Minuten
     vergleicht er nur den Tag, so übersteht er Ruhezustand, Uhrsprünge und Neustarts; ein verpasster Tag wird beim
-    nächsten Blick nachgeholt. Doppelte Läufe schaden nicht, weil `faellige_melden` je Tag nur einmal schreibt."""
+    nächsten Blick nachgeholt. Doppelte Läufe schaden nicht, weil `faellige_melden` je Tag nur einmal schreibt und
+    `gelesene_entfernen` nur Altes findet."""
 
     def __init__(self, hinweise: Hinweise, takt_s: float = TAKT_S) -> None:
         self.hinweise = hinweise
@@ -314,6 +337,7 @@ class Faelligkeit(Begleiter):
         if heute == self._zuletzt:
             return False
         await self.hinweise.faellige_melden()
+        await self.hinweise.gelesene_entfernen()
         self._zuletzt = heute
         return True
 

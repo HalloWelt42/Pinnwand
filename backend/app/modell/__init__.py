@@ -319,6 +319,9 @@ class Hinweis(Modell):
     schluessel: str | None = None
     text: str
     gelesen: bool = False
+    #: wann gelesen (Ortszeit); sieben Tage danach verschwindet der Hinweis aus der Liste (HELF-339). Ältere gelesene
+    #: ohne diesen Wert zählen ab ihrer Zeit
+    gelesen_am: str | None = None
     #: gebündelte Anlässe derselben Person an derselben Karte, solange ungelesen (HELF-54), etwa ["kommentiert",
     #: "nach Prüfung verschoben"]; der Text nennt sie alle
     teile: list[str] = Field(default_factory=list)

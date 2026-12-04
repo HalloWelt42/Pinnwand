@@ -435,6 +435,17 @@ Bündel eine wichtigere Art bekommt; derselbe Tag ersetzt die Mitteilung auf dem
 `POST /hinweise/alle-gelesen`) schließt auch die Mitteilungen der Pinnwand auf dem Gerät; die Glocke nennt die Zahl und
 den Knopf beim Überfahren.
 
+### Gelesene Hinweise gehen nach sieben Tagen
+
+Nachtrag vom 05.12.2026 (HELF-339, Nutzer: "diese endlosen niemals entfernten Hinweislisten sind auch eine
+Katastrophe"; auf die Frage, ob gelesene Hinweise nach 7 Tagen verschwinden dürfen: "Ja, nach 7 Tagen"). Vorher gab es
+keinen Weg, einen Hinweis zu entfernen; im Betrieb standen 1698 Hinweise eines Kontos in der Liste und im Stand. Jetzt
+merkt sich ein Hinweis beim Lesen die Zeit (`Hinweis.gelesen_am`, wieder ungelesen löscht sie). Der Tageslauf der
+Hinweise (der Begleiter für fällige Karten, beim Start und bei jedem Tageswechsel) entfernt nach dem Melden der fälligen Karten
+alle gelesenen Hinweise, die seit mehr als `GELESEN_BLEIBT_TAGE` (7) Tagen gelesen sind; ältere ohne Lesezeit zählen ab
+ihrer Zeit. Ohne Journal und Rückweg (`ins_journal=False`), weil es viele sind. Ungelesene bleiben immer. Der Anlass
+selbst steht weiter im Verlauf der Karte.
+
 ### Arbeit auf der Zeitachse
 
 Nachtrag vom 30.10.2026 (HELF-46, Nutzer: "hier fehlen Zahlen der Aktivität und das Board ist so leer"). Die Zeitachse

@@ -368,8 +368,11 @@ class Vertonung:
         if request.headers.get("x-kellerwolke-sitzung") == "t-cora":
             return httpx.Response(403, json={"detail": "Dieses Konto darf die Vertonung nicht nutzen"})
         if pfad == "/api/v1/stimmen":
-            if request.url.params.get("bereich") == "privat":
+            bereich = request.url.params.get("bereich")
+            if bereich == "privat":
                 return httpx.Response(403, json={"detail": "Private Stimmen sind dieser App nicht erlaubt"})
+            if bereich == "fremd":                  # fremde Klonstimmen hat diese Vertonung keine
+                return httpx.Response(200, json=[])
             return httpx.Response(200, json=[{"id": "katalog:stimme_a", "name": "stimme_a", "bereich": "katalog"}])
         if pfad == "/api/v1/sprechen/strom" and request.method == "POST":
             text = json.loads(request.content)["text"]

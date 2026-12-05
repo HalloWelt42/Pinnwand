@@ -1,4 +1,4 @@
-appkern[web,push] @ https://github.com/HalloWelt42/appkern/archive/106edaaf7fcf52c2ee92a530e76c94c4766d0e1a.tar.gz
+appkern[web,push] @ https://github.com/HalloWelt42/appkern/archive/bba8df4d4abacd2e150d9ffabbe51de737de82f0.tar.gz
 uvicorn[standard]>=0.30
 fpdf2>=2.8
 pytest>=8

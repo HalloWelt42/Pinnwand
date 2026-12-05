@@ -1,7 +1,9 @@
 // Gleiche Breite für Teile einer Liste (HELF-369): Kartenschlüssel wie HAUS-1 und PROBE-12 sind verschieden breit, und
 // was dahinter steht (der Titel), stünde sonst in jeder Zeile woanders. Die Aktion misst die natürliche Breite aller
 // passenden Teile im Knoten und setzt die größte als Marke am Knoten; das CSS gibt sie den Teilen als min-width.
-// Neu gemessen wird, wenn sich Inhalt oder Breite des Knotens ändern (neue Zeilen, Schriftgröße, Fensterbreite).
+// Neu gemessen wird, wenn sich Inhalt oder Breite des Knotens ändern (neue Zeilen, Schriftgröße, Fensterbreite) und
+// wenn eine Schrift fertig geladen ist: vorher misst die Aktion mit der Ersatzschrift, und der Knoten selbst ändert dabei
+// seine Breite nicht.
 //
 //   <tbody use:gleichBreit={".pw-schluessel"}>      .pw-schluessel { min-width: var(--gleich-breit, auto); }
 //
@@ -25,9 +27,13 @@ export function gleichBreit(knoten: HTMLElement, teile: Teile) {
   inhalt.observe(knoten, { childList: true, subtree: true, characterData: true });
   const groesse = new ResizeObserver(spaeter);
   groesse.observe(knoten);
+  document.fonts?.addEventListener("loadingdone", spaeter);
   messen();
   return {
     update(neu: Teile) { teile = neu; spaeter(); },
-    destroy() { cancelAnimationFrame(bild); inhalt.disconnect(); groesse.disconnect(); },
+    destroy() {
+      cancelAnimationFrame(bild); inhalt.disconnect(); groesse.disconnect();
+      document.fonts?.removeEventListener("loadingdone", spaeter);
+    },
   };
 }

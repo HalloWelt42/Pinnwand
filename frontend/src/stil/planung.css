@@ -147,7 +147,7 @@
 .pw-serien-tage .etikett { display: flex; align-items: baseline; gap: var(--a2); margin-top: var(--a2); }
 .pw-serien-tage .etikett .zahl { letter-spacing: 0.02em; text-transform: none; min-width: 0; font-weight: 600; }
 .pw-serien-tagliste { display: flex; flex-direction: column; gap: 2px; }
-.pw-serien-tagzeile { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: 4px var(--a3);
+.pw-serien-tagzeile { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 4px var(--a3);
                       padding: 6px var(--a2); border-radius: var(--r2); background: var(--bereich); }
 .pw-serien-tagzeile > .kopfzeile { display: flex; align-items: center; gap: var(--a2); min-width: 0; flex-wrap: wrap; }
 .pw-serien-tagzeile .kopfzeile .pw-schluessel:hover { color: var(--akzent); }
@@ -156,15 +156,14 @@
 .pw-serien-tagzeile > .notiz { grid-column: 2; }
 .pw-serien-tagzeile.heute { background: var(--wahl); color: var(--wahl-text); }
 .pw-serien-tagzeile .wann { display: flex; gap: var(--a2); align-items: baseline; }
-.pw-serien-tagzeile .wann b { color: var(--text); min-width: 0; }
-.pw-serien-tagzeile .wann .zahl { min-width: 0; font-size: var(--klein); }
+/* Datum und Uhrzeit brechen nicht um und sind in allen Wochen gleich breit (gleichBreit in SerieBearbeiten): so beginnen
+   Uhrzeit und Zustand jeder Zeile an derselben Stelle (HELF-339) */
+.pw-serien-tagzeile .wann .zahl { flex: none; white-space: nowrap; font-size: var(--klein); min-width: var(--gleich-breit-2, 0); }
+.pw-serien-tagzeile .wann b.zahl { color: var(--text); min-width: var(--gleich-breit, 0); }
 .pw-serien-tagzeile .notiz { display: flex; align-items: center; flex-wrap: wrap; gap: 2px var(--a1); font-size: var(--marke); min-width: 0; }
 .pw-serien-tagzeile.geloescht .wann b, .pw-serien-tagzeile.verworfen .wann b { text-decoration: line-through; color: var(--text-2); }
 .pw-serien-tagzeile.geplant, .pw-serien-tagzeile.pausiert { background: transparent; color: var(--text-2); }
 
-@media (max-width: 1440px) {
-  .pw-serien-tagzeile { grid-template-columns: 124px minmax(0, 1fr); }
-}
 @media (max-width: 1240px) {
   .pw-serien-spalten > .pw-serien-tage { padding-bottom: var(--a5); }
 }

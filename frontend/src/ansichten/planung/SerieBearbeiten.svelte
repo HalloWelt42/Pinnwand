@@ -19,6 +19,7 @@
   import { kalenderwoche, montagVon, plusTage, TAGE_KURZ, TAGE_LANG, WOCHE_AB_MONTAG, wochentag } from "../../regeln/tage";
   import DatumFeld from "../../teile/DatumFeld.svelte";
   import DauerFeld from "../../teile/DauerFeld.svelte";
+  import { gleichBreit } from "../../teile/gleichbreit";
   import { gehe } from "../../weg.svelte";
   import { rhythmusText, STAND } from "./anzeige";
   import { boardsMitSerien, boardVon, kartenPfad } from "./lesen";
@@ -331,7 +332,7 @@
     </fieldset>
   </div>
 
-  <div class="rollfeld pw-serien-tage">
+  <div class="rollfeld pw-serien-tage" use:gleichBreit={{ ".pw-serien-tagzeile > .wann > b": "--gleich-breit", ".pw-serien-tagzeile > .wann > span.zahl": "--gleich-breit-2" }}>
     <div class="pw-serien-tage-kopf">
       <h2>{neu ? "So bucht die Serie vor" : "Tage der Serie"}</h2>
       <p class="leise klein">

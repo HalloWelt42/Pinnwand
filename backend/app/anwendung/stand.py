@@ -101,7 +101,9 @@ class Abfragen:
             karten = [d for d in await self.a.v.alle("karten", f"board IN ({frage})", tuple(ids), "spalte, reihe")
                       if not (d.get("abgeschlossen") and im_archiv(_karte(d), einstellungen[d["board"]], heute))]
             gruppen = await self.a.v.alle("gruppen", f"board IN ({frage})", tuple(ids))
-            laufnummern = await self.a.v.alle("laufnummern", f"board IN ({frage})", tuple(ids))
+            # in der Reihenfolge der Boards, damit Zähler und Board zusammen lesbar sind (die Ansichtsprüfung baut so den Weg einer Karte)
+            stelle = {b: i for i, b in enumerate(ids)}
+            laufnummern = sorted(await self.a.v.alle("laufnummern", f"board IN ({frage})", tuple(ids)), key=lambda d: stelle[d["board"]])
             papierkorb = await self.a.v.alle("papierkorb", f"board IN ({frage})", tuple(ids), "am DESC")
             entfernt = await self.a.v.alle("entfernt", f"board IN ({frage})", tuple(ids))
         # gelöschte Boards, die ich wiederherstellen könnte, liegen im Papierkorb der App

@@ -12,8 +12,8 @@ steht in den Einstellungen des Boards.
 Klicke in der Seitenleiste unten auf **Einstellungen**. Ein Klick auf dein Kürzel im Kreis rechts im Kopf öffnet direkt
 den Reiter **Konto**.
 
-Oben stehen die Reiter **Darstellung**, **Hinweise**, **Konto**, **Ordner**, **Papierkorb** und **Gestaltung**; ohne
-Wahl öffnet sich **Darstellung**. Jeder Reiter hat eine eigene Adresse, du kannst ihn also als Lesezeichen ablegen.
+Oben stehen die Reiter **Darstellung**, **Hinweise**, **Konto**, **Ordner**, **Papierkorb**, **App und Verbindungen**,
+**Personen** und **Gestaltung**; ohne Wahl öffnet sich **Darstellung**. Jeder Reiter hat eine eigene Adresse, du kannst ihn also als Lesezeichen ablegen.
 Jede Änderung gilt sofort, einen Knopf zum Speichern gibt es nicht. Hat eines deiner Boards das Modul Arbeitszeit an,
 verweist der Kopf auf dein Zeitkonto unter **Arbeitszeit**.
 
@@ -61,7 +61,12 @@ Unter **Neu anfangen** steht, was sich nicht rückgängig machen lässt:
 - **Löschen**: wie Zurücksetzen, und dein Konto verschwindet aus der Pinnwand; du wirst abgemeldet. Meldest du dich
   wieder an, bist du neu.
 
-Was dabei geschieht: Boards, in denen du allein bist, gehen mit allen Karten, Serien und Terminen. Aus geteilten Boards
+Bevor du bestätigst, zeigt die Rückfrage, was genau geschieht: welche Boards mit wie vielen Karten gehen, aus welchen du
+ausgetragen wirst, wer dort den Besitz übernimmt und an welchen offenen Karten deine Zuständigkeit wegfällt, dazu wie
+viele Zeiteinträge (mit der gebuchten Zeit), Fassungen des Zeitkontos, Hinweise und anderes ganz gehen.
+
+Was dabei geschieht: Boards, in denen außer dir niemand angemeldet ist, gehen mit allen Karten, Serien, Terminen und
+offenen Einladungen. Aus geteilten Boards
 wirst du ausgetragen; bist du dort einziger Besitzer, wird das nächste angemeldete Mitglied Besitzer. Deine Zeiten,
 Timer, dein Zeitkonto, Urlaub, Hinweise, Ordner, Vorlagen, Berichte und dein Rückgängig gehen ganz, ebenso die Geräte
 für Mitteilungen. Zur Sicherheit tippst du deinen Namen ein; erst dann wirkt der Knopf.
@@ -133,16 +138,50 @@ Die Pinnwand sichert ihre Datenbank (Boards, Karten, Ordner, Hinweise) nach ders
 Hat sich seit der jüngsten Sicherung nichts geändert, entsteht keine neue. Anhänge liegen in der Kellerwolke und sind
 dort gesichert.
 
-## Konten {#konten}
-Den Reiter **Konten** sieht nur, wem die App gehört (der App-Schlüssel der Pinnwand stammt aus diesem Konto). Er listet
-jedes Konto der Pinnwand mit Kürzel, Namen in der Kellerwolke und wie viele Boards ihr teilt. Je Konto:
+## Personen {#personen}
+Der Reiter **Personen** zeigt die Personen deiner Boards, je Person ihre Boards mit der Rolle dort (der Buchstabe hinter
+dem Kürzel des Boards, der volle Name im Hinweis). Wem die App gehört (der App-Schlüssel der Pinnwand stammt aus diesem
+Konto), sieht hier alle Personen der Pinnwand mit allen ihren Boards, auch Boards, in denen er selbst nicht ist, dazu
+wartende Einladungen, App-Zugänge wie den Helfer und Konten, die die App nutzen dürfen, aber in keinem Board sind.
 
-- **Zurücksetzen**: wie unter [Konto](hilfe:einstellungen/konto) beschrieben, für dieses Konto.
-- **Löschen**: ebenso, und das Konto verschwindet; ist die Person gerade angemeldet, meldet ihre Pinnwand sie ab. Ihr
-  Name geht dabei aus **Weitere Konten**: sie kommt erst wieder hinein, wenn jemand sie neu zu einem Board einlädt.
+Ändern kannst du nur in Boards, in denen du das Recht **Mitglieder und Rollen verwalten** hast; das gilt auch für den
+Besitzer der App. Andere Boards stehen mit **nur ansehen** da.
 
-Beides geht ohne Rückweg; zur Sicherheit tippst du den Namen des Kontos ein. Wer sich überhaupt anmelden darf, steht
-unter **App und Verbindungen**, Gruppe **Zugang**, **Weitere Konten**.
+Oben wählst du mit **Alle**, **Menschen**, **Apps** und **Wartet**, wen die Liste zeigt; die Zahl nennt jeweils, wie viele
+es sind. **Wartet** sind Einladungen, die auf die erste Anmeldung warten, und Konten ohne Board.
+
+### In mehrere Boards einladen {#personen-einladen}
+Unter **Einladen**:
+
+1. Bei **Person** den Namen oder Kontonamen tippen; bekannte Personen erscheinen als Vorschlag. Jeder andere Kontoname
+   der Kellerwolke geht auch.
+2. Bei **Boards** die Boards anklicken, in die die Person soll. Angeboten werden Boards, in denen du Mitglieder verwalten
+   darfst; Boards, in denen die Person schon ist, sind grau.
+3. Bei **Rolle** die Rolle wählen. Angeboten werden Rollen, die es in allen gewählten Boards gibt.
+4. **Einladen** klicken.
+
+Die Einladung gilt für alle gewählten Boards zusammen und lässt sich mit einem **Rückgängig** ganz zurücknehmen. Wer
+schon angemeldet war, sieht die Boards sofort in der Seitenleiste, wer noch nie da war, ab der ersten Anmeldung.
+
+### Eine Person bearbeiten {#personen-bearbeiten}
+**Bearbeiten** klappt unter der Person auf, was du ändern darfst:
+
+- **Wie sie erscheint**: **Kürzel** und **Farbe**. Deine eigenen änderst du immer, die anderer Personen nur als Besitzer
+  der App. Jedes Kürzel gibt es nur einmal.
+- **Boards**: je Board die Rolle zum Umstellen und **Austragen** (bei einer wartenden Einladung **Einladung
+  zurücknehmen**). Vor dem Austragen nennt die Rückfrage die offenen Karten, an denen die Zuständigkeit wegfällt, und
+  einen laufenden Timer, der anhält und bucht. Austragen lässt sich rückgängig machen. Der einzige Besitzer eines Boards
+  bleibt, bis er den Besitz überträgt; dafür führt **Besitz übertragen** zu den Mitgliedern des Boards.
+- **In weitere Boards aufnehmen**: deine Boards, in denen die Person noch fehlt; Boards anklicken, Rolle wählen,
+  **Aufnehmen**.
+- **Zugang zur App** (nur für den Besitzer der App): ob die Person die App als Besitzer, freigeschaltet oder als
+  App-Zugang nutzt, oder ob sie erst nach einer neuen Einladung wieder hineinkommt.
+- **Konto**: **Zurücksetzen** und **Löschen**, wie unter [Konto](hilfe:einstellungen/konto) beschrieben, für dein
+  eigenes Konto und als Besitzer der App für jedes. Die Rückfrage zeigt vorher die Folgen. Beim Löschen geht der Name
+  der Person auch aus **Weitere Konten**: sie kommt erst wieder hinein, wenn jemand sie neu einlädt.
+
+Zurücksetzen und Löschen gehen ohne Rückweg; zur Sicherheit tippst du den Namen des Kontos ein. Wer sich überhaupt
+anmelden darf, steht unter **App und Verbindungen**, Gruppe **Zugang**, **Weitere Konten**.
 
 ## Gestaltung {#gestaltung}
 Der Reiter **Gestaltung** zeigt die gemeinsame Gestaltung der eigenen Apps: Farben, Schriften und Größen, echt

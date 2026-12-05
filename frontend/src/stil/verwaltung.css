@@ -202,3 +202,38 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
   box-shadow: 0 -8px 24px color-mix(in srgb, var(--schattenfarbe) 25%, transparent);
 }
 .pw-app-leiste > span { flex: 1; min-width: 0; }
+
+/* Personen über alle Boards (HELF-339): Einladen in mehrere Boards, Liste mit Boards und Rolle, Bearbeiten je Person */
+.pw-chipreihe { display: flex; flex-wrap: wrap; gap: var(--a2); align-items: center; min-width: 0; }
+.pw-personen-einladen { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--a2) var(--a4); align-items: center; }
+.pw-personen-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--a2) var(--a3); }
+.pw-personen-eintrag .oben .wer { flex: 1 1 180px; }
+.pw-personen-boards { display: flex; flex-wrap: wrap; gap: var(--a1) var(--a2); flex: 2 1 240px; min-width: 0; }
+.pw-boardrolle { display: inline-flex; align-items: center; gap: 4px; padding: 2px var(--a2); border-radius: var(--r1); background: var(--karte-2);
+                 font-family: var(--schrift-zahl); font-size: var(--klein); }
+.pw-boardrolle b { color: var(--text-3); }
+.pw-person-bearbeiten { display: flex; flex-direction: column; gap: var(--a4); padding: var(--a2) 0 var(--a1) 32px; min-width: 0; }
+.pw-person-bearbeiten > .teil { display: flex; flex-direction: column; gap: var(--a2); min-width: 0; }
+.pw-person-bearbeiten h3 { margin: 0; }
+.pw-person-bearbeiten .angaben { padding-left: 0; }
+.pw-personen-kuerzel.eingabe { width: 64px; height: var(--pw-h-mittel); }
+.pw-personen-boardzeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--a2) var(--a3); padding: var(--a1) var(--a2);
+                          border-radius: var(--r1); min-width: 0; }
+.pw-personen-boardzeile .name { display: inline-flex; align-items: center; gap: var(--a2); flex: 1 1 200px; min-width: 0; }
+.pw-personen-boardzeile select.eingabe { width: 160px; height: var(--pw-h-mittel); }
+.pw-personen-boardzeile .rolle { min-width: 160px; }
+.pw-personen-boardzeile.gefahr, .pw-personen-rueckfrage { background: color-mix(in srgb, var(--gefahr) 14%, var(--karte)); }
+.pw-personen-rueckfrage { padding: var(--a2) var(--a3); border-radius: var(--r1); }
+.pw-personen-rueckfrage p { margin: 0 0 var(--a2); }
+.pw-personen-rueckfrage .knoepfe { display: flex; flex-wrap: wrap; gap: var(--a2); }
+/* Folgen vor dem Zurücksetzen oder Löschen eines Kontos */
+.pw-kontofolgen { display: flex; flex-direction: column; gap: var(--a2); margin-bottom: var(--a2); }
+.pw-kontofolgen .teil { display: flex; flex-direction: column; gap: 2px; }
+.pw-kontofolgen b i { margin-right: var(--a2); }
+.pw-kontofolgen ul { margin: 2px 0 0; padding-left: var(--a4); }
+.pw-kontofolgen-fehler { color: var(--gefahr); }
+.pw-kontofolgen-fehler i { margin-right: var(--a2); }
+@media (max-width: 760px) {
+  .pw-personen-einladen { grid-template-columns: minmax(0, 1fr); }
+  .pw-person-bearbeiten { padding-left: 0; }
+}

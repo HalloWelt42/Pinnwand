@@ -100,9 +100,9 @@
           <h2><i class="fa-solid fa-hand-point-right"></i>Am Zug<span class="zaehler">{g.amZug.length}</span><Hilfepunkt thema="heute" abschnitt="amzug" /></h2>
           <div class="pw-amzug-kopf">
             {#if fragen && zuPruefen}
-              <div class="segment" role="group" aria-label="Am Zug zeigen">
+              <div class="stufen" role="group" aria-label="Am Zug zeigen">
                 {#each [["alle", "Alle", g.amZug.length], ["frage", "Fragen", fragen], ["pruefen", "Prüfen", zuPruefen]] as [w, n, z] (w)}
-                  <button class:aktiv={zugArt === w} aria-pressed={zugArt === w} onclick={() => (zugArt = w as typeof zugArt)}>{n} {z}</button>
+                  <button class:an={zugArt === w} aria-pressed={zugArt === w} onclick={() => (zugArt = w as typeof zugArt)}>{n} {z}</button>
                 {/each}
               </div>
             {/if}

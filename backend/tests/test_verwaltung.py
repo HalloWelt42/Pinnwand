@@ -320,9 +320,9 @@ async def test_rolle_setzen_und_einziger_besitzer(pw: Pinnwand):
     pfad = f"/boards/{b['id']}/mitglieder/rolle"
     await abgelehnt(pw, "anna", pfad, {"kellerwolke": "anna", "rolle": "mitglied"}, 400,
                     "Ein Board hat immer einen Besitzer: erst den Besitz übertragen")
-    assert (await ok(pw, "anna", pfad, {"kellerwolke": "bert", "rolle": "besitzer"}))["meldung"] == "bert ist jetzt Besitzer"
+    assert (await ok(pw, "anna", pfad, {"kellerwolke": "bert", "rolle": "besitzer"}))["meldung"] == "bert ist in Haushalt jetzt Besitzer"
     # zwei Besitzer: jetzt darf anna ihre Rolle abgeben
-    assert (await ok(pw, "anna", pfad, {"kellerwolke": "anna", "rolle": "leser"}))["meldung"] == "anna ist jetzt Leser"
+    assert (await ok(pw, "anna", pfad, {"kellerwolke": "anna", "rolle": "leser"}))["meldung"] == "anna ist in Haushalt jetzt Leser"
     await abgelehnt(pw, "bert", pfad, {"kellerwolke": "cora", "rolle": "leser"}, 404, "cora ist nicht im Board Haushalt")
     await abgelehnt(pw, "anna", pfad, {"kellerwolke": "bert", "rolle": "leser"}, 403,
                     "Dir fehlt im Board Haushalt das Recht Mitglieder und Rollen verwalten")
@@ -333,7 +333,7 @@ async def test_wartende_einladung_und_entfernen(pw: Pinnwand):
     wartend = [m for m in (await board(pw))["mitglieder"] if not m["konto"]]
     assert [m["kellerwolke"] for m in wartend] == ["bert", "cora"]                 # warten auf die erste Anmeldung
     a = await ok(pw, "anna", f"/boards/{b['id']}/mitglieder/entfernen", {"kellerwolke": "cora"})
-    assert a["meldung"] == "Die Einladung an cora ist zurückgenommen"
+    assert a["meldung"] == "Die Einladung an cora in Haushalt ist zurückgenommen"
 
     await pw.anmelden("bert")
     await pw.stand("bert")

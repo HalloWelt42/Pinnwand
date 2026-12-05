@@ -1,7 +1,7 @@
 <script lang="ts">
   // Konto: angemeldet mit dem Kellerwolke-Konto (feste Kennung, an ihr hängen Zeiten, Kommentare und Rechte); der Name
   // kommt aus der Kellerwolke, das Kürzel ist nur Anzeige auf Karten. Abmelden über den Appkern; das eigene Konto
-  // zurücksetzen oder löschen, bestätigt mit dem Namen (ohne Rückweg).
+  // zurücksetzen oder löschen, bestätigt mit dem Namen (ohne Rückweg), vorher mit den Folgen vom Server.
   import { modulIrgendwo } from "../../../daten/abfragen";
   import { abmelden } from "appkern-oberflaeche";
   import { ICH } from "../../../daten/ich";
@@ -9,6 +9,7 @@
   import Person from "../../../board/Person.svelte";
   import { aussehenSetzen, kontoLoeschen, kontoZuruecksetzen } from "../../../daten/anwendung/konten.svelte";
   import Endgueltig from "../../../teile/Endgueltig.svelte";
+  import Kontofolgen from "../../../teile/Kontofolgen.svelte";
   import { Hilfepunkt } from "appkern-oberflaeche";
 
   const ich = $derived(konto(ICH));
@@ -73,9 +74,9 @@
       {#if offen}
         <Endgueltig frage={offen === "loeschen" ? "Dein Konto löschen?" : "Dein Konto zurücksetzen?"} wort={ich.name}
                     knopf={offen === "loeschen" ? "Konto löschen" : "Konto zurücksetzen"} bestaetigen={ausfuehren} abbrechen={() => (offen = null)}>
-          Boards, in denen du allein bist, gehen mit allen Karten, Serien und Terminen. Aus geteilten Boards wirst du ausgetragen; bist du dort
-          einziger Besitzer, übernimmt das nächste Mitglied. Deine Zeiten, Timer, dein Zeitkonto, Urlaub, Hinweise, Ordner, Vorlagen und
-          Berichte gehen ganz. Das lässt sich nicht rückgängig machen.
+          <Kontofolgen konto={ICH} loeschen={offen === "loeschen"} du />
+          {offen === "loeschen" ? "Danach bist du abgemeldet; meldest du dich wieder an, bist du neu." : "Danach ist es wie bei der ersten Anmeldung."}
+          Das lässt sich nicht rückgängig machen.
         </Endgueltig>
       {/if}
     </section>

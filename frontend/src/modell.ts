@@ -614,3 +614,69 @@ export interface BerichtVorschau {
 }
 
 export type Verbindung = "verbunden" | "getrennt";
+
+// ═══ Personen über alle Boards (HELF-339) ═════════════════════════════════════════════════════════════════
+
+/** Ein Board einer Person mit ihrer Rolle dort */
+export interface Boardrolle {
+  board: Kennung;
+  name: string;
+  kuerzel: string;
+  farbe: Farbe;
+  rolle: Kennung;
+  rollenname: string;
+  /** darfst du hier Mitglieder verwalten (Rolle ändern, austragen)? */
+  verwalten: boolean;
+}
+
+/** angemeldet: hat ein Konto; wartet: eingeladen, noch nie angemeldet; zugang: darf die App nutzen, ohne Board */
+export type Personzustand = "angemeldet" | "wartet" | "zugang";
+/** wie eine Person in die App kommt (nur für den Besitzer der App) */
+export type Zugangsart = "besitzer" | "freigeschaltet" | "app" | "keiner";
+
+/** Eine Person, wie du sie sehen darfst; Schlüssel ist der Kontoname der Kellerwolke */
+export interface Person {
+  kellerwolke: string;
+  konto?: Kennung;
+  name: string;
+  kuerzel?: string;
+  farbe?: Farbe;
+  app?: string;
+  inhaber?: Kennung;
+  zustand: Personzustand;
+  zugang?: Zugangsart;
+  boards: Boardrolle[];
+}
+
+export interface Personen {
+  personen: Person[];
+  /** siehst du alle (Besitzer der App) oder nur die Personen deiner Boards? */
+  alle: boolean;
+}
+
+/** Ein Board, das Zurücksetzen oder Löschen eines Kontos berührt */
+export interface Boardfolge {
+  id: Kennung;
+  name: string;
+  kuerzel: string;
+  /** Karten, die mit dem Board gehen (Boards, in denen das Konto allein ist) */
+  karten: number;
+  /** Schlüssel offener Karten, an denen die Zuständigkeit wegfällt */
+  frei: string[];
+  /** wer den Besitz übernimmt */
+  besitzAn?: string;
+}
+
+/** Vorschau auf Zurücksetzen oder Löschen eines Kontos, aus derselben Rechnung wie die Tat */
+export interface Kontofolgen {
+  konto: Kennung;
+  name: string;
+  kellerwolke: string;
+  app?: string;
+  loeschen: boolean;
+  boardsWeg: Boardfolge[];
+  boardsRaus: Boardfolge[];
+  eigenes: { was: string; anzahl: number }[];
+  sekunden: number;
+  zugangEntzogen?: string;
+}

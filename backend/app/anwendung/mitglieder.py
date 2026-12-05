@@ -187,7 +187,7 @@ class Mitglieder:
             if einziger_besitzer(b, m):
                 raise Abgelehnt("Ein Board hat immer einen Besitzer: erst den Besitz übertragen")
             m.rolle = r.id
-            return f"{mitglied_name(k, m)} ist jetzt {r.name}"
+            return f"{mitglied_name(k, m)} ist in {b.name} jetzt {r.name}"
 
         return await self._am_board(konto, board_id, tun)
 
@@ -202,7 +202,7 @@ class Mitglieder:
             name = mitglied_name(k, m)
             if not m.konto:
                 b.mitglieder = [x for x in b.mitglieder if x.kellerwolke != m.kellerwolke]
-                return f"Die Einladung an {name} ist zurückgenommen"
+                return f"Die Einladung an {name} in {b.name} ist zurückgenommen"
             frei = austragen(k, b, m)
             return f"{name} aus {b.name} entfernt" + (f"; Zuständigkeit an {anzahl(frei, 'Karte', 'Karten')} frei" if frei else "")
 

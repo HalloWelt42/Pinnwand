@@ -31,6 +31,6 @@ export const PERSON_REITER = [
   { id: "ordner", name: "Ordner", symbol: "fa-folder" },
   { id: "papierkorb", name: "Papierkorb", symbol: "fa-trash-can" },
   { id: "app", name: "App und Verbindungen", symbol: "fa-plug" },
-  { id: "konten", name: "Konten", symbol: "fa-users-gear" },
+  { id: "personen", name: "Personen", symbol: "fa-users" },
   { id: "gestaltung", name: "Gestaltung", symbol: "fa-palette" },
 ] as const;

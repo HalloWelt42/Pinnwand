@@ -157,7 +157,7 @@
       {/if}
       {#if schreiben}
         <div class="pw-transkript-notiz">
-          <input class="eingabe" value={m.notiz ?? ""} placeholder="Notiz zur Stelle" aria-label="Notiz zu {m.name}" use:verwerfbar
+          <input name="notiz" class="eingabe" value={m.notiz ?? ""} placeholder="Notiz zur Stelle" aria-label="Notiz zu {m.name}" use:verwerfbar
                  onchange={(e) => notizAendern(m, e.currentTarget)} onkeydown={(e) => { if (enter(e)) verlassen(e.currentTarget); }} />
           {#if ki}
             <button class="knopf ohne symbol klein" title="Notiz vorschlagen (über die Leitstelle)" aria-pressed={vorschlagFuer === m.id && vorschlag.offen}

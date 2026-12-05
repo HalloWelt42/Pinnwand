@@ -64,7 +64,7 @@
               <span class="pw-verwaltung-griff" use:dragHandle aria-label="Ordner {o.name} ziehen zum Umsortieren" title="Ziehen zum Umsortieren">
                 <i class="fa-solid fa-grip-vertical"></i></span>
               <i class="fa-solid fa-folder pw-verwaltung-artsymbol"></i>
-              <input class="eingabe pw-verwaltung-name" value={o.name} aria-label="Name des Ordners {o.name}" onchange={(e) => umbenennen(o, e)} />
+              <input name="ordnername" class="eingabe pw-verwaltung-name" value={o.name} aria-label="Name des Ordners {o.name}" onchange={(e) => umbenennen(o, e)} />
               <span class="pw-angabe flaeche" title={drin.map((b) => b.name).join(", ") || "Noch leer"}>
                 <i class="fa-solid fa-table-columns"></i>{anzahl(drin.length)}</span>
               <button class="knopf ohne symbol klein" title={drin.length ? `Ordner ${o.name} löschen; seine Boards bleiben` : `Leeren Ordner ${o.name} löschen (Rückgängig möglich)`}
@@ -86,7 +86,7 @@
         {/each}
       </div>
       <div class="pw-verwaltung-formular">
-        <input class="eingabe" bind:value={neuName} placeholder="Name des Ordners" aria-label="Name des neuen Ordners"
+        <input name="neuer-ordner" class="eingabe" bind:value={neuName} placeholder="Name des Ordners" aria-label="Name des neuen Ordners"
                onkeydown={(e) => { if (enter(e)) void anlegen(); }} />
         <button class="knopf haupt" disabled={!neuName.trim()} onclick={anlegen}><i class="fa-solid fa-plus"></i>Ordner anlegen</button>
       </div>
@@ -101,7 +101,7 @@
             <div><div class="name"><span class="pw-farbpunkt" data-farbe={b.farbe}></span>{b.name}</div>
               <div class="erklaerung">Kürzel <span class="pw-schluessel">{b.kuerzel}</span></div></div>
             <div class="wert">
-              <select class="eingabe" value={ordnerVon(b.id)?.id ?? ""} aria-label="Ordner von {b.name}"
+              <select name="ordner" class="eingabe" value={ordnerVon(b.id)?.id ?? ""} aria-label="Ordner von {b.name}"
                       onchange={(ev) => ordnerSetzen(b.id, (ev.currentTarget as HTMLSelectElement).value)}>
                 {#each stand.ordner as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
                 <option value="">Ohne Ordner</option>

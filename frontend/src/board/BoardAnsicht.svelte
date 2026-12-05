@@ -178,7 +178,7 @@
           {#if neueSpalte}
             <div class="pw-neue-spalte-flaeche">
               <!-- svelte-ignore a11y_autofocus -->
-              <input class="eingabe" bind:value={neuName} autofocus placeholder="Name der neuen Spalte" aria-label="Name der neuen Spalte" onkeydown={neueTaste} />
+              <input name="neue-spalte" class="eingabe" bind:value={neuName} autofocus placeholder="Name der neuen Spalte" aria-label="Name der neuen Spalte" onkeydown={neueTaste} />
               <Farbwahl kompakt wert={neuFarbe} waehlen={(f) => f && (neuFarbe = f)} wofuer="Farbe der neuen Spalte" />
               <div class="zeile-knoepfe">
                 <button class="knopf haupt klein" disabled={!neuName.trim()} onclick={neueAnlegen}>Anlegen</button>

@@ -115,10 +115,10 @@
         <h2><span class="pw-verwaltung-nr" class:fertig aria-label={fertig ? "erledigt" : "offen"}>{#if fertig}<i class="fa-solid fa-check"></i>{:else}2{/if}</span>Name und Kürzel</h2>
         <div class="pw-verwaltung-raster">
           <label for="neu-name">Name</label>
-          <input id="neu-name" class="eingabe" bind:value={name} placeholder="etwa Werkstatt Halle 2" />
+          <input name="boardname" id="neu-name" class="eingabe" bind:value={name} placeholder="etwa Werkstatt Halle 2" />
           <label for="neu-kuerzel">Kürzel</label>
           <div class="pw-verwaltung-formular">
-            <input id="neu-kuerzel" class="eingabe pw-verwaltung-kuerzelfeld" value={kuerzel} oninput={kuerzelTippen} maxlength="6"
+            <input name="kuerzel" id="neu-kuerzel" class="eingabe pw-verwaltung-kuerzelfeld" value={kuerzel} oninput={kuerzelTippen} maxlength="6"
                    aria-invalid={pruefung.stand !== "frei"} aria-describedby="neu-kuerzel-meldung" />
             {#if kuerzelEigen !== null && vorgeschlagen && kuerzelEigen !== vorgeschlagen}
               <button class="knopf ohne klein" onclick={() => (kuerzelEigen = null)}><i class="fa-solid fa-rotate-left"></i>Vorschlag {vorgeschlagen}</button>
@@ -156,7 +156,7 @@
               {#if x.person.konto}<Person id={x.person.konto} />{:else}<span class="pw-personenwahl-neu"><i class="fa-solid fa-user"></i></span>{/if}
               <span class="wer"><b>{x.person.name}</b><span class="pw-schluessel">{x.person.kennung}</span>
                 {#if !x.person.konto}<span class="zustand wartet"><i class="fa-solid fa-user-clock"></i>sieht es ab der ersten Anmeldung</span>{/if}</span>
-              <select class="eingabe" bind:value={einladungen[i].rolle} aria-label="Rolle von {x.person.name}">
+              <select name="rolle" class="eingabe" bind:value={einladungen[i].rolle} aria-label="Rolle von {x.person.name}">
                 <option value="besitzer">Besitzer</option><option value="mitglied">Mitglied</option><option value="leser">Leser</option>
               </select>
               <button class="knopf ohne symbol klein" title="{x.person.name} nicht einladen" aria-label="{x.person.name} nicht einladen"

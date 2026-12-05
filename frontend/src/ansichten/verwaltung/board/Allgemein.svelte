@@ -64,7 +64,7 @@
       <h2 class="etikett">Board</h2>
       <div class="einstellung">
         <div><div class="name">Name</div><div class="erklaerung">Steht in der Seitenleiste und im Kopf. Umbenennen ändert das Kürzel nicht.</div></div>
-        <div class="wert"><input class="eingabe pw-verwaltung-text" value={board.name} aria-label="Name des Boards" onchange={umbenennen} /></div>
+        <div class="wert"><input name="boardname" class="eingabe pw-verwaltung-text" value={board.name} aria-label="Name des Boards" onchange={umbenennen} /></div>
       </div>
       <div class="einstellung">
         <div><div class="name">Kürzel <i class="fa-solid fa-lock schwach" title="Fest seit dem Anlegen"></i></div>
@@ -154,7 +154,7 @@
       </div>
       {#if vorlageOffen}
         <div class="pw-verwaltung-formular">
-          <input class="eingabe" bind:value={vorlageName} aria-label="Name der Vorlage" placeholder="Name der Vorlage"
+          <input name="vorlagenname" class="eingabe" bind:value={vorlageName} aria-label="Name der Vorlage" placeholder="Name der Vorlage"
                  onkeydown={(ev) => { if (enter(ev)) void vorlageSpeichern(); }} />
           <button class="knopf ohne" onclick={() => (vorlageOffen = false)}>Abbrechen</button>
           <button class="knopf" disabled={!vorlageName.trim()} onclick={vorlageSpeichern}>

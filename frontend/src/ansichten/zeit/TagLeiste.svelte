@@ -101,7 +101,7 @@
           Gebucht sind die ersten 12 Stunden{gedeckelt.length > 1 ? ", an Mitternacht zerlegt" : ""}:
           {gedeckelt.map((e) => `${datum(e.datum, true)} ${dauer(e.sekunden)}`).join(" und ")}. Wann hast du aufgehört?</div>
         <span class="rechts">
-          <label class="pw-zeiten-ende">Ende <input class="eingabe zahl" bind:value={ende} placeholder="HH:MM" title="Uhrzeit, zu der du wirklich aufgehört hast (HH:MM)" /></label>
+          <label class="pw-zeiten-ende">Ende <input name="ende" class="eingabe zahl" bind:value={ende} placeholder="HH:MM" title="Uhrzeit, zu der du wirklich aufgehört hast (HH:MM)" /></label>
           <button class="knopf haupt klein" disabled={!endeGueltig}
                   title={endeGueltig ? `Gebucht wird von ${datum(sitzung.seit, true)} ${uhrzeit(sitzung.seit)} bis ${datum(endeZeitpunkt!, true)} ${uhrzeit(endeZeitpunkt!)}`
                     : endeZeitpunkt ? "Das Ende liegt nach dem Stopp des Timers" : "Uhrzeit wie 18:30"}
@@ -126,7 +126,7 @@
             {/if}
           </div>
           <div class="unten">
-            <input class="eingabe notiz" value={e.notiz ?? ""} placeholder="Notiz" title="Notiz zum Eintrag, steht im Stundennachweis"
+            <input name="notiz" class="eingabe notiz" value={e.notiz ?? ""} placeholder="Notiz" title="Notiz zum Eintrag, steht im Stundennachweis"
                    onchange={(ev) => notizAendern(e.id, ev.currentTarget.value)} />
             {#if e.sitzungen?.length}
               <span class="spur" title={e.sitzungen.map((x) => `${x.von} bis ${x.bis}`).join(", ")}><i class="fa-solid fa-layer-group"></i>{e.sitzungen.length} Sitzungen zusammengefasst</span>

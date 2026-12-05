@@ -108,7 +108,7 @@
   <div class="pw-ordner" class:bearbeiten={bearbeiten === o.id}>
     <i class="fa-solid fa-folder"></i>
     {#if bearbeiten === o.id}
-      <input class="eingabe pw-ordner-feld" value={o.name} aria-label="Name des Ordners {o.name}" use:fokus
+      <input name="ordnername" class="eingabe pw-ordner-feld" value={o.name} aria-label="Name des Ordners {o.name}" use:fokus
              onkeydown={(e) => nameTaste(o, e)} onblur={(e) => umbenennen(o, e.currentTarget)} />
     {:else}
       {@const leer = !zonen[o.id]?.length}
@@ -136,7 +136,7 @@
 <a class="navi" class:aktiv={aktiv === "board-neu"} href="/boards/neu"><i class="fa-solid fa-plus"></i>Board anlegen</a>
 {#if neuOffen}
   <div class="pw-ordner-neu">
-    <input class="eingabe" bind:value={neuName} placeholder="Name des Ordners" aria-label="Name des neuen Ordners" use:fokus
+    <input name="neuer-ordner" class="eingabe" bind:value={neuName} placeholder="Name des Ordners" aria-label="Name des neuen Ordners" use:fokus
            onkeydown={neuTaste} onblur={() => { if (!neuName.trim()) neuOffen = false; }} />
     <button class="knopf klein haupt" disabled={!neuName.trim()} onpointerdown={(e) => e.preventDefault()} onclick={anlegen}>Anlegen</button>
   </div>

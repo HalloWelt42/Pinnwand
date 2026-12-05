@@ -30,7 +30,7 @@
 </script>
 
 <span class="pw-zahlfeld">
-  <input class="eingabe" inputmode="numeric" value={wert ?? ""} placeholder={leer ?? ""} aria-label={name} aria-invalid={!!fehler}
+  <input name="zahl" class="eingabe" inputmode="numeric" value={wert ?? ""} placeholder={leer ?? ""} aria-label={name} aria-invalid={!!fehler}
          onchange={uebernehmen} />
   {#if einheit}<span class="einheit">{einheit}</span>{/if}
   {#if fehler}<span class="fehler" role="alert">{fehler}</span>{/if}

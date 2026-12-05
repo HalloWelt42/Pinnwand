@@ -102,7 +102,7 @@
             <label class:an={weg === "verschieben"}>
               <input type="radio" name="wohin-{spalte.id}" value="verschieben" bind:group={weg} /><span class="kreis"></span>
               <div><b>Verschieben nach</b>
-                <select class="eingabe" bind:value={ziel} aria-label="Zielspalte der Karten">
+                <select name="zielspalte" class="eingabe" bind:value={ziel} aria-label="Zielspalte der Karten">
                   {#each board.spalten.filter((x) => x.id !== spalte.id) as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
                 </select>
                 <span>Wie beim Ziehen: das Alter beginnt neu, verknüpfte Karten ziehen mit.{zielSpalte?.erledigt ? " Sie gelten dann als erledigt, laufende Timer buchen." : ""}</span>
@@ -125,19 +125,19 @@
     </div>
   {:else}
     <label class="pw-spaltenmenue-feld"><span class="etikett">Name</span>
-      <input class="eingabe" value={spalte.name} bind:this={nameFeld} aria-label="Name der Spalte" onchange={umbenennen} onkeydown={nameTaste} /></label>
+      <input name="spaltenname" class="eingabe" value={spalte.name} bind:this={nameFeld} aria-label="Name der Spalte" onchange={umbenennen} onkeydown={nameTaste} /></label>
     <div class="pw-spaltenmenue-feld"><span class="etikett">Farbe</span>
       <Farbwahl wert={spalte.farbe} waehlen={(f) => f && spalteAendern(board.id, spalte.id, { farbe: f })} wofuer="Farbe der Spalte {spalte.name}" /></div>
     <label class="pw-spaltenmenue-feld" title="Wie die Spalte ihre Karten ordnet, solange jemand es nicht für sich umstellt (Symbol im Kopf der Spalte)">
       <span class="etikett">Sortierung für alle</span>
-      <select class="eingabe" value={sortierungVorgabe(spalte)} aria-label="Vorgabe der Sortierung der Spalte {spalte.name}"
+      <select name="sortierung" class="eingabe" value={sortierungVorgabe(spalte)} aria-label="Vorgabe der Sortierung der Spalte {spalte.name}"
               onchange={(e) => spalteAendern(board.id, spalte.id, { sortierung: e.currentTarget.value as Spaltensortierung })}>
         {#each Object.entries(SPALTENSORTIERUNGEN) as [w, s] (w)}<option value={w} title={s.erklaerung}>{s.name}</option>{/each}
       </select></label>
     {#if spalte.erledigt}
       <label class="pw-spaltenmenue-feld" title="Welche erledigten Karten die Spalte zeigt, solange jemand es nicht für sich umstellt">
         <span class="etikett">Zeitfenster für alle</span>
-        <select class="eingabe" value={spalte.zeitfenster ?? ZEITFENSTER_VORGABE} aria-label="Vorgabe des Zeitfensters der Spalte {spalte.name}"
+        <select name="zeitfenster" class="eingabe" value={spalte.zeitfenster ?? ZEITFENSTER_VORGABE} aria-label="Vorgabe des Zeitfensters der Spalte {spalte.name}"
                 onchange={(e) => spalteAendern(board.id, spalte.id, { zeitfenster: e.currentTarget.value as Zeitfenster })}>
           {#each Object.entries(ZEITFENSTER) as [w, t] (w)}<option value={w}>{t}</option>{/each}
         </select></label>

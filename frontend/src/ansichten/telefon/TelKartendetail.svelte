@@ -164,7 +164,7 @@
         <div class="etikett">Checkliste<span class="zaehler" class:erfolg={punkte === k.checkliste.length}>{punkte}/{k.checkliste.length}</span></div>
         <div class="pw-fortschritt"><span style="width: {(100 * punkte) / k.checkliste.length}%"></span></div>
         {#each k.checkliste as p, i (i)}
-          <label class="pw-tel-punkt" class:erledigt={p.erledigt}><input type="checkbox" checked={p.erledigt} onchange={() => abhaken(i)} /><span>{p.text}</span></label>
+          <label class="pw-tel-punkt" class:erledigt={p.erledigt}><input name="punkt-erledigt" type="checkbox" checked={p.erledigt} onchange={() => abhaken(i)} /><span>{p.text}</span></label>
         {/each}
       </section>
     {/if}
@@ -200,7 +200,7 @@
         {/if}</div>
       <div class="pw-tel-schreiben">
         <MarkdownLeiste feld={kommentarFeld} bind:text={kommentar} optionen={md} gross>
-          <textarea class="eingabe" rows="3" bind:this={kommentarFeld} bind:value={kommentar} placeholder="Kommentar schreiben; mit @ erwähnen"></textarea>
+          <textarea name="kommentar" class="eingabe" rows="3" bind:this={kommentarFeld} bind:value={kommentar} placeholder="Kommentar schreiben; mit @ erwähnen"></textarea>
         </MarkdownLeiste>
         <button class="knopf" disabled={!kommentar.trim()} onclick={senden}><i class="fa-solid fa-paper-plane"></i>Senden</button>
       </div>

@@ -354,3 +354,6 @@ button.pw-tel-ziel:active { background: var(--karte-2); }
 .pw-tel-commit { display: flex; flex-direction: column; gap: 2px; padding: var(--a2) 0; overflow-wrap: anywhere; }
 .pw-tel-commit .schwach { font-size: var(--klein); }
 .pw-tel-vorlesen { margin-left: auto; width: 44px; height: 44px; }
+
+/* leere Ansicht am Telefon: ohne Tönung, also ohne eigenen Seitenrand; den gibt der Inhalt einmal */
+.pw-tel .pw-tel-inhalt > .leer { padding: var(--a4) 0; }

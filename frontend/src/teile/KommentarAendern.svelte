@@ -60,7 +60,7 @@
 
 <div class="pw-kommentar-aendern">
   <MarkdownLeiste {feld} bind:text={entwurf} {optionen} {gross}>
-    <textarea class="eingabe" rows="4" bind:this={feld} bind:value={entwurf} onkeydown={taste} aria-label="Kommentar bearbeiten"></textarea>
+    <textarea name="kommentar" class="eingabe" rows="4" bind:this={feld} bind:value={entwurf} onkeydown={taste} aria-label="Kommentar bearbeiten"></textarea>
   </MarkdownLeiste>
   <div class="pw-kommentar-aendern-knoepfe">
     <button type="button" class="knopf ohne gefahr pw-kommentar-loeschen" class:klein={!gross} disabled={laeuft}

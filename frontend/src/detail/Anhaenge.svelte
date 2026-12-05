@@ -61,7 +61,7 @@
         <button class="knopf ohne klein" title="Dateien von diesem Gerät, bis {GRENZE_MB} MB je Datei" onclick={() => wahl?.click()}><i class="fa-solid fa-upload"></i>Hochladen</button>
         <button class="knopf klein" class:ohne={!wolkeOffen} class:aktiv={wolkeOffen} aria-expanded={wolkeOffen} onclick={() => (wolkeOffen = !wolkeOffen)}><i class="fa-solid fa-cloud"></i>Aus der Kellerwolke</button>
       </span>
-      <input type="file" multiple hidden bind:this={wahl} onchange={gewaehlt} />
+      <input name="datei" type="file" multiple hidden bind:this={wahl} onchange={gewaehlt} />
     {/if}
   </div>
   {#if wolkeOffen && schreiben}

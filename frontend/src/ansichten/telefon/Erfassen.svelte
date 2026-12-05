@@ -109,12 +109,12 @@
     {/if}
     <label class="pw-tel-abschnitt">
       <span class="etikett">Titel</span>
-      <textarea class="eingabe" rows="2" bind:value={titel} placeholder="Was ist zu tun?"></textarea>
+      <textarea name="titel" class="eingabe" rows="2" bind:value={titel} placeholder="Was ist zu tun?"></textarea>
     </label>
     {#if beschreibung || ausSprache}
       <label class="pw-tel-abschnitt">
         <span class="etikett">Beschreibung</span>
-        <textarea class="eingabe" rows="4" bind:value={beschreibung}></textarea>
+        <textarea name="beschreibung" class="eingabe" rows="4" bind:value={beschreibung}></textarea>
       </label>
     {/if}
 

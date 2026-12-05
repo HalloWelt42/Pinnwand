@@ -64,7 +64,7 @@
       <div class="pw-kommentar"><Person id={ICH} />
         <div class="pw-kommentar-neu">
           <MarkdownLeiste feld={eingabe} bind:text {optionen}>
-            <textarea class="eingabe" rows="3" bind:this={eingabe} bind:value={text} use:verwerfbar onkeydown={taste} aria-label="Kommentar"
+            <textarea name="kommentar" class="eingabe" rows="3" bind:this={eingabe} bind:value={text} use:verwerfbar onkeydown={taste} aria-label="Kommentar"
                       placeholder="Kommentar schreiben, @ erwähnt eine Person"
                       title="Enter sendet, Umschalt und Enter macht eine neue Zeile; Markdown wie **fett**, *kursiv*, - Liste, - [ ] Häkchen, > Zitat, | Tabelle |"></textarea>
           </MarkdownLeiste>

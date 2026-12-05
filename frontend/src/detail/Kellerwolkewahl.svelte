@@ -106,7 +106,7 @@
       {:else}
         {@const da = schon(d)}
         <label class="pw-wolkenwahl-datei" class:schon={!!da}>
-          <input type="checkbox" checked={!!da || istGewaehlt(d)} disabled={!!da || (!istGewaehlt(d) && gewaehlt.length >= AUF_EINMAL)}
+          <input name="datei-waehlen" type="checkbox" checked={!!da || istGewaehlt(d)} disabled={!!da || (!istGewaehlt(d) && gewaehlt.length >= AUF_EINMAL)}
                  onchange={() => umschalten(d)} />
           <i class="fa-solid {SYMBOL[d.art]}"></i>
           <span class="wer"><span class="name">{d.name}</span></span>

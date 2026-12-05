@@ -89,11 +89,11 @@
     {/if}
     <label class="pw-tel-abschnitt">
       <span class="etikett">Titel</span>
-      <textarea class="eingabe" rows="2" bind:value={titel}></textarea>
+      <textarea name="titel" class="eingabe" rows="2" bind:value={titel}></textarea>
     </label>
     <label class="pw-tel-abschnitt">
       <span class="etikett">Beschreibung</span>
-      <textarea class="eingabe" rows="6" bind:value={beschreibung} placeholder="Markdown: **fett**, - Liste, @Name erwähnt"></textarea>
+      <textarea name="beschreibung" class="eingabe" rows="6" bind:value={beschreibung} placeholder="Markdown: **fett**, - Liste, @Name erwähnt"></textarea>
     </label>
     <section class="pw-tel-abschnitt" aria-label="Fällig">
       <div class="etikett">Fällig</div>

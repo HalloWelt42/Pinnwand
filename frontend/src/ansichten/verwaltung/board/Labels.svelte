@@ -43,7 +43,7 @@
         <article class="pw-verwaltung-eintrag" class:gefahr={loeschen === l.id} aria-label="Label {l.name}">
           <div class="oben">
             <span class="pw-label" data-farbe={l.farbe}>{l.name}</span>
-            <input class="eingabe pw-verwaltung-name" value={l.name} aria-label="Name des Labels {l.name}" onchange={(e) => umbenennen(l, e)} />
+            <input name="labelname" class="eingabe pw-verwaltung-name" value={l.name} aria-label="Name des Labels {l.name}" onchange={(e) => umbenennen(l, e)} />
             <Farbwahl kompakt wert={l.farbe} waehlen={(f) => f && labelAendern(board.id, l.id, { farbe: f })} wofuer="Farbe des Labels {l.name}" />
             <span class="pw-angabe flaeche" title="Karten mit diesem Label"><i class="fa-regular fa-note-sticky"></i>an {n} {n === 1 ? "Karte" : "Karten"}</span>
             <button class="knopf ohne symbol klein" title="Label {l.name} löschen" aria-label="Label {l.name} löschen" disabled={loeschen === l.id}
@@ -69,7 +69,7 @@
       <h2 class="etikett">Neues Label</h2>
       <div class="pw-verwaltung-formular">
         {#if neuName.trim()}<span class="pw-label" data-farbe={neuFarbe}>{neuName.trim()}</span>{/if}
-        <input class="eingabe" bind:value={neuName} placeholder="Name des Labels" aria-label="Name des neuen Labels"
+        <input name="neues-label" class="eingabe" bind:value={neuName} placeholder="Name des Labels" aria-label="Name des neuen Labels"
                onkeydown={(e) => { if (enter(e)) anlegen(); }} />
         <button class="knopf haupt" disabled={!neuName.trim() || !!neuDoppelt} onclick={anlegen}><i class="fa-solid fa-plus"></i>Label anlegen</button>
       </div>

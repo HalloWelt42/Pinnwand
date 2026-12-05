@@ -69,7 +69,7 @@
           <article class="pw-verwaltung-eintrag" class:gefahr={loeschen === r.id} aria-label="Rolle {r.name}">
             <div class="oben">
               <i class="fa-solid {r.id === 'besitzer' ? 'fa-crown' : r.vorgabe ? 'fa-user' : 'fa-user-gear'} pw-verwaltung-artsymbol"></i>
-              <input class="eingabe pw-verwaltung-name" value={r.name} aria-label="Name der Rolle {r.name}" onchange={(e) => umbenennen(r, e)} />
+              <input name="rollenname" class="eingabe pw-verwaltung-name" value={r.name} aria-label="Name der Rolle {r.name}" onchange={(e) => umbenennen(r, e)} />
               <span class="pw-personen" title="{leute.length} {leute.length === 1 ? 'Person hat' : 'Personen haben'} diese Rolle">
                 {#each leute as m (m.kellerwolke)}{#if m.konto}<Person id={m.konto} />{:else}<span class="pw-personenwahl-neu" title="{m.kellerwolke}, wartet auf die erste Anmeldung"><i class="fa-solid fa-user"></i></span>{/if}{/each}
                 <span class="mehr">{leute.length} {leute.length === 1 ? "Person" : "Personen"}</span></span>
@@ -86,7 +86,7 @@
                 <div><b>Rolle {r.name} löschen?</b>
                   {#if leute.length}
                     {leute.length === 1 ? "Eine Person hat" : `${leute.length} Personen haben`} sie; sie bekommen dann die Rolle
-                    <select class="eingabe" bind:value={ersatz} aria-label="Neue Rolle für die Personen">
+                    <select name="ersatzrolle" class="eingabe" bind:value={ersatz} aria-label="Neue Rolle für die Personen">
                       {#each board.rollen.filter((x) => x.id !== r.id && x.id !== "besitzer") as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
                     </select>
                   {:else}Niemand hat sie.{/if}</div>
@@ -98,10 +98,10 @@
         {/each}
       </div>
       <div class="pw-verwaltung-formular">
-        <input class="eingabe" bind:value={neuName} placeholder="Name der neuen Rolle" aria-label="Name der neuen Rolle"
+        <input name="neue-rolle" class="eingabe" bind:value={neuName} placeholder="Name der neuen Rolle" aria-label="Name der neuen Rolle"
                onkeydown={(e) => { if (enter(e)) anlegen(); }} />
         <span class="pw-verwaltung-mit">mit den Rechten von</span>
-        <select class="eingabe" bind:value={kopie} aria-label="Rechte übernehmen von">
+        <select name="rechte-von" class="eingabe" bind:value={kopie} aria-label="Rechte übernehmen von">
           {#each board.rollen as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
         </select>
         <button class="knopf" disabled={!neuName.trim() || !!neuDoppelt} onclick={anlegen}><i class="fa-solid fa-plus"></i>Rolle anlegen</button>
@@ -133,7 +133,7 @@
                   <td><b>{recht.name}</b><span class="pw-verwaltung-erklaerung">{recht.erklaerung}</span></td>
                   {#each board.rollen as r (r.id)}
                     <td class="haken" data-titel={r.name}>
-                      <input type="checkbox" checked={r.rechte.includes(recht.id)} disabled={!an || fest(r, recht.id)}
+                      <input name="recht" type="checkbox" checked={r.rechte.includes(recht.id)} disabled={!an || fest(r, recht.id)}
                              aria-label="{r.name}: {recht.name}" onchange={(e) => haken(r, recht.id, e)}
                              title={fest(r, recht.id) ? "Besitzer behalten das immer, damit jemand das Board führen kann" : `${r.name}: ${recht.name}`} />
                       {#if fest(r, recht.id)}<i class="fa-solid fa-lock schwach" title="Fest für Besitzer"></i>{/if}

@@ -49,7 +49,7 @@
         <div><div class="name">Kürzel</div>
           <div class="erklaerung">Ein bis drei Buchstaben im Kreis auf Karten, in Listen und im Board; gilt sofort für alle. Nur Anzeige:
             Zeiten, Kommentare und Rechte hängen an deinem Konto, nicht am Kürzel.</div></div>
-        <div class="wert"><input class="eingabe" value={ich.kuerzel} maxlength="3" aria-label="Dein Kürzel" onchange={kuerzelSetzen} /></div>
+        <div class="wert"><input name="kuerzel" class="eingabe" value={ich.kuerzel} maxlength="3" aria-label="Dein Kürzel" onchange={kuerzelSetzen} /></div>
       </div>
       <div class="einstellung">
         <div><div class="name">Kennung</div><div class="erklaerung">Fest; an ihr erkennt dich jedes Board.</div></div>

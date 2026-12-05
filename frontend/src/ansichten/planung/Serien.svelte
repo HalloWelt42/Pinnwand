@@ -161,19 +161,19 @@
       <div class="bereich pw-serien-terminneu">
         <div class="pw-felder">
           <span class="name"><i class="fa-solid fa-heading"></i>Titel</span>
-          <span class="wert"><input class="eingabe" bind:value={neu.titel} placeholder="Worum geht es" /></span>
+          <span class="wert"><input name="titel" class="eingabe" bind:value={neu.titel} placeholder="Worum geht es" /></span>
           <span class="name"><i class="fa-solid fa-table-columns"></i>Board</span>
           <span class="wert"><span class="stufen">{#each verwaltbar as b (b.id)}
             <button class:an={neu.board === b.id} onclick={() => boardWaehlen(b.id)}>{b.name}</button>{/each}</span></span>
           <span class="name"><i class="fa-regular fa-calendar"></i>Wann</span>
           <span class="wert pw-serien-wannfelder">
             <DatumFeld tag={neu.tag} ontag={(t) => (neu.tag = t)} titel="Tag des Termins, etwa 05.11.2026" breite="150px" />
-            <input class="eingabe zahl pw-serien-kurz" class:falsch={neu.von !== "" && !UHRZEIT.test(neu.von)} bind:value={neu.von} placeholder="09:00" title="Beginn als Uhrzeit" />
+            <input name="von" class="eingabe zahl pw-serien-kurz" class:falsch={neu.von !== "" && !UHRZEIT.test(neu.von)} bind:value={neu.von} placeholder="09:00" title="Beginn als Uhrzeit" />
             <span class="schwach">bis</span>
-            <input class="eingabe zahl pw-serien-kurz" class:falsch={neu.bis !== "" && !UHRZEIT.test(neu.bis)} bind:value={neu.bis} placeholder="10:00" title="Ende als Uhrzeit" />
+            <input name="bis" class="eingabe zahl pw-serien-kurz" class:falsch={neu.bis !== "" && !UHRZEIT.test(neu.bis)} bind:value={neu.bis} placeholder="10:00" title="Ende als Uhrzeit" />
           </span>
           <span class="name"><i class="fa-solid fa-location-dot"></i>Ort</span>
-          <span class="wert"><input class="eingabe" bind:value={neu.ort} placeholder="frei lassen, wenn egal" /></span>
+          <span class="wert"><input name="ort" class="eingabe" bind:value={neu.ort} placeholder="frei lassen, wenn egal" /></span>
           <span class="name"><i class="fa-solid fa-user-group"></i>Teilnehmer</span>
           <span class="wert">{#if neuBoard}<Teilnehmer board={neuBoard} bind:konten={neu.teilnehmer} />{/if}</span>
         </div>

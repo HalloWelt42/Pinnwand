@@ -89,7 +89,7 @@
             <span class="pw-verwaltung-griff" use:dragHandle aria-label="Spalte {s.name} ziehen zum Umsortieren" title="Ziehen zum Umsortieren">
               <i class="fa-solid fa-grip-vertical"></i></span>
             <span class="pw-farbpunkt"></span>
-            <input class="eingabe pw-verwaltung-name" value={s.name} aria-label="Name der Spalte" onchange={(e) => umbenennen(s, e)} />
+            <input name="spaltenname" class="eingabe pw-verwaltung-name" value={s.name} aria-label="Name der Spalte" onchange={(e) => umbenennen(s, e)} />
             <span class="pw-angabe flaeche" title="Karten in dieser Spalte"><i class="fa-regular fa-note-sticky"></i>{anzahl(n, "Karte", "Karten")}</span>
             <button class="knopf ohne symbol klein" disabled={s.erledigt || board.spalten.length === 1 || loeschen === s.id} onclick={() => fragen(s.id)}
                     title={s.erledigt ? "Die Erledigt-Spalte bleibt; mach erst eine andere Spalte zur Erledigt-Spalte"
@@ -113,14 +113,14 @@
                       onclick={() => spalteAendern(board.id, s.id, { nurAbgehakt: !s.nurAbgehakt })}></button>{s.nurAbgehakt ? "ja" : "nein"}</span>
             <span class="angabe" title="Wie die Spalte ihre Karten ordnet; im Board stellt jede Person es mit dem Symbol im Kopf der Spalte für sich um">
               <span class="etikett">Sortierung</span>
-              <select class="eingabe" value={sortierungVorgabe(s)} aria-label="Sortierung der Spalte {s.name}"
+              <select name="sortierung" class="eingabe" value={sortierungVorgabe(s)} aria-label="Sortierung der Spalte {s.name}"
                       onchange={(e) => spalteAendern(board.id, s.id, { sortierung: (e.currentTarget as HTMLSelectElement).value as Spaltensortierung })}>
                 {#each Object.entries(SPALTENSORTIERUNGEN) as [w, so] (w)}<option value={w} title={so.erklaerung}>{so.name}</option>{/each}
               </select></span>
             {#if s.erledigt}
               <span class="angabe" title="Welche erledigten Karten das Board zuerst zeigt; im Board stellt jede Person es für sich um">
                 <span class="etikett">Zeitfenster</span>
-                <select class="eingabe" value={s.zeitfenster ?? ZEITFENSTER_VORGABE} aria-label="Zeitfenster der Spalte {s.name}"
+                <select name="zeitfenster" class="eingabe" value={s.zeitfenster ?? ZEITFENSTER_VORGABE} aria-label="Zeitfenster der Spalte {s.name}"
                         onchange={(e) => spalteAendern(board.id, s.id, { zeitfenster: (e.currentTarget as HTMLSelectElement).value as Zeitfenster })}>
                   {#each Object.entries(ZEITFENSTER) as [w, t] (w)}<option value={w}>{t}</option>{/each}
                 </select></span>
@@ -153,7 +153,7 @@
                     <label class:an={weg === "verschieben"}>
                       <input type="radio" name="wohin-{s.id}" value="verschieben" bind:group={weg} /><span class="kreis"></span>
                       <div><b>Karten verschieben nach
-                        <select class="eingabe" bind:value={ziel} aria-label="Zielspalte der Karten">
+                        <select name="zielspalte" class="eingabe" bind:value={ziel} aria-label="Zielspalte der Karten">
                           {#each board.spalten.filter((x) => x.id !== s.id) as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
                         </select></b>
                         <span>Wie beim Ziehen: das Alter im Status beginnt neu, verknüpfte Karten ziehen mit.
@@ -192,7 +192,7 @@
     <section class="bereich">
       <h2 class="etikett">Neue Spalte</h2>
       <div class="pw-verwaltung-formular">
-        <input class="eingabe" bind:value={neuName} placeholder="Name der Spalte" aria-label="Name der neuen Spalte"
+        <input name="neue-spalte" class="eingabe" bind:value={neuName} placeholder="Name der Spalte" aria-label="Name der neuen Spalte"
                onkeydown={(e) => { if (enter(e)) anlegen(); }} />
         <button class="knopf haupt" disabled={!neuName.trim()} onclick={anlegen}><i class="fa-solid fa-plus"></i>Spalte anlegen</button>
       </div>

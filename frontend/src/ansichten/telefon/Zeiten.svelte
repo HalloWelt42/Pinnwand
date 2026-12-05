@@ -117,7 +117,7 @@
     <div class="etikett">Nachbuchen</div>
     <div class="pw-tel-formular">
       <label class="feld"><span class="name">Karte</span>
-        <input class="eingabe" bind:value={suche} oninput={() => (kartenId = "")} placeholder="Schlüssel oder Titel" autocomplete="off" /></label>
+        <input name="suche" class="eingabe" bind:value={suche} oninput={() => (kartenId = "")} placeholder="Schlüssel oder Titel" autocomplete="off" /></label>
       {#if vorschlaege.length}
         <div class="pw-tel-vorschlaege">
           {#each vorschlaege as k (k.id)}

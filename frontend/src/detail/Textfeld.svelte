@@ -106,7 +106,7 @@
   </div>
   {#if modus === "ort"}
     <div class="pw-text bearbeiten">
-      <textarea bind:this={feld} bind:value={entwurf} onkeydown={taste} aria-label="{name} bearbeiten"
+      <textarea name="text" bind:this={feld} bind:value={entwurf} onkeydown={taste} aria-label="{name} bearbeiten"
                 placeholder="Text in Markdown: **fett**, *kursiv*, - Liste, # Überschrift"></textarea>
     </div>
     <div class="pw-textfeld-knoepfe">{@render knoepfe()}</div>
@@ -130,7 +130,7 @@
       </span>
     </div>
     <div class="pw-textfeld-voll-raum">
-      <textarea class="pw-textfeld-eingabe" bind:this={feld} bind:value={entwurf} aria-label="{name} in Markdown"
+      <textarea name="text" class="pw-textfeld-eingabe" bind:this={feld} bind:value={entwurf} aria-label="{name} in Markdown"
                 placeholder="Text in Markdown: **fett**, *kursiv*, - Liste, # Überschrift, | Tabelle |"></textarea>
       <div class="pw-textfeld-vorschau pw-md" aria-label="Vorschau">
         {#if entwurf.trim()}{@html vorschau}{:else}<span class="schwach">Die Vorschau erscheint beim Schreiben.</span>{/if}

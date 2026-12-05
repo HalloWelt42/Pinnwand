@@ -84,7 +84,7 @@
             <span class="pw-verwaltung-griff" use:dragHandle aria-label="Feld {f.name} ziehen zum Umsortieren" title="Ziehen zum Umsortieren">
               <i class="fa-solid fa-grip-vertical"></i></span>
             <i class="fa-solid {ART[f.art].symbol} pw-verwaltung-artsymbol" title={ART[f.art].name}></i>
-            <input class="eingabe pw-verwaltung-name" value={f.name} aria-label="Name des Feldes" onchange={(e) => umbenennen(f, e)} />
+            <input name="feldname" class="eingabe pw-verwaltung-name" value={f.name} aria-label="Name des Feldes" onchange={(e) => umbenennen(f, e)} />
             <span class="pw-angabe flaeche" title="Karten mit einem Wert in diesem Feld"><i class="fa-regular fa-note-sticky"></i>{anzahl(mit.length)}</span>
             <button class="knopf ohne symbol klein" title="Feld {f.name} löschen" aria-label="Feld {f.name} löschen" disabled={loeschen === f.id}
                     onclick={() => (loeschen = f.id)}><i class="fa-solid fa-trash-can"></i></button>
@@ -92,7 +92,7 @@
           <div class="angaben">
             <span class="angabe" title={mit.length ? `Die Art bleibt fest, solange ${anzahl(mit.length)} einen Wert tragen` : ART[f.art].text}>
               <span class="etikett">Art</span>
-              <select class="eingabe" value={f.art} disabled={mit.length > 0} aria-label="Art des Feldes {f.name}"
+              <select name="feldart" class="eingabe" value={f.art} disabled={mit.length > 0} aria-label="Art des Feldes {f.name}"
                       onchange={(e) => artWaehlen(f, e)}>
                 {#each ARTEN as a (a.art)}<option value={a.art}>{a.name}</option>{/each}
               </select>
@@ -109,7 +109,7 @@
                 <span class="chip">{o}<button class="knopf ohne symbol klein" title="Option {o} entfernen" aria-label="Option {o} entfernen"
                   onclick={() => feldOption(board.id, f.id, o, false)}><i class="fa-solid fa-xmark"></i></button></span>
               {/each}
-              <input class="eingabe" bind:value={option[f.id]} placeholder="Option, Enter" aria-label="Option hinzufügen"
+              <input name="option" class="eingabe" bind:value={option[f.id]} placeholder="Option, Enter" aria-label="Option hinzufügen"
                      onkeydown={(e) => { if (enter(e)) optionDazu(f); }} />
             </div>
           {/if}
@@ -132,7 +132,7 @@
     <section class="bereich">
       <h2 class="etikett">Neues Feld</h2>
       <div class="pw-verwaltung-formular">
-        <input class="eingabe" bind:value={neuName} placeholder="Name des Feldes" aria-label="Name des neuen Feldes"
+        <input name="neues-feld" class="eingabe" bind:value={neuName} placeholder="Name des Feldes" aria-label="Name des neuen Feldes"
                onkeydown={(e) => { if (enter(e)) anlegen(); }} />
         <button class="knopf haupt" disabled={!neuName.trim()} onclick={anlegen}><i class="fa-solid fa-plus"></i>Feld anlegen</button>
       </div>

@@ -175,7 +175,8 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 :root[data-seitenleiste="schmal"] .navi.pw-boardnavi .pw-boardkuerzel {
   display: inline-grid; place-items: center; height: var(--pw-h-klein); padding: 0 5px; border-radius: var(--r1); letter-spacing: 0.02em;
   font-family: var(--schrift-zahl); font-size: var(--marke); font-weight: 700;
-  background: color-mix(in srgb, var(--f, var(--stahl)) var(--toenung), transparent); color: var(--f, var(--stahl));
+  /* Kürzel in der Schrift der Leiste, die Boardfarbe als Tönung dahinter: lesbar auf hellem wie dunklem Grund */
+  background: color-mix(in srgb, var(--f, var(--stahl)) 35%, transparent); color: var(--text);
 }
 /* Seitenleiste (HELF-82): die Ordner mit ihren Boards sind ein eigenes Rollfeld, das den Platz zwischen den Bereichen oben
    und den Knöpfen unten nimmt; alles andere behält seine Höhe (schrumpfte vorher ein Ordner mit seinen Boards, liefen

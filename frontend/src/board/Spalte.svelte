@@ -164,7 +164,7 @@
         {#if inhalt.ohneFenster}
           <span title="Bei Suche oder Filter zeigt die Spalte alle passenden Karten außerhalb des Archivs">Ohne Zeitfenster</span>
         {:else}
-          <select class="eingabe" value={fenster} aria-label="Zeitfenster der Spalte {spalte.name}"
+          <select name="zeitfenster" class="eingabe" value={fenster} aria-label="Zeitfenster der Spalte {spalte.name}"
                   title="Zeitfenster: welche erledigten Karten du siehst; nur für dich an diesem Gerät"
                   onchange={(e) => fensterSetzen(schluessel, spalte.id, e.currentTarget.value as Zeitfenster)}>
             {#each Object.entries(ZEITFENSTER) as [w, n] (w)}<option value={w}>{n}</option>{/each}

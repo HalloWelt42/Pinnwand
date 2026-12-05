@@ -213,7 +213,7 @@
     </div>
   {/if}
   <Kennungsknopf wert={gesamtnummer(k.nummer)} klasse="pw-gesamtnummer" />
-  <input class="pw-detail-titel" value={k.titel} disabled={!schreiben} aria-label="Titel" use:verwerfbar onchange={titelAendern} onkeydown={enterVerlaesst} />
+  <input name="titel" class="pw-detail-titel" value={k.titel} disabled={!schreiben} aria-label="Titel" use:verwerfbar onchange={titelAendern} onkeydown={enterVerlaesst} />
 
   <Textfeld name="Beschreibung" text={k.beschreibung} leer="Keine Beschreibung." {schreiben} vorlesen={vorlesenDa(board) ? () => vorlesen(`beschreibung-${k.id}`, markdownText(k.beschreibung ?? ""), board.id) : undefined}
             liest={liest(`beschreibung-${k.id}`)} {optionen}
@@ -288,7 +288,7 @@
         </div>
       {/if}
       <span class="name"><i class="fa-solid fa-ban"></i>Blockiert</span>
-      <span class="wert"><input class="eingabe" value={k.blockiert ?? ""} placeholder="Grund, wenn die Karte wartet" disabled={!schreiben} aria-label="Blockiert"
+      <span class="wert"><input name="blockiert" class="eingabe" value={k.blockiert ?? ""} placeholder="Grund, wenn die Karte wartet" disabled={!schreiben} aria-label="Blockiert"
                                 use:verwerfbar onkeydown={enterVerlaesst}
                                 onchange={(e) => { const t = feldText(e); if (t !== (k.blockiert ?? "")) setzen({ blockiert: t || undefined }, t ? `blockiert: ${t}` : "nicht mehr blockiert"); }} /></span>
       <span class="name"><i class="fa-solid fa-palette"></i>Cover</span>
@@ -297,13 +297,13 @@
         <span class="name"><i class="fa-solid {f.art === 'zahl' ? 'fa-hashtag' : f.art === 'auswahl' ? 'fa-list' : f.art === 'datum' ? 'fa-calendar-day' : 'fa-font'}"></i>{f.name}</span>
         <span class="wert">
           {#if f.art === "auswahl"}
-            <select class="eingabe" value={k.felder[f.id] ?? ""} disabled={!schreiben} aria-label={f.name}
+            <select name="feld-{f.id}" class="eingabe" value={k.felder[f.id] ?? ""} disabled={!schreiben} aria-label={f.name}
                     onchange={(e) => setzen({ felder: { ...k.felder, [f.id]: e.currentTarget.value } }, `${f.name} gesetzt`)}>
               <option value=""></option>{#each f.optionen ?? [] as o (o)}<option value={o}>{o}</option>{/each}</select>
           {:else if f.art === "datum"}
             <DatumFeld tag={k.felder[f.id] ?? ""} leerErlaubt ontag={(t) => setzen({ felder: { ...k.felder, [f.id]: t } }, `${f.name} gesetzt`)} />
           {:else}
-            <input class="eingabe" value={k.felder[f.id] ?? ""} inputmode={f.art === "zahl" ? "numeric" : undefined} disabled={!schreiben} aria-label={f.name}
+            <input name="feld-{f.id}" class="eingabe" value={k.felder[f.id] ?? ""} inputmode={f.art === "zahl" ? "numeric" : undefined} disabled={!schreiben} aria-label={f.name}
                    use:verwerfbar onkeydown={enterVerlaesst}
                    onchange={(e) => { const t = feldText(e); if (t !== (k.felder[f.id] ?? "")) setzen({ felder: { ...k.felder, [f.id]: t } }, `${f.name} gesetzt`); }} />
           {/if}

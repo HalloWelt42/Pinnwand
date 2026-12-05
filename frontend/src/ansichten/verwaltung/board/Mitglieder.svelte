@@ -82,7 +82,7 @@
                         platzhalter="Kontoname in der Kellerwolke" waehlen={(p) => (gewaehlt = p)} />
         {/if}
         <span class="pw-verwaltung-mit">als</span>
-        <select class="eingabe" bind:value={rolle} aria-label="Rolle der eingeladenen Person">
+        <select name="rolle" class="eingabe" bind:value={rolle} aria-label="Rolle der eingeladenen Person">
           {#each board.rollen as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
         </select>
         <button class="knopf haupt" title={nameFalsch ? "Das ist kein Kontoname der Kellerwolke; wähle die Person aus den Vorschlägen" : undefined}
@@ -113,7 +113,7 @@
                     {#if !m.konto}<span class="zustand wartet" title="Eingeladen; das Konto entsteht bei der ersten Anmeldung">
                       <i class="fa-solid fa-user-clock"></i>wartet auf die erste Anmeldung</span>{/if}</span></span></td>
                 <td data-titel="Rolle">
-                  <select class="eingabe" value={m.rolle} disabled={einziger(m)} aria-label="Rolle von {name(m)}"
+                  <select name="mitgliedsrolle" class="eingabe" value={m.rolle} disabled={einziger(m)} aria-label="Rolle von {name(m)}"
                           title={einziger(m) ? "Einziger Besitzer: erst den Besitz übertragen" : `Rolle von ${name(m)}`}
                           onchange={(e) => rolleWaehlen(m, e)}>
                     {#each board.rollen as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
@@ -156,10 +156,10 @@
                 <tr class="pw-verwaltung-zusatz"><td colspan="4">
                   <div class="hinweis"><i class="fa-solid fa-crown"></i>
                     <div><b>Besitz übertragen</b> an
-                      <select class="eingabe" bind:value={an} aria-label="Neuer Besitzer">
+                      <select name="neuer-besitzer" class="eingabe" bind:value={an} aria-label="Neuer Besitzer">
                         {#each nachfolger as x (x.kellerwolke)}<option value={x.kellerwolke}>{name(x)}</option>{/each}
                       </select>; du wirst
-                      <select class="eingabe" bind:value={ichWerde} aria-label="Deine Rolle danach">
+                      <select name="eigene-rolle" class="eingabe" bind:value={ichWerde} aria-label="Deine Rolle danach">
                         {#each board.rollen.filter((r) => r.id !== "besitzer") as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
                       </select>.
                       Ab dann verwaltet {anName.split(" ")[0]} Board, Rollen und Mitglieder.</div>

@@ -167,7 +167,7 @@
           <label class="pw-arbeitszeit-schalter"><button class="schalter" class:an={halb} aria-pressed={halb} aria-label="Halbe Tage" onclick={() => (halb = !halb)}></button>
             Halbe Tage <span class="schwach klein">jeder Tag zählt halb</span></label>
         {/if}
-        <input class="eingabe" bind:value={notiz} placeholder="Notiz, etwa Messe oder Sommer" />
+        <input name="notiz" class="eingabe" bind:value={notiz} placeholder="Notiz, etwa Messe oder Sommer" />
         <div class="pw-arbeitszeit-wirkung">
           <div class="zeile-wert"><span>Soll</span><b class="zahl">-{dauer(w.sollSek)}</b></div>
           {#if ARTEN[neu.art].urlaub > 0}

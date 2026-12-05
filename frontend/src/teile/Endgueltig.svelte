@@ -39,7 +39,7 @@
     <b>{frage}</b>
     <div>{@render children()}</div>
     <label class="pw-endgueltig-feld">Zur Sicherheit <b class="pw-schluessel">{wort}</b> eintippen:
-      <input class="eingabe" bind:value={eingabe} use:fokus autocomplete="off" aria-label="Zur Sicherheit {wort} eintippen"
+      <input name="bestaetigung" class="eingabe" bind:value={eingabe} use:fokus autocomplete="off" aria-label="Zur Sicherheit {wort} eintippen"
              onkeydown={(e) => { if (enter(e)) void los(); if (e.key === "Escape") abbrechen(); }} /></label>
     <span class="pw-endgueltig-knoepfe">
       <button class="knopf klein" onclick={abbrechen}>Abbrechen</button>

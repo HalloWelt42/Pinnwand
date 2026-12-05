@@ -145,7 +145,7 @@
       {/if}
       <div class="einstellung">
         <div><div class="name">Wochenstunden</div><div class="erklaerung">Soll der Woche, gleich verteilt auf die Arbeitstage</div></div>
-        <div class="wert"><input class="eingabe" class:falsch={Number.isNaN(zahl(entwurfFassung.wochenstunden))} bind:value={entwurfFassung.wochenstunden} inputmode="decimal" /><span class="einheit">Stunden</span></div>
+        <div class="wert"><input name="wochenstunden" class="eingabe" class:falsch={Number.isNaN(zahl(entwurfFassung.wochenstunden))} bind:value={entwurfFassung.wochenstunden} inputmode="decimal" /><span class="einheit">Stunden</span></div>
       </div>
       <div class="einstellung">
         <div><div class="name">Arbeitstage</div><div class="erklaerung">Je Tag {dauer(jeTag)} Soll; andere Tage sind frei</div></div>
@@ -155,18 +155,18 @@
       </div>
       <div class="einstellung">
         <div><div class="name">Bundesland</div><div class="erklaerung">Bestimmt die Feiertage</div></div>
-        <div class="wert"><select class="eingabe" class:falsch={entwurfFassung.land === ""} bind:value={entwurfFassung.land}>
+        <div class="wert"><select name="land" class="eingabe" class:falsch={entwurfFassung.land === ""} bind:value={entwurfFassung.land}>
           {#if entwurfFassung.land === ""}<option value="" disabled>Bitte wählen</option>{/if}
           {#each BUNDESLAENDER as b (b)}<option value={b}>{b}</option>{/each}
         </select></div>
       </div>
       <div class="einstellung">
         <div><div class="name">Urlaubsanspruch</div><div class="erklaerung">Tage im Jahr</div></div>
-        <div class="wert"><input class="eingabe" class:falsch={Number.isNaN(zahl(entwurfFassung.anspruch))} bind:value={entwurfFassung.anspruch} inputmode="decimal" /><span class="einheit">Tage</span></div>
+        <div class="wert"><input name="anspruch" class="eingabe" class:falsch={Number.isNaN(zahl(entwurfFassung.anspruch))} bind:value={entwurfFassung.anspruch} inputmode="decimal" /><span class="einheit">Tage</span></div>
       </div>
       <div class="einstellung">
         <div><div class="name">Resturlaub {jahr - 1}</div><div class="erklaerung">Übertrag aus dem Vorjahr</div></div>
-        <div class="wert"><input class="eingabe" class:falsch={Number.isNaN(zahl(entwurfFassung.vorjahr))} bind:value={entwurfFassung.vorjahr} inputmode="decimal" /><span class="einheit">Tage</span></div>
+        <div class="wert"><input name="vorjahr" class="eingabe" class:falsch={Number.isNaN(zahl(entwurfFassung.vorjahr))} bind:value={entwurfFassung.vorjahr} inputmode="decimal" /><span class="einheit">Tage</span></div>
       </div>
       <div class="einstellung">
         <div><div class="name">Halbe Tage</div><div class="erklaerung">Jedes Jahr ein halber Arbeitstag; Urlaub zählt dort halb</div></div>
@@ -176,8 +176,8 @@
               <button class="knopf ohne symbol klein" title="Entfernen" onclick={() => (entwurfFassung.halbe = entwurfFassung.halbe.filter((_, j) => j !== i))}><i class="fa-solid fa-xmark"></i></button></span>
           {/each}
           <span class="pw-arbeitszeit-neu">
-            <input class="eingabe" bind:value={neuTag} placeholder="TT.MM." title="Tag und Monat, etwa 11.11." />
-            <input class="eingabe" bind:value={neuName} placeholder="Name" />
+            <input name="feiertag-tag" class="eingabe" bind:value={neuTag} placeholder="TT.MM." title="Tag und Monat, etwa 11.11." />
+            <input name="feiertag-name" class="eingabe" bind:value={neuName} placeholder="Name" />
             <button class="knopf klein" disabled={!neuTag.trim()} onclick={halbHinzu}><i class="fa-solid fa-plus"></i>Tag</button>
           </span>
         </div>

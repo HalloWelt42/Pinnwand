@@ -67,7 +67,7 @@
         <label class="pw-arbeitszeit-schalter"><button class="schalter" class:an={halb} aria-pressed={halb} aria-label="Halbe Tage" onclick={() => (halb = !halb)}></button>
           Halbe Tage <span class="schwach klein">jeder Tag zählt halb, für Soll und Urlaub</span></label>
       {/if}
-      <input class="eingabe" bind:value={notiz} placeholder="Notiz, etwa Sommer oder Messe" />
+      <input name="notiz" class="eingabe" bind:value={notiz} placeholder="Notiz, etwa Sommer oder Messe" />
       <div class="knoepfe">
         <button class="knopf haupt" disabled={!gueltig || w.arbeitstage === 0} onclick={eintragen}><i class="fa-solid fa-check"></i>Eintragen</button>
       </div>

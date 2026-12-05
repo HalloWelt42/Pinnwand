@@ -45,6 +45,6 @@
   }
 </script>
 
-<input class="pw-dauerfeld {klasse}" class:falsch={fehler} bind:value={text} disabled={gesperrt} placeholder={platzhalter} inputmode="decimal"
+<input name="dauer" class="pw-dauerfeld {klasse}" class:falsch={fehler} bind:value={text} disabled={gesperrt} placeholder={platzhalter} inputmode="decimal"
        title={fehler ? "Dauer bitte wie 1:30, 1:30:15, 1,5 oder 90min eingeben" : titel}
        aria-invalid={fehler} onfocus={() => (fokus = true)} onblur={() => { fokus = false; uebernehmen(); }} onkeydown={taste} />

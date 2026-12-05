@@ -73,11 +73,11 @@
 <div class="pw-schnell">
   {#if ausText}
     <!-- svelte-ignore a11y_autofocus -->
-    <textarea class="eingabe pw-schnell-text" autofocus placeholder="Text, aus dem Karten werden: Notiz, Nachricht oder Liste"
+    <textarea name="text" class="eingabe pw-schnell-text" autofocus placeholder="Text, aus dem Karten werden: Notiz, Nachricht oder Liste"
               aria-label="Text, aus dem Karten werden" bind:value={text} onkeydown={textTaste} disabled={vorschlag.laeuft}></textarea>
   {:else}
     <!-- svelte-ignore a11y_autofocus -->
-    <textarea class="eingabe" autofocus placeholder="Titel der neuen Karte, Enter legt an" bind:value={titel} onkeydown={taste}></textarea>
+    <textarea name="titel" class="eingabe" autofocus placeholder="Titel der neuen Karte, Enter legt an" bind:value={titel} onkeydown={taste}></textarea>
   {/if}
   <div class="zeile-knoepfe">
     {#if board.module.zeiterfassung}
@@ -94,9 +94,9 @@
       {#snippet children()}
         {#each entwuerfe as e, i (i)}
           <div class="pw-entwurf" class:aus={!e.an}>
-            <input type="checkbox" bind:checked={e.an} aria-label="Karte {e.titel} anlegen" />
+            <input name="anlegen" type="checkbox" bind:checked={e.an} aria-label="Karte {e.titel} anlegen" />
             <div class="inhalt">
-              <input class="eingabe" bind:value={e.titel} disabled={!e.an} aria-label="Titel der Karte" />
+              <input name="karten-titel" class="eingabe" bind:value={e.titel} disabled={!e.an} aria-label="Titel der Karte" />
               {#if kurz(e)}<span class="hinweistext">{kurz(e)}</span>{/if}
             </div>
           </div>

@@ -117,7 +117,7 @@
   <div class="pw-uebersicht-sammel" class:aktiv={gewaehlt.length > 0} aria-label="Sammelaktionen">
     {#if gewaehlt.length}
       <span class="anzahl"><span class="zaehler akzent">{gewaehlt.length}</span>ausgewählt</span>
-      <select class="eingabe" aria-label="Verschieben nach" onchange={(e) => gewaehltWert(e, (w) => sammelVerschieben(gewaehlt, w))}>
+      <select name="verschieben" class="eingabe" aria-label="Verschieben nach" onchange={(e) => gewaehltWert(e, (w) => sammelVerschieben(gewaehlt, w))}>
         <option value="">Verschieben nach ...</option>
         {#each board.spalten as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
       </select>
@@ -125,11 +125,11 @@
         <Personenwahl schwebend kandidaten={mitglieder} bind:text={person} platzhalter="Zuweisen: Name tippen"
                       waehlen={(p) => { if (p.konto) sammelZuweisen(gewaehlt, p.konto); }} />
       </div>
-      <select class="eingabe" aria-label="Label setzen" onchange={(e) => gewaehltWert(e, (w) => sammelLabel(gewaehlt, w))}>
+      <select name="label" class="eingabe" aria-label="Label setzen" onchange={(e) => gewaehltWert(e, (w) => sammelLabel(gewaehlt, w))}>
         <option value="">Label ...</option>
         {#each board.labels as l (l.id)}<option value={l.id}>{l.name}</option>{/each}
       </select>
-      <select class="eingabe" aria-label="Priorität setzen" onchange={(e) => gewaehltWert(e, (w) => sammelPrioritaet(gewaehlt, w as Prioritaet))}>
+      <select name="prioritaet" class="eingabe" aria-label="Priorität setzen" onchange={(e) => gewaehltWert(e, (w) => sammelPrioritaet(gewaehlt, w as Prioritaet))}>
         <option value="">Priorität ...</option>
         {#each PRIORITAETEN as { wert, name } (wert)}<option value={wert}>{name}</option>{/each}
       </select>
@@ -150,7 +150,7 @@
     <table class="tabelle pw-uebersicht-liste">
       <thead>
         <tr>
-          <th class="sp-wahl"><input type="checkbox" checked={alleGewaehlt} aria-label="Alle auswählen"
+          <th class="sp-wahl"><input name="alle-waehlen" type="checkbox" checked={alleGewaehlt} aria-label="Alle auswählen"
                                   onchange={() => (auswahl = alleGewaehlt ? [] : zeilen.map((z) => z.karte.id))} /></th>
           {#each SPALTEN as s (s.feld)}
             <th class:zahl={s.zahl} class:sp-nr={s.feld === "schluessel"} class:sp-titel={s.feld === "titel"}
@@ -169,7 +169,7 @@
           {@const ueber = !!k.schaetzungMin && sek > k.schaetzungMin * 60}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
           <tr class:gewaehlt={gewaehlt.includes(k.id)} class:fertig={z.spalte.erledigt} onclick={() => gehe(pfad(k))}>
-            <td class="sp-wahl"><input type="checkbox" checked={gewaehlt.includes(k.id)} aria-label="{k.schluessel} auswählen"
+            <td class="sp-wahl"><input name="karte-waehlen" type="checkbox" checked={gewaehlt.includes(k.id)} aria-label="{k.schluessel} auswählen"
                                     onclick={(e) => e.stopPropagation()} onchange={() => umschalten(k.id)} /></td>
             <td class="sp-nr"><span class="pw-schluessel">{k.schluessel}</span></td>
             <td class="sp-titel">

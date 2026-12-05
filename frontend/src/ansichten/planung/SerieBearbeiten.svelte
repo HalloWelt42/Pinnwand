@@ -241,7 +241,7 @@
         <h2>Karte</h2>
         <div class="pw-felder">
           <span class="name"><i class="fa-solid fa-heading"></i>Titel</span>
-          <span class="wert"><input class="eingabe" bind:value={s.titel} placeholder="Titel jeder Karte; die Uhrzeit steht davor" /></span>
+          <span class="wert"><input name="titel" class="eingabe" bind:value={s.titel} placeholder="Titel jeder Karte; die Uhrzeit steht davor" /></span>
           <span class="name"><i class="fa-solid fa-table-columns"></i>Board</span>
           <span class="wert">
             {#if neu}
@@ -264,7 +264,7 @@
             {/each}
           </span>
         </div>
-        <textarea class="eingabe" rows="2" bind:value={s.beschreibung} placeholder="Beschreibung jeder Karte (Markdown)"></textarea>
+        <textarea name="beschreibung" class="eingabe" rows="2" bind:value={s.beschreibung} placeholder="Beschreibung jeder Karte (Markdown)"></textarea>
       </section>
 
       <section class="bereich">
@@ -281,7 +281,7 @@
             <span class="wert">
               <span class="stufen">{#each MONATSREGELN as [w, n] (w)}<button class:an={(s.monatsregel ?? "tag") === w} onclick={() => (s.monatsregel = w)}>{n}</button>{/each}</span>
               {#if (s.monatsregel ?? "tag") === "tag"}
-                <input class="eingabe zahl pw-serien-kurz" value={s.monatstag ?? Number(s.ab.slice(8, 10))} title="Tag im Monat; hat ein Monat weniger Tage, gilt sein letzter"
+                <input name="monatstag" class="eingabe zahl pw-serien-kurz" value={s.monatstag ?? Number(s.ab.slice(8, 10))} title="Tag im Monat; hat ein Monat weniger Tage, gilt sein letzter"
                        oninput={(e) => { const n = Number(e.currentTarget.value); if (n >= 1 && n <= 31) s.monatstag = n; }} />.
               {/if}
             </span>
@@ -291,7 +291,7 @@
               onclick={() => (s.wochenendenUeberspringen = !s.wochenendenUeberspringen)}></button><span class="leise klein">Samstag und Sonntag auslassen</span></span>
           {/if}
           <span class="name"><i class="fa-regular fa-clock"></i>Uhrzeit</span>
-          <span class="wert"><input class="eingabe zahl pw-serien-kurz" class:falsch={uhrzeitFalsch} bind:value={s.uhrzeit} placeholder="ganztägig"
+          <span class="wert"><input name="uhrzeit" class="eingabe zahl pw-serien-kurz" class:falsch={uhrzeitFalsch} bind:value={s.uhrzeit} placeholder="ganztägig"
                                     title={uhrzeitFalsch ? "Uhrzeit bitte wie 07:30" : "Steht vor dem Titel jeder Karte; leer: ganztägig"} />
             <span class="name-neben"><i class="fa-solid fa-hourglass-half"></i>Dauer</span>
             <span class="pw-serien-kurz"><DauerFeld sek={s.dauerMin * 60} onwert={(sek) => (s.dauerMin = Math.round(sek / 60))} klasse="feld" leerErlaubt={false}
@@ -319,7 +319,7 @@
         <h2>Vorbuchen</h2>
         <div class="einstellung">
           <div><div class="name">Vorlauf</div><div class="erklaerung">So viele Tage im Voraus liegen die Karten in der Zielspalte; 0: nur heute, höchstens {VORLAUF_HOECHSTENS}</div></div>
-          <div class="wert"><input class="eingabe" value={s.vorlaufTage}
+          <div class="wert"><input name="vorlauf-tage" class="eingabe" value={s.vorlaufTage}
             oninput={(e) => { const n = Number(e.currentTarget.value); if (Number.isInteger(n) && n >= 0 && n <= VORLAUF_HOECHSTENS) s.vorlaufTage = n; }} /><span class="einheit">Tage</span></div>
         </div>
         <div class="einstellung">

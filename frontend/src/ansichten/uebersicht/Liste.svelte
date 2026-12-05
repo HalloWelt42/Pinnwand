@@ -7,6 +7,7 @@
   // Boards, beim Rollen ans Ende die nächsten; Suche, Filter und Sortierung gehen über alle.
   // Kästchen wählen Karten für Sammelaktionen (verschieben, zuweisen, Label, Priorität, Papierkorb); ein Klick auf eine
   // Zeile öffnet die Karte über ihren Pfad.
+  import { gleichBreit } from "../../teile/gleichbreit";
   import { kartenNummer, laufendAuf, leererFilter, spalteninhalt, zeitDerKarte, type Kartenfilter } from "../../daten/abfragen";
   import { ansichtVon, sortierungVon } from "../../board/ansicht.svelte";
   import { nachladen } from "../../teile/nachladen";
@@ -161,7 +162,7 @@
           {/each}
         </tr>
       </thead>
-      <tbody>
+      <tbody use:gleichBreit={".pw-uebersicht-zeit"}>
         {#each gezeigt as z (z.karte.id)}
           {@const k = z.karte}
           {@const faellig = k.faellig && !z.spalte.erledigt ? faelligText(k.faellig) : null}

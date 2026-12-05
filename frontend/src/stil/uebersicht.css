@@ -158,7 +158,8 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 .pw-uebersicht-prio { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .pw-uebersicht-prio { color: var(--prio, var(--stahl)); }
 .pw-uebersicht-prio i { font-size: 12px; }
-.pw-uebersicht-zeit { display: inline-flex; align-items: center; gap: 6px; font-family: var(--schrift-zahl); font-weight: 600; }
+.pw-uebersicht-zeit { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; font-family: var(--schrift-zahl); font-weight: 600;
+                      min-width: var(--gleich-breit, auto); }   /* gleich breit: die Schrift hat keine gleich breiten Ziffern, so fluchten Symbol und Zahl (HELF-339) */
 .pw-uebersicht-zeit .soll { color: var(--text-3); font-weight: 500; }
 .pw-uebersicht-zeit i { font-size: 12px; }
 .pw-uebersicht-zeit.laeuft, .pw-uebersicht-zeit.laeuft i { color: var(--akzent); }

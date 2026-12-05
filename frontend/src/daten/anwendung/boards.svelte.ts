@@ -140,6 +140,8 @@ export interface Spaltenaenderung {
   misst?: boolean;
   /** nur Karten mit vollständig abgehakter Checkliste (HELF-255) */
   nurAbgehakt?: boolean;
+  /** wartet auf Prüfung: Zuständige sind hier am Zug (HELF-339) */
+  pruefung?: boolean;
   /** Vorgabe der Sortierung für alle; jede Person stellt für sich um */
   sortierung?: Spaltensortierung;
   /** null: kein eigenes Symbol */

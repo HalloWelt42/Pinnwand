@@ -26,7 +26,7 @@ Mit dem Modul Vorlesen liest dir die Pinnwand Texte laut vor: die ganze Karte, B
 | Ein Bericht in der Vorschau | Seite [Berichte](hilfe:berichte), Kopf der **Vorschau** | **Vorlesen** |
 | Ein erstellter Bericht im Format Markdown | Seite Berichte, Liste **Erstellte Berichte** | Lautsprecher "Vorlesen" |
 
-Der Tagesplan beginnt mit "Dein Tag am" und dem Datum. Dann folgen deine überfälligen Karten (mit "fällig seit"), die heute fälligen, die Karten aus Serien von heute mit Uhrzeit und deine Termine von heute mit Zeit und Ort. Ist nichts fällig, hörst du "Heute ist nichts fällig und nichts überfällig."
+Der Tagesplan beginnt mit "Dein Tag am" und dem Datum. Dann folgen die Karten, die auf dich warten (Am Zug), deine überfälligen Karten (mit "fällig seit"), die heute fälligen, die Karten aus Serien von heute mit Uhrzeit und deine Termine von heute mit Zeit und Ort. Ist nichts fällig, hörst du "Heute ist nichts fällig und nichts überfällig."
 
 Einen Bericht liest die Pinnwand mit Titel und Zeitraum vor, dann je Abschnitt die Zeilen, jeden Wert mit dem Namen seiner Spalte, und am Ende die Summe.
 

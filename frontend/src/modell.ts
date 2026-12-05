@@ -91,6 +91,8 @@ export interface Spalte {
   /** Nur mit vollständig abgehakter Checkliste (HELF-255): eine Karte mit offenem Punkt kommt nicht hinein; kommt dort ein
    *  Punkt dazu oder geht ein Haken weg, geht sie zurück */
   nurAbgehakt?: boolean;
+  /** Wartet auf Prüfung (HELF-339): wer hier zuständig ist, ist am Zug und sieht die Karte in Heute unter "Am Zug" */
+  pruefung?: boolean;
 }
 
 export type FeldArt = "text" | "zahl" | "datum" | "auswahl" | "verweis";

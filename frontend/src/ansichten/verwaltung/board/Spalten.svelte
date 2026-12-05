@@ -127,6 +127,10 @@
               <span class="angabe" title="Genau eine Erledigt-Spalte je Board: ihre Karten gelten als erledigt und laden nach Abschlussdatum">
                 <span class="zustand fertig"><i class="fa-solid fa-circle-check"></i>Erledigt-Spalte</span></span>
             {:else}
+              <span class="angabe" title="Wer hier zuständig ist, ist am Zug: die Karte steht in Heute unter Am Zug zum Abnehmen, bis sie die Spalte verlässt.">
+                <span class="etikett">Wartet auf Prüfung</span>
+                <button class="schalter" class:an={!!s.pruefung} aria-pressed={!!s.pruefung} aria-label="Spalte {s.name} wartet auf Prüfung"
+                        onclick={() => spalteAendern(board.id, s.id, { pruefung: !s.pruefung })}></button>{s.pruefung ? "ja" : "nein"}</span>
               {#if board.module.zeiterfassung}
                 <span class="angabe" title="In Arbeit heißt, man arbeitet daran: ist ein Helfer-Zugang zuständig, läuft auf jeder Karte dieser Spalte seine Zeit und bucht, wenn die Karte die Spalte verlässt. Deine eigene Zeit startest du weiter selbst.">
                   <span class="etikett">Zeit läuft hier</span>

@@ -86,6 +86,14 @@ in der Seitenleiste:
   ziehen". Mit der Tastatur geht es auch: das Board wählen, **Leertaste** hebt es an, mit **Tab** zum Ordner, **Leertaste**
   legt es ab.
 
+- **Einklappen**: ein Klick auf Symbol und Namen eines Ordners klappt ihn ein; er zeigt dann die Zahl seiner Boards.
+  Ein zweiter Klick klappt ihn auf. Das merkt sich dieses Gerät.
+
+Neben jedem Board steht die Zahl seiner offenen Karten, also aller Karten außerhalb der Erledigt-Spalte. Hast du sechs
+Boards oder mehr, stehen über den Ordnern unter **Zuletzt** die drei, die du an diesem Gerät zuletzt geöffnet hast. Das Feld **Board suchen** über der
+Liste findet Boards nach Name oder Kürzel und zeigt dann nur die Treffer; **Escape** leert es. Neben **Heute** zählt eine
+Marke, was auf dich wartet (siehe [Am Zug](hilfe:heute/amzug)).
+
 Jede Änderung meldet sich unten rechts und lässt sich dort rückgängig machen. Dieselben Ordner findest du auch unter
 **Einstellungen**, Reiter **Ordner**, mit Umsortieren der Ordner am Griff.
 

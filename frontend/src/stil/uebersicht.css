@@ -192,3 +192,14 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 .pw-uebersicht-geloescht .bestaetigen .frage { flex: 1 1 18em; min-width: 0; }
 .pw-uebersicht-geloescht-alle { margin-bottom: var(--a3); }
 .pw-uebersicht-geloescht-alle .bestaetigen { margin-top: 0; }
+
+/* ═══ Am Zug (HELF-339): was auf dich wartet, oben in Heute ════════════════════════════════════════════════════ */
+
+.pw-amzug-satz { flex: 1 1 240px; font-size: var(--klein); color: var(--text-2); }
+.pw-amzug-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--a2) var(--a3); padding: 0 var(--a1) var(--a1); }
+.pw-amzug-art {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 88px; padding: 2px var(--a2); border-radius: var(--r1);
+  font-size: var(--klein); font-weight: 600; white-space: nowrap;
+  color: var(--text); background: color-mix(in srgb, var(--flieder) 30%, transparent);
+}
+.pw-amzug-art.frage { background: color-mix(in srgb, var(--himmel) 30%, transparent); }

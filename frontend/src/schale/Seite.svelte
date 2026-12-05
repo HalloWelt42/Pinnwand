@@ -6,9 +6,15 @@
   // Ausklappen (gemerkt auf diesem Gerät, Baustein seitenleiste des Appkerns). Die Ordner mit ihren Boards sind ein
   // eigenes Rollfeld zwischen den Bereichen oben und den Knöpfen darunter (HELF-82): bei vielen Boards rollt nur die
   // Liste, "Board anlegen", "Ordner anlegen" und der Fuß bleiben stehen, nichts schiebt sich übereinander.
+  // HELF-339: Heute zählt, was auf dich wartet (Am Zug); jedes Board zählt seine offenen Karten. Über den Ordnern stehen
+  // die zuletzt geöffneten Boards; die Suche über der Liste findet Boards nach Name oder Kürzel und zeigt dann nur die
+  // Treffer. Ordner klappen per Klick auf ihren Namen ein und zeigen dann die Zahl ihrer Boards; beides merkt sich das Gerät.
   import { hilfe, Hilfepunkt, seitenleiste, seitenleisteUmschalten } from "appkern-oberflaeche";
   import { dndzone, TRIGGERS, type DndEvent } from "svelte-dnd-action";
-  import { boardGruppen, modulIrgendwo, ungelesen } from "../daten/abfragen";
+  import { boardGruppen, boardsSuchen, meinTag, modulIrgendwo, offeneKarten, ungelesen } from "../daten/abfragen";
+  import { stand } from "../daten/stand.svelte";
+  import { ICH } from "../daten/ich";
+  import { boardGeoeffnet, leiste, ordnerUmklappen, ZULETZT_ANZAHL, ZULETZT_AB } from "./leiste.svelte";
   import { ordnerAnlegen, ordnerLoeschen, ordnerSetzen, ordnerUmbenennen } from "../daten/anwendung/boards.svelte";
   import type { Board, ModulKennung, Ordner } from "../modell";
   import { boardPfad } from "../weg.svelte";
@@ -28,6 +34,21 @@
   const gruppen = $derived(boardGruppen());
   const ordner = $derived(gruppen.flatMap((g) => (g.ordner ? [g.ordner] : [])));
   const zahl = $derived(ungelesen());
+  const amZug = $derived(meinTag().amZug.length);
+
+  // Zuletzt: was hier zuletzt offen war, solange du noch Mitglied bist; erst ab ZULETZT_AB Boards, sonst stünde fast
+  // jedes Board doppelt da
+  $effect(() => {
+    if (stand.boards.some((b) => b.id === aktiv)) boardGeoeffnet(aktiv);
+  });
+  const meine = $derived(stand.boards.filter((b) => b.mitglieder.some((m) => m.konto === ICH)));
+  const zuletzt = $derived(meine.length < ZULETZT_AB ? [] : leiste.zuletzt.map((id) => meine.find((b) => b.id === id)).filter((b): b is Board => !!b).slice(0, ZULETZT_ANZAHL));
+
+  let suche = $state("");
+  const treffer = $derived(suche.trim() ? boardsSuchen(suche) : null);
+  function sucheTaste(e: KeyboardEvent): void {
+    if (e.key === "Escape") suche = "";
+  }
 
   // Ziehen: je Ordner eine Zone (Schlüssel die Kennung, "" für ohne Ordner). Während des Ziehens zeigt sie, was die Hand
   // gerade ordnet; das Ablegen ruft den Anwendungsfall, danach gilt wieder der Stand des Servers.
@@ -92,27 +113,50 @@
   <div class="pw-ordnerzone" class:leer={!zonen[schluessel]?.length} use:dndzone={zone(schluessel)}
        onconsider={(e) => erwaegen(schluessel, e)} onfinalize={(e) => abgelegt(schluessel, e)}>
     {#each zonen[schluessel] ?? [] as b (b.id)}
-      <a class="navi pw-boardnavi" class:aktiv={aktiv === b.id} href={boardPfad(b.kuerzel)} title="Board {b.name}; ziehen ordnet es in einen Ordner">
-        <span class="pw-farbpunkt" data-farbe={b.farbe}></span><span class="pw-boardkuerzel" data-farbe={b.farbe}>{b.kuerzel}</span>{b.name}</a>
+      {@render boardEintrag(b, "Board {name}; ziehen ordnet es in einen Ordner")}
     {/each}
   </div>
 {/snippet}
 
+{#snippet boardEintrag(b: Board, titel: string)}
+  {@const offen = offeneKarten(b)}
+  <a class="navi pw-boardnavi" class:aktiv={aktiv === b.id} href={boardPfad(b.kuerzel)} title={titel.replace("{name}", b.name)}>
+    <span class="pw-farbpunkt" data-farbe={b.farbe}></span><span class="pw-boardkuerzel" data-farbe={b.farbe}>{b.kuerzel}</span>
+    <span class="pw-boardname">{b.name}</span>{#if offen}<span class="pw-boardzahl" title="{offen} offene Karten">{offen}</span>{/if}</a>
+{/snippet}
+
 {#each bereiche as [id, name, symbol, titel] (id)}
   <a class="navi" class:aktiv={aktiv === id} href="/{id}" title={titel}><i class="fa-solid {symbol}"></i>{name}
-    {#if id === "hinweise" && zahl}<span class="zaehler pille gefahr">{zahl}</span>{/if}</a>
+    {#if id === "hinweise" && zahl}<span class="zaehler pille gefahr">{zahl}</span>{/if}
+    {#if id === "heute" && amZug}<span class="zaehler pille pw-zug-zahl" title="{amZug} am Zug: Fragen und Karten zur Prüfung">{amZug}</span>{/if}</a>
 {/each}
 <div class="etikett pw-boards-etikett">Boards<Hilfepunkt thema="uebersicht" abschnitt="ordner" titel="Hilfe zu Ordnern und Boards" /></div>
+<input name="boardsuche" class="eingabe pw-boardsuche" type="search" bind:value={suche} placeholder="Board suchen"
+       aria-label="Boards nach Name oder Kürzel suchen" onkeydown={sucheTaste} />
 <div class="pw-boardliste" aria-label="Deine Boards nach Ordnern">
+{#if treffer}
+  {#each treffer as b (b.id)}
+    {@render boardEintrag(b, "Board {name}")}
+  {:else}
+    <p class="pw-boardsuche-leer">Kein Board passt zu "{suche.trim()}".</p>
+  {/each}
+{:else}
+{#if zuletzt.length}
+  <div class="pw-ordner"><i class="fa-solid fa-clock-rotate-left"></i><span class="pw-ordner-name">Zuletzt</span></div>
+  <div class="pw-ordnerzone">{#each zuletzt as b (b.id)}{@render boardEintrag(b, "Zuletzt geöffnet: Board {name}")}{/each}</div>
+{/if}
 {#each ordner as o (o.id)}
+  {@const zu = leiste.eingeklappt.includes(o.id)}
   <div class="pw-ordner" class:bearbeiten={bearbeiten === o.id}>
-    <i class="fa-solid fa-folder"></i>
     {#if bearbeiten === o.id}
+      <i class="fa-solid fa-folder"></i>
       <input name="ordnername" class="eingabe pw-ordner-feld" value={o.name} aria-label="Name des Ordners {o.name}" use:fokus
              onkeydown={(e) => nameTaste(o, e)} onblur={(e) => umbenennen(o, e.currentTarget)} />
     {:else}
       {@const leer = !zonen[o.id]?.length}
-      <span class="pw-ordner-name">{o.name}</span>
+      <button class="pw-ordner-umklapp" aria-expanded={!zu} title={zu ? `Ordner ${o.name} aufklappen` : `Ordner ${o.name} einklappen (merkt sich dieses Gerät)`}
+              onclick={() => ordnerUmklappen(o.id)}><i class="fa-solid {zu ? 'fa-folder' : 'fa-folder-open'}"></i><span class="pw-ordner-name">{o.name}</span>
+        {#if zu}<span class="pw-boardzahl">{zonen[o.id]?.length ?? 0}</span>{/if}</button>
       <button class="pw-ordner-knopf" title="Ordner {o.name} umbenennen" aria-label="Ordner {o.name} umbenennen"
               onclick={() => { loeschen = null; bearbeiten = o.id; }}><i class="fa-solid fa-pen"></i></button>
       <button class="pw-ordner-knopf" title={leer ? `Leeren Ordner ${o.name} löschen (Rückgängig möglich)` : `Ordner ${o.name} löschen; seine Boards bleiben`}
@@ -126,11 +170,12 @@
         <button class="knopf klein gefahr-voll" onclick={() => loeschenBestaetigen(o)}><i class="fa-solid fa-trash-can"></i>Löschen</button></span>
     </div>
   {/if}
-  {@render boardsIn(o.id)}
+  {#if !zu || ziehen}{@render boardsIn(o.id)}{/if}
 {/each}
 {#if zonen[""]?.length || ziehen}
   <div class="pw-ordner"><i class="fa-regular fa-folder"></i><span class="pw-ordner-name">Ohne Ordner</span></div>
   {@render boardsIn("")}
+{/if}
 {/if}
 </div>
 <a class="navi" class:aktiv={aktiv === "board-neu"} href="/boards/neu"><i class="fa-solid fa-plus"></i>Board anlegen</a>

@@ -92,6 +92,8 @@ class Spalte(Modell):
     #: Nur mit vollständig abgehakter Checkliste (HELF-255, "ohne vollständiges Abarbeiten niemals fertig"): eine Karte
     #: mit offenem Punkt kommt nicht hinein; kommt hier ein Punkt dazu oder geht ein Haken weg, geht sie zurück
     nur_abgehakt: bool | None = None
+    #: Wartet auf Prüfung (HELF-339): wer hier zuständig ist, ist am Zug und sieht die Karte in Heute unter "Am Zug"
+    pruefung: bool | None = None
 
 
 class Feld(Modell):
@@ -340,6 +342,7 @@ class VorlageSpalte(Modell):
     symbol: Symbol | None = None
     misst: bool | None = None
     nur_abgehakt: bool | None = None
+    pruefung: bool | None = None
 
 
 class VorlageFeld(Modell):

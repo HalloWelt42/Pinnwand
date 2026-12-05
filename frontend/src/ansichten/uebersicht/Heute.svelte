@@ -1,6 +1,6 @@
 <script lang="ts">
   // Heute: alles für dich aus allen Boards, in denen du Mitglied bist (Vorbild "Was steht an" der alten App). Links deine
-  // Karten nach Fälligkeit, rechts Termine und heute fällige Serienkarten (nur mit dem Modul Serien), oben dein Timer
+  // Karten nach Fälligkeit, darüber was auf dich wartet ("Am Zug": Prüfen und Fragen deiner App-Zugänge), rechts Termine und heute fällige Serienkarten (nur mit dem Modul Serien), oben dein Timer
   // (nur mit Zeiterfassung). Abhaken, Timer und Zusagen
   // laufen über die Anwendungsfälle; jede Karte öffnet über ihren Pfad. Ohne Verbindung bleibt der letzte Stand sichtbar
   // und alles Schreibende ist gesperrt, damit nichts scheinbar gespeichert wird.
@@ -11,6 +11,7 @@
   import { ICH } from "../../daten/ich";
   import { datumJahr } from "../../daten/format";
   import { board, karte, stand } from "../../daten/stand.svelte";
+  import AmZugZeile from "./AmZugZeile.svelte";
   import HeuteZeile from "./HeuteZeile.svelte";
   import Laufend from "./Laufend.svelte";
   import TerminZeile from "./TerminZeile.svelte";
@@ -35,6 +36,12 @@
   const timerKarte = $derived(timer ? karte(timer.karte) : undefined);
   const boardZahl = $derived(stand.boards.filter((b) => b.mitglieder.some((m) => m.konto === ICH)).length);
   const plan = $derived(liest("tagesplan"));
+
+  // Am Zug: Segment nur, wenn beide Arten warten; die Wahl gilt bis zum Verlassen der Seite
+  let zugArt = $state<"alle" | "frage" | "pruefen">("alle");
+  const fragen = $derived(g.amZug.filter((e) => e.zug.art === "frage").length);
+  const zuPruefen = $derived(g.amZug.length - fragen);
+  const zug = $derived(zugArt === "alle" ? g.amZug : g.amZug.filter((e) => e.zug.art === zugArt));
 
   const gruppen = $derived([
     { name: "Überfällig", symbol: "fa-triangle-exclamation", gefahr: true, liste: g.ueberfaellig, ruhig: "Nichts überfällig.", titel: "" },
@@ -65,7 +72,7 @@
       <h1>Heute<Hilfepunkt thema="heute" abschnitt="aufbau" /></h1>
       {#if vorlesbar}
         <div class="aktionen">
-          <button class="knopf" class:aktiv={plan} aria-pressed={plan} title="Tagesplan vorlesen: Überfälliges, Heute, Termine und Serien"
+          <button class="knopf" class:aktiv={plan} aria-pressed={plan} title="Tagesplan vorlesen: Am Zug, Überfälliges, Heute, Termine und Serien"
                   onclick={() => vorlesen("tagesplan", tagesplanText(g, uhr.heute, serienzeit))}>
             <i class="fa-solid {plan ? 'fa-stop' : 'fa-volume-high'}"></i>{plan ? "Stopp" : "Vorlesen"}</button>
         </div>
@@ -88,6 +95,22 @@
 
   <div class="spalten pw-uebersicht-spalten" class:einspaltig={!serien}>
     <div class="rollfeld">
+      {#if g.amZug.length}
+        <section class="pw-uebersicht-gruppe" aria-label="Am Zug">
+          <h2><i class="fa-solid fa-hand-point-right"></i>Am Zug<span class="zaehler">{g.amZug.length}</span><Hilfepunkt thema="heute" abschnitt="amzug" /></h2>
+          <div class="pw-amzug-kopf">
+            {#if fragen && zuPruefen}
+              <div class="segment" role="group" aria-label="Am Zug zeigen">
+                {#each [["alle", "Alle", g.amZug.length], ["frage", "Fragen", fragen], ["pruefen", "Prüfen", zuPruefen]] as [w, n, z] (w)}
+                  <button class:aktiv={zugArt === w} aria-pressed={zugArt === w} onclick={() => (zugArt = w as typeof zugArt)}>{n} {z}</button>
+                {/each}
+              </div>
+            {/if}
+            <span class="pw-amzug-satz">Was auf dich wartet: Fragen deiner Helfer und Karten zur Prüfung, das Älteste unten.</span>
+          </div>
+          {#each zug as e (e.karte.id)}<AmZugZeile eintrag={e} gesperrt={getrennt} />{/each}
+        </section>
+      {/if}
       {#if nichtsFaellig}
         <div class="leer pw-uebersicht-nichts">
           <i class="fa-solid fa-mug-hot"></i>

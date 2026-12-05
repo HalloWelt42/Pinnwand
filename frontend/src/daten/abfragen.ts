@@ -10,6 +10,7 @@ import type {
 import { abwesenheitAm, artName, fassungAm, sollAm, urlaubstage, type TagSoll } from "../regeln/arbeitszeit";
 import { feiertag } from "../regeln/feiertage";
 import { vorkommen, type Nachtragposten, type SerienUmfeld } from "../regeln/serien";
+import { amZug, type AmZug } from "../regeln/amzug";
 import { hatRecht, imArchiv, imFenster, liegengeblieben, modulAn } from "../regeln/board";
 import { kuerzelPruefen as regelKuerzelPruefen, kuerzelVorschlag as regelKuerzelVorschlag, type KuerzelPruefung } from "../regeln/kuerzel";
 import { minutenAus, plusTage, tageVon, tageZwischen } from "../regeln/tage";
@@ -191,6 +192,20 @@ export function boardGruppen(): { ordner: Ordner | null; boards: Board[] }[] {
   return ohne.length ? [...gruppen, { ordner: null, boards: ohne }] : gruppen;
 }
 
+/** Offene Karten eines Boards (nicht in seiner Erledigt-Spalte), wie die Seitenleiste sie neben dem Namen zählt */
+export function offeneKarten(b: Board): number {
+  const erledigt = new Set(b.spalten.filter((s) => s.erledigt).map((s) => s.id));
+  return stand.karten.filter((k) => k.board === b.id && !erledigt.has(k.spalte)).length;
+}
+
+/** Deine Boards, deren Name oder Kürzel den Text enthält (ohne Rücksicht auf Groß- und Kleinschreibung), nach Name */
+export function boardsSuchen(text: string): Board[] {
+  const t = text.trim().toLocaleLowerCase("de");
+  return stand.boards.filter((b) => b.mitglieder.some((m) => m.konto === ICH))
+    .filter((b) => b.name.toLocaleLowerCase("de").includes(t) || b.kuerzel.toLocaleLowerCase("de").includes(t))
+    .sort((a, b) => a.name.localeCompare(b.name, "de"));
+}
+
 /** Hat eines deiner Boards dieses Modul an? Dann zeigen Kopf, Seitenleiste und Heute seine Teile */
 export function modulIrgendwo(m: ModulKennung): boolean {
   return stand.boards.some((b) => b.mitglieder.some((x) => x.konto === ICH) && modulAn(b, m, stand.moduleDa));
@@ -336,7 +351,14 @@ export interface TagEintrag {
   board: Board;
 }
 
+/** Eine Karte, die auf dich wartet (regeln/amzug.ts) */
+export interface AmZugEintrag extends TagEintrag {
+  zug: AmZug;
+}
+
 export interface MeinTag {
+  /** wartet auf dich (Prüfen, Frage), das Neueste oben; diese Karten stehen in keiner anderen Gruppe */
+  amZug: AmZugEintrag[];
   ueberfaellig: TagEintrag[];
   /** heute fällig, ohne Serienkarten */
   heute: TagEintrag[];
@@ -362,7 +384,7 @@ function ordnung(a: TagEintrag, b: TagEintrag): number {
 /** Dein Tag über alle Boards, in denen du Mitglied bist: jede offene Karte genau einmal nach Fälligkeit; dazu, was
  *  liegt oder blockiert ist, was heute erledigt wurde, und deine Termine von heute und den nächsten sieben Tagen */
 export function meinTag(kontoId = ICH): MeinTag {
-  const tag: MeinTag = { ueberfaellig: [], heute: [], serien: [], woche: [], ohneDatum: [], liegengeblieben: [], blockiert: [], erledigt: [],
+  const tag: MeinTag = { amZug: [], ueberfaellig: [], heute: [], serien: [], woche: [], ohneDatum: [], liegengeblieben: [], blockiert: [], erledigt: [],
                          termine: { heute: [], woche: [] } };
   const boards = stand.boards.filter((b) => b.mitglieder.some((m) => m.konto === kontoId));
   const meine = stand.karten.flatMap((karte) => {
@@ -373,6 +395,11 @@ export function meinTag(kontoId = ICH): MeinTag {
     const spalte = e.board.spalten.find((s) => s.id === e.karte.spalte);
     if (spalte?.erledigt) {
       if (e.karte.abgeschlossen === uhr.heute) tag.erledigt.push(e);
+      continue;
+    }
+    const zug = amZug(e.karte, spalte, kontoId, (id) => stand.konten.find((k) => k.id === id));
+    if (zug) {
+      tag.amZug.push({ ...e, zug });
       continue;
     }
     const t = e.karte.faellig ? tageZwischen(uhr.heute, e.karte.faellig) : null;
@@ -388,6 +415,7 @@ export function meinTag(kontoId = ICH): MeinTag {
   const termine = stand.termine.filter((t) => t.teilnehmer.includes(kontoId))
     .filter((t) => { const d = tageZwischen(uhr.heute, t.datum); return d >= 0 && d <= WOCHE_TAGE; })
     .sort((a, b) => (a.datum + a.von).localeCompare(b.datum + b.von));
+  tag.amZug.sort((a, b) => b.zug.seit.localeCompare(a.zug.seit));
   tag.termine = { heute: termine.filter((t) => t.datum === uhr.heute), woche: termine.filter((t) => t.datum !== uhr.heute) };
   return tag;
 }

@@ -36,6 +36,8 @@ class Spaltenaenderung(Modell):
     misst: bool | None = None
     #: nur Karten mit vollständig abgehakter Checkliste (HELF-255)
     nur_abgehakt: bool | None = None
+    #: wartet auf Prüfung: Zuständige sind hier am Zug (HELF-339)
+    pruefung: bool | None = None
 
     def gesendet(self) -> dict[str, Any]:
         return {n: getattr(self, n) for n in self.model_fields_set}
@@ -133,6 +135,13 @@ def spalte_aendern(s: Spalte, neu: dict[str, Any]) -> list[str]:
         if wert != bool(s.nur_abgehakt) or s.nur_abgehakt is None:
             s.nur_abgehakt = wert
             teile.append("nur mit abgehakter Checkliste" if wert else "auch mit offener Checkliste")
+    if neu.get("pruefung") is not None:
+        wert = bool(neu["pruefung"])            # auch aus wird gespeichert: dann trägt der Start nichts nach (pruefspalte)
+        if wert and s.erledigt:
+            raise Abgelehnt("In der Erledigt-Spalte wartet nichts auf Prüfung")
+        if wert != bool(s.pruefung) or s.pruefung is None:
+            s.pruefung = wert
+            teile.append("wartet auf Prüfung" if wert else "wartet nicht mehr auf Prüfung")
     if neu.get("eingeklappt") is not None:
         wert = neu["eingeklappt"] or None
         if wert != s.eingeklappt:

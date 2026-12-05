@@ -47,6 +47,26 @@ def beispielboard(basis: str, kopf: dict[str, str]) -> None:
                    json={"titel": titel, "spalte": board["spalten"][stelle]["id"], "faellig": faellig}).raise_for_status()
 
 
+def pruefspalte(basis: str, kopf: dict[str, str]) -> None:
+    """Gibt dem Beispielboard eine Spalte Prüfung vor Erledigt, die auf Prüfung wartet, mit einer Karte für anna, solange
+    keine Spalte auf Prüfung wartet: so zeigt Heute den Abschnitt Am Zug (HELF-339) und die Ansichtsprüfung sieht ihn."""
+    stand = httpx.get(f"{basis}/stand", headers=kopf).json()
+    board = stand["boards"][0]
+    if any(s.get("pruefung") for s in board["spalten"]):
+        return
+    httpx.post(f"{basis}/boards/{board['id']}/spalten", headers=kopf, json={"name": "Prüfung", "farbe": "flieder"}).raise_for_status()
+    spalten = httpx.get(f"{basis}/stand", headers=kopf).json()["boards"][0]["spalten"]
+    neu, erledigt = spalten[-1], next(s for s in spalten if s["erledigt"])
+    ordnung = [s["id"] for s in spalten if s["id"] not in (neu["id"], erledigt["id"])] + [neu["id"], erledigt["id"]]
+    httpx.post(f"{basis}/boards/{board['id']}/spalten/ordnen", headers=kopf, json={"ids": ordnung}).raise_for_status()
+    httpx.post(f"{basis}/boards/{board['id']}/spalten/{neu['id']}/aendern", headers=kopf, json={"pruefung": True}).raise_for_status()
+    httpx.post(f"{basis}/boards/{board['id']}/karten", headers=kopf,
+               json={"titel": "Fertige Aufgabe zur Abnahme", "spalte": neu["id"]}).raise_for_status()
+    ich = httpx.get(f"{basis}/stand", headers=kopf).json()["ich"]
+    kid = next(k["id"] for k in httpx.get(f"{basis}/stand", headers=kopf).json()["karten"] if k["titel"] == "Fertige Aufgabe zur Abnahme")
+    httpx.post(f"{basis}/karten/{kid}/bearbeiten", headers=kopf, json={"felder": {"zustaendig": [ich]}}).raise_for_status()
+
+
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument("--daten", type=Path, required=True)
@@ -65,6 +85,7 @@ def main() -> None:
             httpx.patch(f"{basis}/einstellungen", headers={"X-Kellerwolke-Sitzung": token},
                         json={"werte": LEITSTELLE_EINRICHTUNG | TRANSKRIPTION_EINRICHTUNG | VORLESEN_EINRICHTUNG}).raise_for_status()
             beispielboard(basis, {"X-Kellerwolke-Sitzung": token})
+            pruefspalte(basis, {"X-Kellerwolke-Sitzung": token})
             break
         except httpx.HTTPError:
             time.sleep(0.1)

@@ -232,9 +232,9 @@ export function uebernehmen(geaendert: Geaendert[]): void {
   if (neu) void laden();
 }
 
-/** Merker dieser Oberfläche, die an Boards und Konto hängen (Ansicht je Board, Telefon); Thema, Schrift und Seitenleiste
- *  gehören dem Gerät und bleiben */
-const MERKER = /^pinnwand_(ansicht_|telefon$)/;
+/** Merker dieser Oberfläche, die an Boards und Konto hängen (Ansicht je Board, Telefon, Seitenleiste mit Zuletzt und
+ *  eingeklappten Ordnern); Thema, Schrift und die Breite der Seitenleiste gehören dem Gerät und bleiben */
+const MERKER = /^pinnwand_(ansicht_|telefon$|leiste$)/;
 const ANLAGE = "pinnwand_anlage";
 
 /** Das eigene Konto im Stand: gelöscht, dann abmelden; neu angelegt (zurückgesetzt), dann die Merker vergessen und neu

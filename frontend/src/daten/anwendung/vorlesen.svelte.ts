@@ -79,6 +79,7 @@ function serienkarte(e: TagEintrag, uhrzeit: string): string {
 /** Der Tagesplan aus Heute zum Vorlesen: Überfälliges, heute Fälliges, Serien und Termine von heute (M-114) */
 export function tagesplanText(g: MeinTag, heute: string, uhrzeit: (e: TagEintrag) => string): string {
   const zeilen = [`Dein Tag am ${TAGE[wochentag(heute)]}, ${datumJahr(heute)}.`];
+  if (g.amZug.length) zeilen.push(`Am Zug ${anzahl(g.amZug.length)}: ${karten(g.amZug, false)}.`);
   if (g.ueberfaellig.length) zeilen.push(`Überfällig ${anzahl(g.ueberfaellig.length)}: ${karten(g.ueberfaellig, true)}.`);
   if (g.heute.length) zeilen.push(`Heute fällig ${anzahl(g.heute.length)}: ${karten(g.heute, false)}.`);
   if (g.serien.length) zeilen.push(`Aus Serien heute: ${g.serien.map((e) => serienkarte(e, uhrzeit(e))).join("; ")}.`);

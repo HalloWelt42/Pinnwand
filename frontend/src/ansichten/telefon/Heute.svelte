@@ -1,7 +1,8 @@
 <script lang="ts">
   // Heute am Telefon: deine offenen Karten aus allen Boards nach Dringlichkeit (wie Heute am Rechner, M-120), dazu deine
   // Termine der nächsten Tage mit Zusagen; jede Gruppe erscheint nur, wenn sie etwas enthält. Erledigen per Halten des
-  // Rings, ein Tippen auf die Karte öffnet sie. Serienkarten stehen mit ihrer Uhrzeit dabei.
+  // Rings, ein Tippen auf die Karte öffnet sie. Serienkarten stehen mit ihrer Uhrzeit dabei. Ganz oben, was auf dich
+  // wartet (Am Zug, HELF-339): Prüfen nimmt per Halten ab, eine Frage beantwortest du in der Karte.
   import { meinTag, type TagEintrag } from "../../daten/abfragen";
   import { zusagen } from "../../daten/anwendung/termine.svelte";
   import { uhr } from "../../daten/uhr.svelte";
@@ -16,6 +17,8 @@
   const tag = $derived(meinTag(ICH));
   const karten = (liste: TagEintrag[]): Karte[] => liste.map((e) => e.karte);
   const gruppen = $derived([
+    { id: "pruefen", name: "Am Zug: Prüfen", karten: karten(tag.amZug.filter((e) => e.zug.art === "pruefen")), zahl: "warnung" },
+    { id: "frage", name: "Am Zug: Fragen", karten: karten(tag.amZug.filter((e) => e.zug.art === "frage")), zahl: "warnung" },
     { id: "ueber", name: "Überfällig", karten: karten(tag.ueberfaellig), zahl: "gefahr" },
     { id: "heute", name: "Heute fällig", karten: karten([...tag.heute, ...tag.serien]), zahl: "warnung" },
     { id: "woche", name: "Diese Woche", karten: karten(tag.woche), zahl: "" },
@@ -29,7 +32,7 @@
     return t === 0 ? "Heute" : t === 1 ? "Morgen" : datum(iso, true);
   };
   /** Termine stehen hinter dem, was heute fällig ist */
-  const vorne = $derived(gruppen.filter((g) => g.id === "ueber" || g.id === "heute"));
+  const vorne = $derived(gruppen.filter((g) => ["pruefen", "frage", "ueber", "heute"].includes(g.id)));
   const hinten = $derived(gruppen.filter((g) => !vorne.includes(g)));
 </script>
 
@@ -46,7 +49,7 @@
   <section class="pw-tel-abschnitt" aria-label={g.name}>
     <div class="etikett">{g.name}<span class="zaehler {g.zahl}">{g.karten.length}</span></div>
     {#each g.karten as k (k.id)}
-      <TelKarte karte={k} ort von="heute" halten={g.id !== "fertig"} />
+      <TelKarte karte={k} ort von="heute" halten={g.id !== "fertig" && g.id !== "frage"} />
     {/each}
   </section>
 {/snippet}

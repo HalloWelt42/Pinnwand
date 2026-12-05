@@ -13,6 +13,7 @@ Du öffnest **Heute** in der Seitenleiste ganz oben.
 
 - Im Kopf stehen das Datum und woraus die Seite besteht, etwa "deine Karten, Termine und Serien aus 3 Boards".
 - Hast du einen Timer, steht er groß unter dem Kopf (siehe [Dein Timer](hilfe:heute/timer)).
+- Wartet etwas auf dich, steht links ganz oben **Am Zug** (siehe [Am Zug](hilfe:heute/amzug)).
 - Links stehen deine Karten in Abschnitten nach Fälligkeit (siehe [Die Abschnitte](hilfe:heute/abschnitte)).
 - Rechts stehen **Termine heute** und **Serien heute**, wenn eines deiner Boards das Modul Serien und Termine an hat.
   Sonst nehmen die Karten die ganze Breite.
@@ -21,6 +22,21 @@ In **Heute** stehen nur Karten, für die du **zuständig** bist, also die dir zu
 einer Erledigt-Spalte stehen hier nicht. Jede Karte steht genau einmal. Innerhalb eines Abschnitts ordnet die
 Pinnwand nach dem Fälligkeitstag, bei gleichem Tag nach der Priorität (Dringend zuerst). Was dir jemand zuweist,
 erscheint sofort.
+
+## Am Zug {#amzug}
+**Am Zug** sammelt, was auf dich wartet, damit nichts zwischen den Boards liegen bleibt. Der Abschnitt steht nur da,
+wenn etwas wartet. Eine Karte steht hier aus einem von zwei Gründen, und nur, wenn du zuständig bist:
+
+| Art | Wann | Handlung |
+|---|---|---|
+| **Prüfen** | Die Karte steht in einer Spalte, die auf Prüfung wartet | **Abnehmen** schiebt sie in die Erledigt-Spalte ihres Boards |
+| **Frage** | Zuletzt hat einer deiner App-Zugänge (etwa der Helfer) an der Karte kommentiert, und du hast seither nicht geantwortet | **Antworten** öffnet die Karte |
+
+- Das Neueste steht oben, das Älteste unten; daneben steht, seit wann die Karte wartet.
+- Warten beide Arten, wählst du oben zwischen **Alle**, **Fragen** und **Prüfen**.
+- Eine Karte unter Am Zug steht in keinem anderen Abschnitt, auch wenn sie fällig ist.
+- Welche Spalte auf Prüfung wartet, stellt jedes Board ein: in seinen Einstellungen, Reiter **Spalten**, Schalter
+  **Wartet auf Prüfung**.
 
 ## Die Abschnitte {#abschnitte}
 | Abschnitt | Was darin steht |
@@ -112,10 +128,11 @@ Hat eines deiner Boards das Modul Vorlesen an und ist die Vertonung angebunden, 
 **Vorlesen**. Er liest deinen Tagesplan vor:
 
 1. den Tag mit Wochentag und Datum,
-2. was überfällig ist, je mit "fällig seit" und dem Tag,
-3. was heute fällig ist,
-4. die Karten aus Serien von heute mit ihrer Uhrzeit,
-5. deine Termine von heute mit Beginn, Ende und Ort.
+2. was auf dich wartet (Am Zug),
+3. was überfällig ist, je mit "fällig seit" und dem Tag,
+4. was heute fällig ist,
+5. die Karten aus Serien von heute mit ihrer Uhrzeit,
+6. deine Termine von heute mit Beginn, Ende und Ort.
 
 Steht nichts davon an, hörst du "Heute ist nichts fällig und nichts überfällig." Während des Lesens heißt der Knopf
 **Stopp**; ein zweiter Klick hält an. Was sonst vorgelesen werden kann, steht unter [Vorlesen](hilfe:vorlesen).

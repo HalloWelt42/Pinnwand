@@ -156,6 +156,19 @@
 .pw-ordner-neu { display: flex; gap: var(--a2); align-items: center; padding: 2px var(--a1); }
 .pw-ordner-neu .eingabe { flex: 1; min-width: 0; height: var(--pw-h-mittel); }
 .pw-boards-etikett { display: flex; align-items: center; gap: var(--a1); }
+/* Ordner klappen per Klick auf Symbol und Namen (HELF-339); eingeklappt steht die Zahl ihrer Boards dahinter */
+.pw-ordner-umklapp { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--a2); padding: 0; border: 0; background: none;
+                     font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.pw-ordner-umklapp:hover { color: var(--text); }
+.pw-ordner-umklapp > i { font-size: 12px; }
+/* Suche über der Liste: findet Boards nach Name oder Kürzel */
+.pw-boardsuche { margin: 0 var(--a1) var(--a1); height: var(--pw-h-mittel); }
+.pw-boardsuche-leer { padding: var(--a2) var(--a3); font-size: var(--klein); color: var(--text-3); }
+/* Zahl unter Am Zug neben Heute: Tönung in Warnfarbe, Ziffer in der Schrift der Leiste (lesbar auf jedem Grund) */
+.navi .zaehler.pw-zug-zahl { background: color-mix(in srgb, var(--warn) 35%, transparent); color: var(--text); }
+/* Name und Zahl offener Karten eines Boards */
+.navi.pw-boardnavi .pw-boardname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pw-boardzahl { flex: none; font-family: var(--schrift-zahl); font-size: var(--marke); font-weight: 600; color: var(--text-3); letter-spacing: 0; }
 /* Einträge der Seitenleiste, die etwas tun statt zu führen (Ordner anlegen, Hilfe, Einklappen), sehen aus wie Wege */
 button.navi { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .navi.pw-boardnavi { padding-left: calc(var(--a3) + 6px); }
@@ -167,7 +180,8 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
    Trennstrich, Boards mit ihrem Kürzel; Bearbeiten der Ordner nur ausgeklappt */
 :root[data-seitenleiste="schmal"] .pw-ordner { font-size: 0; justify-content: center; padding: var(--a3) 0 var(--a1); border-top: 1px solid var(--rand); margin-top: var(--a2); }
 :root[data-seitenleiste="schmal"] .pw-ordner > i { font-size: 13px; }
-:root[data-seitenleiste="schmal"] :is(.pw-ordner-name, .pw-ordner-knopf, .pw-ordner-feld, .pw-ordner-rueckfrage, .pw-ordner-neu) { display: none; }
+:root[data-seitenleiste="schmal"] :is(.pw-ordner-name, .pw-ordner-knopf, .pw-ordner-feld, .pw-ordner-rueckfrage, .pw-ordner-neu, .pw-boardsuche, .pw-boardzahl, .pw-boardname) { display: none; }
+:root[data-seitenleiste="schmal"] .pw-ordner-umklapp { flex: none; justify-content: center; }
 :root[data-seitenleiste="schmal"] .pw-ordnerzone.leer { margin: 0; min-height: 26px; }
 :root[data-seitenleiste="schmal"] .pw-ordnerzone.leer::before { content: none; }
 :root[data-seitenleiste="schmal"] .navi.pw-boardnavi { padding: 8px 0; }

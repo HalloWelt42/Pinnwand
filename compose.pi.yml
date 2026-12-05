@@ -1,10 +1,12 @@
 # Pinnwand auf dem Pi, Port 8420. Vorne Caddy mit dem Zertifikat der Hausstelle (tools/ausrollen.sh stellt es aus),
 # dahinter die App ohne TLS, nur im eigenen Netz erreichbar. Daten in ./daten.
+# Abbild und Container heißen wie das Compose-Projekt, also wie der Ordner: so läuft eine zweite Pinnwand (der Neubau
+# in /mnt/data/pinnwand-neu) daneben, ohne die erste zu berühren. Ihren Port setzt PINNWAND_PORT in der .env.
 services:
   pinnwand:
     build: .
-    image: pinnwand:aktuell
-    container_name: pinnwand
+    image: ${COMPOSE_PROJECT_NAME:?}:aktuell
+    container_name: ${COMPOSE_PROJECT_NAME:?}
     restart: unless-stopped
     user: "1000:1000"
     expose:
@@ -30,12 +32,12 @@ services:
 
   vorne:
     image: caddy:2.11.7-alpine
-    container_name: pinnwand-vorne
+    container_name: ${COMPOSE_PROJECT_NAME:?}-vorne
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
     depends_on: [pinnwand]
     ports:
-      - "8420:8420"
+      - "${PINNWAND_PORT:-8420}:8420"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./zertifikate:/zertifikate:ro

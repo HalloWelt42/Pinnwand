@@ -14,7 +14,7 @@ schluessel_orte:
   - "Pi: {{wurzel}}/zertifikate/, Blattzertifikat mit Schlüssel aus der Hausstelle"
   - "Mac: backend/.env.test im Klon, Modus 0600, Testzugang zur Kellerwolke der Entwicklung (nur für den Verbundtest)"
 einrichten: einrichten.sh
-stand: 0789512
+stand: 33ab55b
 ---
 
 # Pinnwand
@@ -51,7 +51,9 @@ Was eine Stufe noch nicht hat, zeigt die Oberfläche nicht.
 ## Was sie braucht
 
 - Pi nach [[Grundlage Pi]] mit Docker; die Pinnwand läuft dort als Compose-Projekt aus `compose.pi.yml` (die App und ihr
-  Vorschaltdienst `vorne` mit dem Zertifikat der Hausstelle), ausgerollt vom Mac.
+  Vorschaltdienst `vorne` mit dem Zertifikat der Hausstelle), ausgerollt vom Mac. Abbild und Container heißen wie der
+  Ordner, der Port kommt aus `PINNWAND_PORT` in der `.env` (sonst 8420); so läuft der Neubau in einem eigenen Ordner
+  mit eigenem Port neben der laufenden Pinnwand.
 - Mac nach [[Grundlage Mac]] mit Python und Node.js für die Entwicklungsumgebung (`./einrichten.sh`); das Ausrollen prüft
   mit ihr (Tests, Bau der Oberfläche).
 - [[Kellerwolke]]: Anmeldung mit dem eigenen Konto und ein App-Schlüssel für die Pinnwand (Kellerwolke, Einstellungen,

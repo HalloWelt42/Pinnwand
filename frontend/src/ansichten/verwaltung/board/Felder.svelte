@@ -15,6 +15,7 @@
   import { modulAn } from "../../../regeln/board";
   import { GRUNDFELDER } from "../daten";
   import { enter } from "../../../teile/taste";
+  import { gleichBreit } from "../../../teile/gleichbreit";
 
   let { board }: { board: Board } = $props();
 
@@ -71,7 +72,7 @@
 </script>
 
 <div class="rollfeld">
-  <div class="pw-verwaltung-flaeche">
+  <div class="pw-verwaltung-flaeche" use:gleichBreit={".angabe > .etikett:first-child"}>
     <p class="pw-verwaltung-satz"><i class="fa-solid fa-circle-info"></i>Eigene Felder stehen im Kartendetail unter den Angaben, in dieser
       Reihenfolge; mit "auf der Karte" auch auf der Karte im Board.</p>
 

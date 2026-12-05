@@ -59,14 +59,18 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
 .pw-verwaltung-eintrag.gefahr { border-color: transparent; background: color-mix(in srgb, var(--gefahr) 14%, var(--karte)); }
 .pw-verwaltung-eintrag .oben { display: flex; align-items: center; gap: var(--a2); flex-wrap: wrap; min-width: 0; }
 .pw-verwaltung-eintrag .oben .pw-verwaltung-name { flex: 1 1 200px; max-width: 420px; height: var(--pw-h-mittel); font-weight: 600; }
-.pw-verwaltung-eintrag .oben .pw-personen { margin-left: var(--a2); }
+.pw-verwaltung-eintrag .oben .pw-personen { margin-left: var(--a2); min-width: var(--gleich-breit, auto); justify-content: flex-end; }   /* gleich breit (use:gleichBreit an der Liste), Zahl rechtsbündig: Rechte dahinter fluchten */
 .pw-verwaltung-eintrag .oben > :last-child { margin-left: auto; }
 /* Angaben in festen Spalten, damit sie über alle Einträge untereinander stehen */
-.pw-verwaltung-eintrag .angaben { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 290px)); align-items: center;
+.pw-verwaltung-eintrag .angaben { display: grid; --pw-angabe-spalte: calc(var(--gleich-breit, 140px) + var(--a2) + 240px);   /* Beschriftung und Platz fürs Bedienelement */
+                                  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--pw-angabe-spalte)), var(--pw-angabe-spalte))); align-items: center;
                                   gap: var(--a2) var(--a4); padding-left: 32px; min-width: 0; }
 .pw-verwaltung-eintrag .angaben.pw-verwaltung-optionen { display: flex; flex-wrap: wrap; }
-.pw-verwaltung-eintrag .angabe { display: inline-flex; align-items: center; gap: var(--a2); flex-wrap: wrap; font-size: var(--klein); color: var(--text-2); min-width: 0; }
-.pw-verwaltung-eintrag .angabe select.eingabe { height: var(--pw-h-mittel); }
+.pw-verwaltung-eintrag .angabe { display: inline-flex; align-items: center; gap: var(--a2); flex-wrap: nowrap; font-size: var(--klein); color: var(--text-2); min-width: 0; }
+.pw-verwaltung-eintrag .angabe select.eingabe { height: var(--pw-h-mittel); width: 160px; }
+/* Beschriftungen aller Angaben einer Liste gleich breit (use:gleichBreit an der Fläche): Schalter, Auswahl und Felder
+   stehen über alle Einträge untereinander (HELF-369) */
+.pw-verwaltung-eintrag .angabe > .etikett:first-child { flex: none; min-width: var(--gleich-breit, auto); }
 /* die Symbole der Spalte (HELF-165) brauchen eine ganze Zeile */
 .pw-verwaltung-eintrag .angabe.pw-verwaltung-symbol { grid-column: 1 / -1; }
 /* die aufgeklappte Palette bricht in ihrer Angabe um, das Etikett bleibt davor */
@@ -208,6 +212,7 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
 .pw-personen-einladen { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--a2) var(--a4); align-items: center; }
 .pw-personen-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--a2) var(--a3); }
 .pw-personen-eintrag .oben .wer { flex: 1 1 180px; }
+.pw-personen-eintrag .oben > .zustand { min-width: var(--gleich-breit, auto); text-align: center; }   /* gleich breit (use:gleichBreit an der Liste): Boards dahinter fluchten */
 .pw-personen-boards { display: flex; flex-wrap: wrap; gap: var(--a1) var(--a2); flex: 2 1 240px; min-width: 0; }
 .pw-boardrolle { display: inline-flex; align-items: center; gap: 4px; padding: 2px var(--a2); border-radius: var(--r1); background: var(--karte-2);
                  font-family: var(--schrift-zahl); font-size: var(--klein); }
@@ -237,3 +242,14 @@ fieldset.pw-verwaltung-gesperrt { display: contents; border: 0; margin: 0; paddi
   .pw-personen-einladen { grid-template-columns: minmax(0, 1fr); }
   .pw-person-bearbeiten { padding-left: 0; }
 }
+/* schmal: Beschriftung über dem Bedienelement statt davor */
+@media (max-width: 760px) {
+  .pw-verwaltung-eintrag .angabe { flex-wrap: wrap; }
+  .pw-verwaltung-eintrag .angabe > .etikett:first-child { min-width: 0; flex-basis: 100%; }
+}
+/* Symbole der Spalte als Raster über die ganze Zeile: bricht es um, stehen die Symbole in Spalten (HELF-369) */
+.pw-verwaltung-eintrag .angabe.pw-verwaltung-symbol .stufenwahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); flex: 1 1 auto; min-width: 0; }
+/* Rollenzeilen: Name, Personen und Rechte bleiben in einer Reihe, der Name gibt nach */
+.pw-verwaltung-eintrag .oben:has(> .pw-personen) { flex-wrap: nowrap; }
+.pw-verwaltung-eintrag .oben:has(> .pw-personen) .pw-verwaltung-name { min-width: 0; flex-basis: 120px; }
+.pw-verwaltung-eintrag .oben > .pw-rechte { min-width: var(--gleich-breit-2, auto); }   /* gleich breit: der Name gibt in jeder Zeile gleich nach */

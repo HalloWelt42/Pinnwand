@@ -68,7 +68,7 @@
           <div class="tagkopf">
             <span class="nummer zahl">{Number(t.slice(8, 10))}</span>
             {#if t === uhr.heute}<span class="heute-wort">heute</span>{/if}
-            {#each i.feiertage as f (f.name)}<span class="feiertag-name" title={feiertagTitel(f)}><i class="fa-solid fa-flag"></i>{f.name}</span>{/each}
+            {#each i.feiertage as f (f.name)}<span class="feiertag-name" title={feiertagTitel(f)}><i class="fa-solid fa-flag"></i><span class="name">{f.name}</span></span>{/each}
           </div>
           {#if i.abwesend.length}
             <div class="abwesend">

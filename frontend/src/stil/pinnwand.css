@@ -216,7 +216,7 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 .pw-farbwahl .chip { height: var(--pw-h-mittel); }
 .pw-farbwahl .chip i { font-size: 11px; color: var(--text-3); }
 .pw-farbwahl-name { display: inline-flex; align-items: center; gap: 6px; font-size: var(--klein); color: var(--text-2); }
-.pw-farbwahl-palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.pw-farbwahl-palette { display: grid; grid-template-columns: repeat(6, var(--pw-h-klein)); gap: 6px; }   /* feste sechs Spalten: zwei ruhige Reihen, nie eine Säule */
 .pw-farbwahl-palette button { width: var(--pw-h-klein); height: var(--pw-h-klein); border-radius: 50%; border: 0; padding: 0; display: inline-grid; place-items: center; background: var(--f, var(--stahl)); cursor: pointer; }
 .pw-farbwahl-palette button.kein { background: var(--karte-2); }
 /* gewählt: ein Haken auf kleiner Fläche, lesbar auf jeder Farbe */
@@ -241,6 +241,7 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 }
 .pw-personenwahl-neu { width: var(--pw-h-klein); height: var(--pw-h-klein); border-radius: 50%; display: inline-grid; place-items: center; flex: none;
                        background: var(--karte-2); color: var(--text-3); font-size: var(--klein); }
+.pw-personenwahl-neu.gross { width: var(--pw-h-mittel); height: var(--pw-h-mittel); }   /* so groß wie .pw-person.gross: Namen fluchten */
 
 /* Dauer: ruhig wie Text, beim Überfahren und im Fokus als Feld erkennbar; Unlesbares rot statt still verworfen */
 .pw-dauerfeld {
@@ -292,7 +293,7 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 /* Ganze Zahl in Grenzen (teile/Zahlfeld): Zahlenschrift, rechtsbündig, der Grund steht darunter */
 .pw-zahlfeld { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--a2); flex-wrap: wrap; min-width: 0; }
 .pw-zahlfeld .eingabe { width: 90px; height: var(--pw-h-mittel); text-align: right; font-family: var(--schrift-zahl); }
-.pw-zahlfeld .einheit { font-size: var(--klein); color: var(--text-3); }
+.pw-zahlfeld .einheit { font-size: var(--klein); color: var(--text-3); min-width: 8ch; flex: none; }   /* feste Spalte, auch leer: Felder fluchten */
 .pw-zahlfeld .fehler { flex-basis: 100%; font-size: var(--klein); color: var(--gefahr); }
 
 /* Priorität als Angabe mit Symbol, Farbe und Namen (Telefon, HELF-165); die Farbe setzt prioFarbe (anzeige.ts) als --prio */

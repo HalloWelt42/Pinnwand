@@ -65,8 +65,8 @@
         stellst du in den Einstellungen ein.</div>
     </div>
     <div class="filter pw-uebersicht-filter" role="group" aria-label="Nach Art filtern">
-      <button class="chip" class:aktiv={filter === "alle"} onclick={() => (filter = "alle")}>Alle<span class="zaehler">{alle.length}</span></button>
-      <button class="chip" class:aktiv={filter === "ungelesen"} onclick={() => (filter = "ungelesen")}>Ungelesen<span class="zaehler">{ungelesen}</span></button>
+      <button class="chip" class:aktiv={filter === "alle"} onclick={() => (filter = "alle")}><i class="fa-solid fa-layer-group"></i>Alle<span class="zaehler">{alle.length}</span></button>
+      <button class="chip" class:aktiv={filter === "ungelesen"} onclick={() => (filter = "ungelesen")}><i class="fa-solid fa-envelope"></i>Ungelesen<span class="zaehler">{ungelesen}</span></button>
       <span class="trenner"></span>
       {#each artListe as a (a)}
         <button class="chip" class:aktiv={filter === a} onclick={() => (filter = a)}>

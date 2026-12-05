@@ -16,6 +16,7 @@
   import DatumFeld from "../../teile/DatumFeld.svelte";
   import KartenName from "./KartenName.svelte";
   import { enter } from "../../teile/taste";
+  import { gleichBreit } from "../../teile/gleichbreit";
 
   let { tag: tagVorgabe, schliessen, vorschauSetzen }: {
     tag: string; schliessen: () => void;
@@ -79,7 +80,7 @@
         <div class="pw-zeiten-gewaehlt"><KartenName id={gewaehlt.id} /><span class="schwach klein">{board(gewaehlt.board).name}</span>
           <button class="knopf ohne symbol klein" title="Andere Karte wählen" onclick={() => (karteId = "")}><i class="fa-solid fa-xmark"></i></button></div>
       {:else if treffer.length}
-        <div class="pw-zeiten-treffer" role="listbox" aria-label="Treffer">
+        <div class="pw-zeiten-treffer" role="listbox" use:gleichBreit={".pw-schluessel"} aria-label="Treffer">
           {#each treffer as k (k.id)}
             {@const b = board(k.board)}
             <button class="zeile" role="option" aria-selected="false" onclick={() => (karteId = k.id)}>

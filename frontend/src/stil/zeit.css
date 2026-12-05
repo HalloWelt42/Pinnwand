@@ -17,7 +17,8 @@
 
 /* Karte in Listen: Farbpunkt des Boards, Schlüssel, Titel */
 .pw-zeit-karte { display: flex; align-items: center; gap: var(--a2); min-width: 0; }
-.pw-zeit-karte .pw-schluessel { flex: none; }
+.pw-zeit-karte .pw-schluessel { flex: none; min-width: var(--gleich-breit, auto); }   /* gleich breit in Listen: Titel fluchten (HELF-369) */
+.pw-zeit-karte .pw-farbpunkt.leer { visibility: hidden; }
 .pw-zeit-karte .titel { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .pw-zeit-karte a.titel:hover { color: var(--akzent); }
 .pw-zeit-karte.zwei .titel { white-space: normal; overflow-wrap: break-word; hyphens: auto; line-height: 1.3; }
@@ -69,6 +70,11 @@ a.kennzahl.pw-zeiten-verweis:hover { background: var(--karte); }
 th.tag.heute .pw-zeiten-tagknopf { background: color-mix(in srgb, var(--info) 12%, transparent); color: var(--info); }
 th.tag.offen .pw-zeiten-tagknopf { border-color: transparent; background: color-mix(in srgb, var(--akzent-flaeche) 14%, var(--karte)); }
 .pw-zeiten-tabelle td { padding: 3px 4px; }
+/* Zahlen enden in jeder Zeile an derselben Linie (HELF-369): Text in Summenzellen rückt um Rand und Innenabstand des
+   Dauerfelds (1 + 6 px) ein, feste und laufende Zeiten haben denselben Einzug */
+.pw-zeiten-tabelle { --pw-zahl-einzug: 7px; }
+.pw-zeiten-tabelle td.zahl, .pw-zeiten-tabelle tfoot td, .pw-zeiten-tabelle th.zahl { padding-right: calc(4px + var(--pw-zahl-einzug)); }
+.pw-zeiten-tabelle th.zahl { text-align: right; }
 .pw-zeiten-tabelle td.pw-zeiten-zelle, .pw-zeiten-tabelle tfoot td { text-align: right; }
 .pw-zeiten-tabelle td.frei { background: color-mix(in srgb, var(--karte-2) 45%, transparent); }
 .pw-zeiten-tabelle td.heute { background: color-mix(in srgb, var(--info) 6%, transparent); }
@@ -76,15 +82,15 @@ th.tag.offen .pw-zeiten-tagknopf { border-color: transparent; background: color-
 .pw-zeiten-kartenzelle .pw-zeit-karte { flex: 1; }
 .pw-zeiten-kartenzelle .pw-timer { flex: none; }
 .pw-zeiten-ohne-timer { width: 32px; height: var(--pw-h-klein); flex: none; }
-.pw-zeiten-laeuft { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; width: 100%; height: var(--pw-h-mittel); padding: 0 6px;
+.pw-zeiten-laeuft { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; width: 100%; height: var(--pw-h-mittel); padding: 0 var(--pw-zahl-einzug, 6px);
                     border-radius: var(--r1); font-family: var(--schrift-zahl); font-size: var(--klein); font-weight: 700; color: var(--akzent);
                     background: color-mix(in srgb, var(--akzent-flaeche) var(--toenung), transparent); }
 .pw-zeiten-laeuft .punkt { margin: 0; background: var(--akzent-flaeche); }
-.pw-zeiten-neu { display: inline-flex; align-items: center; justify-content: flex-end; width: 100%; height: var(--pw-h-mittel); padding: 0 6px; border-radius: var(--r1);
+.pw-zeiten-neu { display: inline-flex; align-items: center; justify-content: flex-end; width: 100%; height: var(--pw-h-mittel); padding: 0 var(--pw-zahl-einzug, 6px); border-radius: var(--r1);
                  font-family: var(--schrift-zahl); font-size: var(--klein); font-weight: 700; color: var(--akzent);
                  background: var(--akzent-weich); }
 /* Zeit, die sich nicht in der Zelle ändert (bestätigter Termin): ruhig wie eine Dauer, ohne Feld */
-.pw-zeiten-fest { display: inline-flex; align-items: center; justify-content: flex-end; width: 100%; height: var(--pw-h-mittel); padding: 0 6px;
+.pw-zeiten-fest { display: inline-flex; align-items: center; justify-content: flex-end; width: 100%; height: var(--pw-h-mittel); padding: 0 var(--pw-zahl-einzug, 6px);
                   font-family: var(--schrift-zahl); font-size: var(--klein); font-weight: 600; color: var(--text-2); }
 .pw-zeiten-woche-summe { font-family: var(--schrift-zahl); font-weight: 600; color: var(--text-2); }
 .pw-zeiten-rest td { color: var(--text-3); font-family: var(--schrift-zahl); }

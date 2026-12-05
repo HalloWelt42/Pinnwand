@@ -15,6 +15,7 @@
   import { modulAn as modulEingeschaltet } from "../../../regeln/board";
   import { boardPfad } from "../../../weg.svelte";
   import { enter } from "../../../teile/taste";
+  import { gleichBreit } from "../../../teile/gleichbreit";
 
   let { board }: { board: Board } = $props();
 
@@ -63,7 +64,7 @@
       <h2 class="etikett">Rollen</h2>
       <p class="pw-verwaltung-satz">Jede Person im Board hat genau eine Rolle. Besitzer, Mitglied und Leser hat jedes Board; sie lassen sich umbenennen,
         aber nicht löschen.</p>
-      <div class="pw-verwaltung-liste">
+      <div class="pw-verwaltung-liste" use:gleichBreit={{ ".oben > .pw-personen": "--gleich-breit", ".oben > .pw-rechte": "--gleich-breit-2" }}>
         {#each board.rollen as r (r.id)}
           {@const leute = mitRolle(r.id)}
           <article class="pw-verwaltung-eintrag" class:gefahr={loeschen === r.id} aria-label="Rolle {r.name}">
@@ -73,7 +74,7 @@
               <span class="pw-personen" title="{leute.length} {leute.length === 1 ? 'Person hat' : 'Personen haben'} diese Rolle">
                 {#each leute as m (m.kellerwolke)}{#if m.konto}<Person id={m.konto} />{:else}<span class="pw-personenwahl-neu" title="{m.kellerwolke}, wartet auf die erste Anmeldung"><i class="fa-solid fa-user"></i></span>{/if}{/each}
                 <span class="mehr">{leute.length} {leute.length === 1 ? "Person" : "Personen"}</span></span>
-              <span class="pw-angabe flaeche" title="Rechte dieser Rolle"><i class="fa-solid fa-key"></i>{r.rechte.length} {r.rechte.length === 1 ? "Recht" : "Rechte"}</span>
+              <span class="pw-angabe flaeche pw-rechte" title="Rechte dieser Rolle"><i class="fa-solid fa-key"></i>{r.rechte.length} {r.rechte.length === 1 ? "Recht" : "Rechte"}</span>
               {#if r.vorgabe}
                 <span class="zustand" title="Start-Rolle jedes Boards: umbenennbar, nicht löschbar"><i class="fa-solid fa-lock"></i>Start-Rolle</span>
               {:else}

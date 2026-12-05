@@ -14,6 +14,7 @@
   import type { Board, KellerwolkePerson, Person as PersonDaten, Personen } from "../../../modell";
   import Personenwahl from "../../../teile/Personenwahl.svelte";
   import PersonBearbeiten from "./PersonBearbeiten.svelte";
+  import { gleichBreit } from "../../../teile/gleichbreit";
 
   const VERWALTEN = "mitglieder.verwalten";
 
@@ -145,10 +146,11 @@
       {:else if !liste}
         <p class="schwach">Liest die Personen ...</p>
       {/if}
+      <div class="pw-verwaltung-liste" use:gleichBreit={".oben > .zustand"}>
       {#each gezeigt as p (p.kellerwolke)}
         <article class="pw-verwaltung-eintrag pw-personen-eintrag" aria-label="Person {p.name}">
           <div class="oben">
-            {#if p.konto}<Person id={p.konto} gross />{:else}<span class="pw-personenwahl-neu"><i class="fa-solid fa-user-clock"></i></span>{/if}
+            {#if p.konto}<Person id={p.konto} gross />{:else}<span class="pw-personenwahl-neu gross"><i class="fa-solid fa-user-clock"></i></span>{/if}
             <div class="wer pw-konten-wer"><b>{p.name}{#if p.konto === ICH}<span class="zaehler akzent">du</span>{/if}</b>
               <span class="klein leise"><span class="pw-schluessel">{p.kellerwolke}</span>{#if p.app}, App-Zugang{/if}</span></div>
             <span class="zustand {ZUSTAND[p.zustand][0]}">{ZUSTAND[p.zustand][1]}</span>
@@ -169,6 +171,7 @@
       {:else}
         {#if liste}<p class="schwach">Niemand in dieser Auswahl.</p>{/if}
       {/each}
+      </div>
     </section>
   </div>
 </div>

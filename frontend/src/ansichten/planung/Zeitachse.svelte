@@ -19,6 +19,7 @@
   import { istWochenende, kalenderwoche, monatsanfang, MONATE, montagVon, plusMonate, plusTage, TAGE_LANG, tageVon, tageZwischen, wochentag } from "../../regeln/tage";
   import { gehe } from "../../weg.svelte";
   import OhneDatum from "./OhneDatum.svelte";
+  import { gleichBreit } from "../../teile/gleichbreit";
   import {
     abwesenheitenSichtbar, abwesenheitSymbol, aktivitaetDesBoards, artName, farbeDerSpalte, feiertageAm, feiertagTitel, istErledigt, kartenDesBoards,
     kartenPfad, type Aktivitaet,
@@ -261,7 +262,7 @@
           </div>
         </div>
 
-        <div class="pw-zeitachse-koerper" role="grid" aria-label="Karten über die Zeit" tabindex="-1"
+        <div class="pw-zeitachse-koerper" use:gleichBreit={".name > .pw-schluessel"} role="grid" aria-label="Karten über die Zeit" tabindex="-1"
              ondragover={ueber} ondragleave={() => (zielTag = null)} ondrop={fallen}>
           <div class="streifen" bind:this={spuren} aria-hidden="true">
             {#each besondere as x (x.t)}

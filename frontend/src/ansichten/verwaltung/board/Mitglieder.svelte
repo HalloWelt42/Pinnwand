@@ -108,7 +108,7 @@
             {#each board.mitglieder as m (m.kellerwolke)}
               <tr>
                 <td><span class="pw-verwaltung-person">
-                  {#if m.konto}<Person id={m.konto} gross />{:else}<span class="pw-personenwahl-neu"><i class="fa-solid fa-user"></i></span>{/if}
+                  {#if m.konto}<Person id={m.konto} gross />{:else}<span class="pw-personenwahl-neu gross"><i class="fa-solid fa-user"></i></span>{/if}
                   <span class="wer"><b>{name(m)}{m.konto === ICH ? " (du)" : ""}</b><span class="pw-schluessel">{m.kellerwolke}</span>
                     {#if !m.konto}<span class="zustand wartet" title="Eingeladen; das Konto entsteht bei der ersten Anmeldung">
                       <i class="fa-solid fa-user-clock"></i>wartet auf die erste Anmeldung</span>{/if}</span></span></td>

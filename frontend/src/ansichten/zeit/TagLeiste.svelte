@@ -15,6 +15,7 @@
   import { artName } from "../../regeln/arbeitszeit";
   import { plusTage } from "../../regeln/tage";
   import DauerFeld from "../../teile/DauerFeld.svelte";
+  import { gleichBreit } from "../../teile/gleichbreit";
   import KartenName from "./KartenName.svelte";
   import TerminName from "./TerminName.svelte";
 
@@ -112,7 +113,7 @@
       </div>
     {/if}
 
-    <div class="pw-zeiten-eintraege">
+    <div class="pw-zeiten-eintraege" use:gleichBreit={".pw-schluessel"}>
       {#each liste as e (e.id)}
         <div class="pw-zeiten-eintrag" class:gedeckelt={istGedeckelt(e)}>
           <span class="was">{#if e.termin}<TerminName id={e.termin} />{:else if e.karte}<KartenName id={e.karte} />{/if}</span>

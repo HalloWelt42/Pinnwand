@@ -15,6 +15,7 @@
   import HeuteZeile from "./HeuteZeile.svelte";
   import Laufend from "./Laufend.svelte";
   import TerminZeile from "./TerminZeile.svelte";
+  import { gleichBreit } from "../../teile/gleichbreit";
 
   /** Alles, was fällig ist (überfällig, heute, diese Woche, Serien heute) */
   function faellige(t: MeinTag): TagEintrag[] {
@@ -93,7 +94,7 @@
     {/if}
   </div>
 
-  <div class="spalten pw-uebersicht-spalten" class:einspaltig={!serien}>
+  <div class="spalten pw-uebersicht-spalten" class:einspaltig={!serien} use:gleichBreit={".titel > .pw-schluessel"}>
     <div class="rollfeld">
       {#if g.amZug.length}
         <section class="pw-uebersicht-gruppe" aria-label="Am Zug">

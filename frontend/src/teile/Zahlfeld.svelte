@@ -32,6 +32,6 @@
 <span class="pw-zahlfeld">
   <input name="zahl" class="eingabe" inputmode="numeric" value={wert ?? ""} placeholder={leer ?? ""} aria-label={name} aria-invalid={!!fehler}
          onchange={uebernehmen} />
-  {#if einheit}<span class="einheit">{einheit}</span>{/if}
+  <span class="einheit">{einheit ?? ""}</span>
   {#if fehler}<span class="fehler" role="alert">{fehler}</span>{/if}
 </span>

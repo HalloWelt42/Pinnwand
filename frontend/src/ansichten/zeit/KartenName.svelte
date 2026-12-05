@@ -2,7 +2,8 @@
   // Verweis auf eine Karte in den Zeit-Ansichten: Farbe des Boards, Schlüssel, Titel, Verweis ins Kartendetail. Der Name
   // kommt aus kartenName() und steht damit auch für Karten im Papierkorb, entfernte (ohne Verweis, mit Zustand) und
   // solche außerhalb des Stands: archiviert in einem deiner Boards (Verweis über ihren Pfad, der jede Karte öffnet, M-09)
-  // oder in einem Board, das du verlassen hast (ohne Verweis).
+  // oder in einem Board, das du verlassen hast (ohne Verweis). Farbpunkt und Schlüssel haben immer ihren Platz (der Punkt
+  // ohne Board unsichtbar, der Schlüssel in Listen mit use:gleichBreit so breit wie der längste), damit die Titel fluchten.
   import { kartenName, kartenNummer } from "../../daten/abfragen";
   import { karte, stand } from "../../daten/stand.svelte";
   import { boardPfad } from "../../weg.svelte";
@@ -20,7 +21,7 @@
 
 <span class="pw-zeit-karte" class:zwei={zeilen === 2}
       title="{name.schluessel} {name.titel}{b ? `, Board ${b.name}` : ''}{erledigt ? ', erledigt' : ''}{archiviert ? ', im Archiv' : ''}{ZUSTAND[name.zustand] ? `, ${ZUSTAND[name.zustand]}` : ''}">
-  {#if b}<span class="pw-farbpunkt" data-farbe={b.farbe}></span>{/if}
+  <span class="pw-farbpunkt" class:leer={!b} data-farbe={b?.farbe}></span>
   <span class="pw-schluessel">{name.schluessel}</span>
   {#if pfad}<a class="titel" href={pfad}>{name.titel}</a>{:else}<span class="titel">{name.titel}</span>{/if}
   {#if erledigt}<i class="fa-solid fa-check erledigt" title="Erledigt"></i>{/if}

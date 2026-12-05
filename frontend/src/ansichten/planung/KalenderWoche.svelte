@@ -76,7 +76,7 @@
       <div class="spaltenkopf tagname" class:wochenende={istWochenende(t)} class:heute={t === uhr.heute} title={TAGE_LANG[wochentag(t)]}>
         <b class="zahl">{datum(t, true)}</b>
         {#if t === uhr.heute}<span class="heute-wort">heute</span>{/if}
-        {#each i.feiertage as f (f.name)}<span class="feiertag-name" title={feiertagTitel(f)}><i class="fa-solid fa-flag"></i>{f.name}</span>{/each}
+        {#each i.feiertage as f (f.name)}<span class="feiertag-name" title={feiertagTitel(f)}><i class="fa-solid fa-flag"></i><span class="name">{f.name}</span></span>{/each}
       </div>
     {/each}
 

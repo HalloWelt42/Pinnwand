@@ -194,8 +194,10 @@
 .pw-kalender-tag .nummer { font-weight: 700; font-size: var(--klein); color: var(--text); }
 .pw-kalender .heute-wort { font-size: var(--marke); font-weight: 700; color: var(--auf-akzent); background: var(--akzent-flaeche); padding: 0 6px; border-radius: var(--r1); }
 .pw-kalender .feiertag-name { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; font-size: var(--marke); font-weight: 600;
-                              color: var(--honig); overflow-wrap: anywhere; }
+                              color: var(--honig); }
 .pw-kalender .feiertag-name i { font-size: 11px; flex: none; }
+/* Namen brechen an Silben, nie mitten im Wort ("Weihnachtsta g") */
+.pw-kalender .feiertag-name .name { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
 .pw-kalender-tag .abwesend { display: flex; flex-wrap: wrap; gap: 3px; }
 .pw-kalender-tag .serienmarken { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
 .pw-kalender-serienmarke { display: inline-flex; align-items: center; gap: 4px; height: 22px; max-width: 100%; min-width: 0; padding: 0 6px; overflow: hidden;
@@ -325,6 +327,7 @@
 .pw-zeitachse-zeile > .name { color: var(--text); font-size: var(--klein); padding-left: calc(var(--a3) + 8px); }
 .pw-zeitachse-zeile > .name:hover { background: var(--karte); }
 .pw-zeitachse-zeile > .name .titel { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pw-zeitachse-zeile > .name > .pw-schluessel { flex: none; min-width: var(--gleich-breit, auto); }   /* gleich breit: Titel fluchten (HELF-369) */
 .pw-zeitachse-zeile > .name .pw-person { width: 24px; height: 24px; box-shadow: none; }
 .pw-zeitachse-zeile.ohne-karten > .name { font-size: var(--marke); color: var(--text-3); }
 .pw-zeitachse-gruppe > .spur, .pw-zeitachse-zeile > .spur { position: relative; flex: 1; min-width: 0; }

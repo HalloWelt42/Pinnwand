@@ -19,6 +19,7 @@
   import { ARTEN } from "../../regeln/arbeitszeit";
   import { montagVon, plusTage, tageVon } from "../../regeln/tage";
   import DauerFeld from "../../teile/DauerFeld.svelte";
+  import { gleichBreit } from "../../teile/gleichbreit";
   import type { Zeiteintrag } from "../../modell";
   import KartenName from "./KartenName.svelte";
   import Nachtragen from "./Nachtragen.svelte";
@@ -195,7 +196,7 @@
             <th class="zahl">Woche</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody use:gleichBreit={".pw-schluessel"}>
           {#each zeilen as z (`${z.art}-${z.id}`)}
             {#if z.art === "termin"}
             <tr>

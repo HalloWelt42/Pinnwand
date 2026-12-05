@@ -42,7 +42,7 @@
   function klasse(t: string): string {
     const s = sollTag(ICH, t);
     const teile: string[] = [];
-    if (!s || s.grund === "wochenende" || s.grund === "arbeitsfrei") teile.push("we");
+    if (!s || s.grund === "wochenende" || s.grund === "arbeitsfrei" || (s.grund === "ohne-soll" && [0, 6].includes(wochentag(t)))) teile.push("we");
     if (s?.feiertag) teile.push("ft");
     if (s?.abwesenheit) teile.push(`art-${s.abwesenheit.art}`, s.abwesenheit.anteil === 0.5 ? "halbtag" : "");
     if (s?.regel) teile.push("halb");
@@ -53,7 +53,7 @@
   function titel(t: string): string {
     const s = sollTag(ICH, t);
     if (!s) return spanne(t, t);
-    const was = s.feiertag ?? (s.abwesenheit ? artName(s.abwesenheit) : s.regel ? `${s.regel}, halber Tag` : s.grund === "wochenende" ? "Wochenende" : s.grund === "arbeitsfrei" ? "kein Arbeitstag" : "Arbeitstag");
+    const was = s.feiertag ?? (s.abwesenheit ? artName(s.abwesenheit) : s.regel ? `${s.regel}, halber Tag` : s.grund === "wochenende" ? "Wochenende" : s.grund === "arbeitsfrei" ? "kein Arbeitstag" : s.grund === "ohne-soll" ? "ohne Soll" : "Arbeitstag");
     return `${spanne(t, t)}: ${was}, Soll ${dauer(s.sollSek)}`;
   }
 

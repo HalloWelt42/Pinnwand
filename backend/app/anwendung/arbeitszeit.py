@@ -5,8 +5,8 @@ Tage behalten bei einer neuen Fassung ihr Soll."""
 
 from __future__ import annotations
 
-from ..modell import Abwesenheit, AbwesenheitArt, Board, Halbtagsregel, Kennung, Konto, Zeitkonto
-from ..regeln.arbeitszeit import abwesenheit_fehler, art_name, zeitkonto_fehler
+from ..modell import Abwesenheit, AbwesenheitArt, Board, Kennung, Konto, Zeitkonto, Zeitkontoangabe
+from ..regeln.arbeitszeit import abwesenheit_fehler, art_name, zeitkonto_aus, zeitkonto_fehler
 from ..regeln.board import mitglied, modul_an
 from ..regeln.tage import datum_text, plus_tage, spanne_text
 from . import serien
@@ -20,6 +20,10 @@ def eingeschaltet(k: Kontext) -> None:
         if mitglied(b, k.konto.id) and modul_an(b, "arbeitszeit"):
             return
     raise Abgelehnt("Arbeitszeit und Urlaub sind in keinem deiner Boards eingeschaltet", 403)
+
+
+#: Namen der Arbeitszeitmodelle für Meldungen, wie MODELLE in frontend/src/regeln/arbeitszeit.ts
+MODELLNAMEN = {"ohne-soll": "ohne Soll", "wochenstunden": "Wochenstunden", "wochenplan": "Wochenplan"}
 
 
 def anzahl(n: int) -> str:
@@ -82,22 +86,22 @@ class Arbeitszeit:
 
         return await self.a.aendern(konto, arbeit)
 
-    async def zeitkonto_speichern(self, konto: Konto, ab: str, wochenstunden: float, tage: list[int], bundesland: str,
-                                  urlaubsanspruch: float, resturlaub_vorjahr: float, halbtage: list[Halbtagsregel]) -> Antwort:
-        """Neue Fassung des eigenen Zeitkontos ab einem Tag; eine Fassung mit demselben Tag wird ersetzt."""
-        fehler = zeitkonto_fehler(ab, wochenstunden, tage, bundesland, urlaubsanspruch, resturlaub_vorjahr, halbtage)
+    async def zeitkonto_speichern(self, konto: Konto, angabe: Zeitkontoangabe) -> Antwort:
+        """Neue Fassung des eigenen Zeitkontos ab einem Tag; eine Fassung mit demselben Tag wird ersetzt. Ein App-Zugang
+        (etwa der Helfer) führt sein Zeitkonto immer ohne Soll: seine Zeit zählt, ohne Über- und Minusstunden."""
+        if konto.app and angabe.modell != "ohne-soll":
+            raise Abgelehnt("Ein App-Zugang führt sein Zeitkonto ohne Soll")
+        fehler = zeitkonto_fehler(angabe)
         if fehler:
             raise Abgelehnt(fehler)
 
         def arbeit(k: Kontext) -> str | None:
             eingeschaltet(k)
-            da = k.s.alle("zeitkonten", "konto=? AND ab=?", (k.konto.id, ab))
-            z = Zeitkonto(id=da[0]["id"] if da else neue_kennung("zk"), konto=k.konto.id, ab=ab, wochenstunden=wochenstunden,
-                          tage=sorted(tage), bundesland=bundesland, urlaubsanspruch=urlaubsanspruch,
-                          resturlaub_vorjahr=resturlaub_vorjahr, halbtage=halbtage)
+            da = k.s.alle("zeitkonten", "konto=? AND ab=?", (k.konto.id, angabe.ab))
+            z = zeitkonto_aus(da[0]["id"] if da else neue_kennung("zk"), k.konto.id, angabe)
             if da and Zeitkonto.model_validate(da[0]).json_daten() == z.json_daten():
                 return None
             k.s.schreib("zeitkonten", z.json_daten())
-            return f"Zeitkonto gespeichert, gilt ab {datum_text(ab)}; frühere Tage behalten ihr Soll"
+            return f"Zeitkonto gespeichert ({MODELLNAMEN[z.modell]}), gilt ab {datum_text(angabe.ab)}; frühere Tage behalten ihr Soll"
 
         return await self.a.aendern(konto, arbeit)

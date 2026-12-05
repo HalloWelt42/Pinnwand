@@ -8,7 +8,7 @@
   // Zeit auf Karten, die es nicht mehr gibt, nennt ein Hinweis über allen Wochen und löscht sie mit einem Schritt.
   // Gelesen wird über die Abfragen, geändert nur über die Anwendungsfälle.
   import { Hilfepunkt } from "appkern-oberflaeche";
-  import { istAm, kartenName, modulIrgendwo, saldo, sitzungAm, sitzungSek, sollTag, timerErlaubt, timerVon, zeitAufEntferntenKarten,
+  import { differenzAm, istAm, kartenName, mitSoll, modulIrgendwo, saldo, sitzungAm, sitzungSek, sollTag, timerErlaubt, timerVon, zeitAufEntferntenKarten,
            zeitSetzbar } from "../../daten/abfragen";
   import { anhalten, fortsetzen, starten } from "../../daten/anwendung/timer.svelte";
   import { setzeTageszeit, zeitAufKartenLoeschen } from "../../daten/anwendung/zeiten.svelte";
@@ -16,7 +16,7 @@
   import { ICH } from "../../daten/ich";
   import { board, karte, stand } from "../../daten/stand.svelte";
   import { uhr } from "../../daten/uhr.svelte";
-  import { ARTEN, fassungAm } from "../../regeln/arbeitszeit";
+  import { ARTEN } from "../../regeln/arbeitszeit";
   import { montagVon, plusTage, tageVon } from "../../regeln/tage";
   import DauerFeld from "../../teile/DauerFeld.svelte";
   import type { Zeiteintrag } from "../../modell";
@@ -79,12 +79,18 @@
   const sollTage = $derived(Object.fromEntries(tage.map((t) => [t, sollTag(ICH, t)])));
   const soll = (t: string) => sollTage[t]?.sollSek ?? 0;
   const istWoche = $derived(tage.reduce((s, t) => s + istTag[t], 0));
+  // HELF-339: Zeit auf Boards für Freizeit steht in den Zeilen, zählt aber nicht als Arbeit; ihre Summe hat eine eigene
+  // Zeile. Tage ohne Soll (Modell ohne Soll) haben weder Soll noch Differenz; hat die ganze Woche keins, fehlen die Zeilen.
+  const freiTag = $derived(Object.fromEntries(tage.map((t) => [t, istAm(ICH, t, "freizeit")])));
+  const freiWoche = $derived(tage.reduce((s, t) => s + freiTag[t], 0));
+  const ohneSoll = (t: string) => sollTage[t]?.grund === "ohne-soll";
+  const keinSoll = $derived(tage.every(ohneSoll));
   const sollWoche = $derived(tage.reduce((s, t) => s + soll(t), 0));
   const bisHeute = $derived(tage.filter((t) => t <= heute));
-  const diffBisHeute = $derived(bisHeute.reduce((s, t) => s + istTag[t] - soll(t), 0));
+  const diffBisHeute = $derived(bisHeute.reduce((s, t) => s + (differenzAm(ICH, t) ?? 0), 0));
   const gestern = $derived(plusTage(heute, -1));
-  /** Überstunden stehen nur mit Zeitkonto da (ohne wäre jede Stunde eine); zum Zeitkonto führen sie mit dem Modul Arbeitszeit */
-  const mitZeitkonto = $derived(!!fassungAm(stand.zeitkonten, ICH, heute));
+  /** Überstunden stehen nur mit Zeitkonto mit Soll da (ohne wäre jede Stunde eine); zum Zeitkonto führen sie mit dem Modul Arbeitszeit */
+  const mitZeitkonto = $derived(mitSoll(ICH, heute));
   const arbeitszeit = $derived(modulIrgendwo("arbeitszeit"));
   const ueberstunden = $derived(saldo(ICH, gestern));
 
@@ -102,6 +108,7 @@
       return { wort: `${name} ${s.sollSek ? dauer(s.sollSek) : ""}`.trim(), farbe: artFarbe(s.abwesenheit.art) };
     }
     if (s.grund === "halbtagsregel") return { wort: `${s.regel} ${dauer(s.sollSek)}`, farbe: "honig" };
+    if (s.grund === "ohne-soll") return { wort: s.feiertag ?? "", farbe: s.feiertag ? "rose" : "" };
     if (s.grund === "wochenende" || s.grund === "arbeitsfrei") return { wort: s.feiertag ?? (s.grund === "wochenende" ? "frei" : "arbeitsfrei"), farbe: s.feiertag ? "rose" : "" };
     return { wort: "", farbe: "" };
   }
@@ -135,10 +142,15 @@
     <div class="unterzeile">Deine gebuchte Zeit aus allen Boards; das Soll kommt aus deinem Zeitkonto. Zellen direkt ändern, ein Tag zeigt seine Einträge.</div>
   </div>
   <div class="kennzahlen">
-    <div class="kennzahl"><span>Woche</span><b>{dauer(istWoche)}</b><small>von {dauer(sollWoche)} Soll</small></div>
-    <div class="kennzahl" class:erfolg={bisHeute.length > 0 && diffBisHeute >= 0}>
-      <span>{tage.includes(heute) ? "Bis heute" : "Differenz"}</span><b>{differenz(diffBisHeute)}</b>
-      <small>{!bisHeute.length ? "Woche liegt noch vor dir" : tage.includes(heute) ? `Soll bis heute ${dauer(bisHeute.reduce((s, t) => s + soll(t), 0))}` : "Ist minus Soll der Woche"}</small></div>
+    <div class="kennzahl"><span>Woche</span><b>{dauer(istWoche)}</b><small>{keinSoll ? "Arbeit" : `von ${dauer(sollWoche)} Soll`}</small></div>
+    {#if freiWoche}
+      <div class="kennzahl" title="Zeit auf Boards für Freizeit; zählt nie als Arbeit"><span>Freizeit</span><b>{dauer(freiWoche)}</b><small>diese Woche</small></div>
+    {/if}
+    {#if !keinSoll}
+      <div class="kennzahl" class:erfolg={bisHeute.length > 0 && diffBisHeute >= 0}>
+        <span>{tage.includes(heute) ? "Bis heute" : "Differenz"}</span><b>{differenz(diffBisHeute)}</b>
+        <small>{!bisHeute.length ? "Woche liegt noch vor dir" : tage.includes(heute) ? `Soll bis heute ${dauer(bisHeute.reduce((s, t) => s + soll(t), 0))}` : "Ist minus Soll der Woche"}</small></div>
+    {/if}
     {#if mitZeitkonto && arbeitszeit}
       <a class="kennzahl pw-zeiten-verweis" href="/arbeitszeit" title="Zeitkonto öffnen">{@render ueberstundenInhalt()}</a>
     {:else if mitZeitkonto}
@@ -241,10 +253,18 @@
         </tbody>
         <tfoot>
           <tr class="summe">
-            <td>Summe</td>
+            <td>{freiWoche ? "Arbeit" : "Summe"}</td>
             {#each tage as t (t)}<td class="zahl" class:heute={t === heute} class:frei={frei(t)}>{istTag[t] ? dauer(istTag[t]) : ""}</td>{/each}
             <td class="zahl">{dauer(istWoche)}</td>
           </tr>
+          {#if freiWoche}
+            <tr class="soll" title="Zeit auf Boards für Freizeit; zählt nicht als Arbeit">
+              <td>Freizeit</td>
+              {#each tage as t (t)}<td class="zahl" class:heute={t === heute} class:frei={frei(t)}>{freiTag[t] ? dauer(freiTag[t]) : ""}</td>{/each}
+              <td class="zahl">{dauer(freiWoche)}</td>
+            </tr>
+          {/if}
+          {#if !keinSoll}
           <tr class="soll">
             <td>Soll</td>
             {#each tage as t (t)}<td class="zahl" class:heute={t === heute} class:frei={frei(t)}>{dauer(soll(t))}</td>{/each}
@@ -255,10 +275,11 @@
             {#each tage as t (t)}
               {@const d = istTag[t] - soll(t)}
               <td class="zahl" class:heute={t === heute} class:frei={frei(t)} class:plus={t < heute && d > 0} class:minus={t < heute && d < 0}
-                  title={t === heute ? "Der Tag läuft noch" : ""}>{t > heute || (!istTag[t] && !soll(t)) ? "" : t === heute ? (d < 0 ? `noch ${dauer(-d)}` : differenz(d)) : differenz(d)}</td>
+                  title={t === heute ? "Der Tag läuft noch" : ""}>{t > heute || ohneSoll(t) || (!istTag[t] && !soll(t)) ? "" : t === heute ? (d < 0 ? `noch ${dauer(-d)}` : differenz(d)) : differenz(d)}</td>
             {/each}
             <td class="zahl" title="Differenz bis heute">{differenz(diffBisHeute)}</td>
           </tr>
+          {/if}
         </tfoot>
       </table>
     </div>

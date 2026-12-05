@@ -133,6 +133,9 @@ class BoardEinstellungen(Modell):
     alterung_gefahr: int = 8
     ladeschritt: int = 50
     archiv_tage: int = 365
+    #: Zeiten auf Karten dieses Boards zählen als Freizeit, nicht als Arbeit (HELF-339): sie stehen im Stundenzettel,
+    #: gehen aber nicht ins Ist des Zeitkontos ein (etwa ein Board für Haushalt oder Garten)
+    freizeit: bool = False
 
 
 class Board(Modell):
@@ -451,15 +454,40 @@ class Halbtagsregel(Modell):
     name: str
 
 
+#: Arbeitszeitmodell einer Fassung (HELF-339): ohne Soll (erfasst nur, ohne Über- und Minusstunden und ohne Urlaub),
+#: feste Wochenstunden gleich verteilt auf die Arbeitstage, oder ein Wochenplan mit eigenen Stunden je Tag
+Arbeitszeitmodell = Literal["ohne-soll", "wochenstunden", "wochenplan"]
+
+
+class Zeitkontoangabe(Modell):
+    """Was eine Person für eine Fassung ihres Zeitkontos angibt. Tage zählen ab Sonntag (0) bis Samstag (6) wie in der
+    Oberfläche. Beim Wochenplan zählen `plan` (Minuten je Tag); Arbeitstage und Wochenstunden folgen daraus. Ohne Soll
+    braucht nur das Bundesland (für Feiertage im Kalender)."""
+
+    ab: str
+    modell: Arbeitszeitmodell = "wochenstunden"
+    wochenstunden: float = 0
+    tage: list[int] = Field(default_factory=list)
+    #: Wochenplan: Minuten je Wochentag ab Sonntag, sieben Werte
+    plan: list[int] = Field(default_factory=list)
+    bundesland: str
+    urlaubsanspruch: float = 0
+    resturlaub_vorjahr: float = 0
+    halbtage: list[Halbtagsregel] = Field(default_factory=list)
+
+
 class Zeitkonto(Modell):
     """Zeitkonto einer Person; eine neue Fassung gilt ab einem Tag, frühere Tage behalten ihr Soll. Tage zählen ab
-    Sonntag (0) bis Samstag (6) wie in der Oberfläche."""
+    Sonntag (0) bis Samstag (6) wie in der Oberfläche. Arbeitstage und Wochenstunden stehen bei jedem Modell da (beim
+    Wochenplan aus dem Plan abgeleitet, ohne Soll leer), damit Kalender und Brückentage nur sie lesen."""
 
     id: Kennung
     konto: Kennung
     ab: str
+    modell: Arbeitszeitmodell = "wochenstunden"
     wochenstunden: float
     tage: list[int]
+    plan: list[int] = Field(default_factory=list)
     bundesland: str
     urlaubsanspruch: float
     resturlaub_vorjahr: float = 0

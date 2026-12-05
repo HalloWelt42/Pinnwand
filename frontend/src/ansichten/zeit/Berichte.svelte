@@ -73,7 +73,7 @@
     if (art !== "stundennachweis") return [...new Set(stand.boards.filter((b) => boards.includes(b.id)).flatMap((b) => mitKonto(b).map((m) => m.konto)))];
     const wer = new Set([ICH]);
     for (const b of stand.boards) if (darf(b, "abwesenheit.sehen")) for (const m of mitKonto(b)) wer.add(m.konto);
-    return [...wer].filter((p) => !!fassungAm(stand.zeitkonten, p, uhr.heute));
+    return [...wer].filter((p) => !!fassungAm(stand.zeitkonten, p, uhr.heute, stand.konten));
   });
   const vorschlaege = $derived(erlaubt.filter((p) => !personen.includes(p) && konto(p).name.toLowerCase().includes(suche.trim().toLowerCase())).slice(0, 6));
   const auswahl = $derived<BerichtAuswahl>({ art, von: bereich.von, bis: bereich.bis, boards: art === "stundennachweis" ? [] : boards,

@@ -72,7 +72,8 @@ async def test_einstellungen_in_grenzen(pw: Pinnwand):
     b = await pw.board("anna")
     a = await ok(pw, "anna", f"/boards/{b['id']}/einstellungen", {"alterungWarnung": 0, "archivTage": 30})
     assert a["meldung"] == "Einstellungen von Haushalt gespeichert"
-    assert (await board(pw))["einstellungen"] == {"alterungWarnung": 0, "alterungGefahr": 8, "ladeschritt": 50, "archivTage": 30}
+    assert (await board(pw))["einstellungen"] == {"alterungWarnung": 0, "alterungGefahr": 8, "ladeschritt": 50, "archivTage": 30,
+                                                   "freizeit": False}
     assert (await ok(pw, "anna", f"/boards/{b['id']}/einstellungen", {"archivTage": 30}))["geaendert"] == []
     for daten, meldung in [({"alterungGefahr": 366}, "Gefahr ab: ganze Zahl von 0 bis 365"),
                            ({"ladeschritt": 0}, "Karten je Ladeschritt: ganze Zahl von 1 bis 500"),

@@ -16,12 +16,12 @@ Im ersten Schritt **Art** wählst du, was der Bericht zeigt:
 
 | Art | Inhalt |
 |---|---|
-| **Stundennachweis je Person** | Soll, Ist und Differenz je Tag aus dem Zeitkonto, mit Karten und Abwesenheiten |
+| **Stundennachweis je Person** | Soll, Ist, Differenz und Freizeit je Tag aus dem Zeitkonto, mit Karten und Abwesenheiten |
 | **Zeiten je Board und Karte** | Gebuchte Zeit je Karte eines Boards, mit Personen und Schätzung |
 | **Erledigte Karten** | Karten, die im Zeitraum erledigt wurden, mit Zuständigen und Zeit |
 
 Was in den Abschnitten steht:
-- **Stundennachweis je Person**: je Person ein Abschnitt mit den Spalten Tag, Soll, Ist, Differenz, Karten und Hinweis, darunter die Summe. Das Ist ist die gebuchte Zeit aus allen Boards, das Soll kommt aus dem [Zeitkonto](hilfe:arbeitszeit/soll) mit Feiertagen und Abwesenheiten. Unter Hinweis steht der Feiertag, die Abwesenheit oder der halbe Tag. Tage ohne Soll, ohne Zeit, ohne Feiertag und ohne Abwesenheit fehlen.
+- **Stundennachweis je Person**: je Person ein Abschnitt mit den Spalten Tag, Soll, Ist, Differenz, Freizeit, Karten und Hinweis, darunter die Summe. Das Ist ist die gebuchte Arbeitszeit aus allen Boards, Zeit auf Boards für Freizeit steht nur in der Spalte Freizeit; das Soll kommt aus dem [Zeitkonto](hilfe:arbeitszeit/soll) mit Feiertagen und Abwesenheiten. Unter Hinweis steht der Feiertag, die Abwesenheit oder der halbe Tag. An Tagen eines Zeitkontos ohne Soll bleiben Soll und Differenz leer. Tage ohne Soll, ohne Zeit, ohne Feiertag und ohne Abwesenheit fehlen.
 - **Zeiten je Board und Karte**: je Board ein Abschnitt mit Schlüssel, Karte, den Kürzeln der Personen, Zeit und Schätzung; die Karte mit der meisten Zeit zuerst. Bestätigte Termine stehen als eigene Zeile. Unten die Summe.
 - **Erledigte Karten**: je Board die Karten, deren Abschluss im Zeitraum liegt, auch archivierte, mit Schlüssel, Karte, Tag des Abschlusses, Zuständigen und Zeit. Unten die Zahl der Karten und ihre Zeit.
 

@@ -145,6 +145,9 @@ export interface BoardEinstellungen {
   ladeschritt: number;
   /** erledigte Karten mit älterem Abschluss stehen nur im Archiv */
   archivTage: number;
+  /** Zeiten auf Karten dieses Boards zählen als Freizeit, nicht als Arbeit (HELF-339): im Stundenzettel ja, im Ist des
+   *  Zeitkontos nein */
+  freizeit: boolean;
 }
 
 export interface Board {
@@ -492,14 +495,22 @@ export interface Halbtagsregel {
 
 /** Zeitkonto einer Person (Arbeitszeit und Urlaub, je Person); eine neue Fassung gilt ab einem Tag, frühere Tage
  *  behalten ihr Soll. Genommene und geplante Urlaubstage ergeben sich aus den Abwesenheiten. */
+/** Arbeitszeitmodell einer Fassung (HELF-339): ohne Soll (erfasst nur, ohne Über- und Minusstunden und ohne Urlaub),
+ *  feste Wochenstunden gleich verteilt auf die Arbeitstage, oder ein Wochenplan mit eigenen Stunden je Tag */
+export type Arbeitszeitmodell = "ohne-soll" | "wochenstunden" | "wochenplan";
+
 export interface Zeitkonto {
   id: Kennung;
   konto: Kennung;
   /** gilt ab diesem Tag (bis zur nächsten Fassung) */
   ab: string;
+  modell: Arbeitszeitmodell;
+  /** beim Wochenplan die Summe des Plans, ohne Soll 0 */
   wochenstunden: number;
-  /** Arbeitstage (0 Sonntag bis 6 Samstag); das Soll eines Arbeitstags ist Wochenstunden durch ihre Zahl */
+  /** Arbeitstage (0 Sonntag bis 6 Samstag): beim Wochenplan die Tage mit Stunden, ohne Soll keine */
   tage: number[];
+  /** Wochenplan: Minuten je Wochentag ab Sonntag, sieben Werte; sonst leer */
+  plan: number[];
   bundesland: string;
   urlaubsanspruch: number;
   resturlaubVorjahr: number;

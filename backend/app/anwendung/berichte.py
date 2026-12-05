@@ -11,7 +11,7 @@ from pathlib import Path
 
 from ..berichtsdatei import ENDUNG, INHALTSTYP, Abschnitt, BerichtInhalt, als_markdown, datei_aus
 from ..modell import Abwesenheit, Bericht, BerichtArt, BerichtFormat, Board, Karte, Kennung, Konto, Modell, Zeiteintrag, Zeitkonto
-from ..regeln.arbeitszeit import art_name, fassung_am, soll_tag
+from ..regeln.arbeitszeit import art_name, fassung_am, ist_freizeit, soll_tag
 from ..regeln.board import hat_recht
 from ..regeln.tage import datum_kurz, ist_tag, spanne_text, tage_von, tage_zwischen
 from ..regeln.zeit import dauer_text
@@ -89,31 +89,38 @@ class Lage:
 # ═══ Inhalt je Art ════════════════════════════════════════════════════════════════════════════════════════════════════
 
 def nachweis(a: Auswahl, lage: Lage) -> BerichtInhalt:
-    """Soll, Ist und Differenz je Tag aus dem Zeitkonto; Ist aus allen Boards, die Karten (mit der Notiz ihres Eintrags)
-    nur, wo du ihre Zeit siehst."""
+    """Soll, Ist, Differenz und Freizeit je Tag aus dem Zeitkonto; Ist aus allen Boards außer denen für Freizeit, die
+    Karten (mit der Notiz ihres Eintrags) nur, wo du ihre Zeit siehst. Tage ohne Soll (Modell ohne Soll) haben keine
+    Differenz und zählen nicht in ihre Summe (HELF-339)."""
     abschnitte = []
     for p in a.personen:
         zeilen: list[list[str]] = []
-        soll_summe = ist_summe = 0.0
+        soll_summe = ist_summe = frei_summe = diff_summe = 0.0
         for t in tage_von(a.von, a.bis):
-            sl = soll_tag(lage.zeitkonten, lage.abwesenheiten, p, t)
+            sl = soll_tag(lage.zeitkonten, lage.abwesenheiten, p, t, lage.konten)
             if sl is None:
                 continue
             am_tag = [e for e in lage.eintraege if e.konto == p and e.datum == t]
-            ist = sum(e.sekunden for e in am_tag)
-            if not sl.soll_sek and not ist and not sl.feiertag and not sl.abwesenheit:
+            frei = sum(e.sekunden for e in am_tag if ist_freizeit(lage.boards, e.board))
+            ist = sum(e.sekunden for e in am_tag) - frei
+            if not sl.soll_sek and not ist and not frei and not sl.feiertag and not sl.abwesenheit:
                 continue
+            mit_soll = sl.grund != "ohne-soll"
             soll_summe += sl.soll_sek
             ist_summe += ist
+            frei_summe += frei
+            diff_summe += ist - sl.soll_sek if mit_soll else 0
             wofuer = ", ".join(dict.fromkeys(lage.wofuer(e) + (f" ({e.notiz})" if e.notiz else "")
                                              for e in am_tag if lage.zeit_sichtbar(e)))
             hinweis = sl.feiertag or (art_name(sl.abwesenheit) if sl.abwesenheit else sl.regel or "")
-            zeilen.append([datum_kurz(t), dauer_text(round(sl.soll_sek)), dauer_text(ist), differenz(ist - sl.soll_sek), wofuer,
-                           hinweis])
+            zeilen.append([datum_kurz(t), dauer_text(round(sl.soll_sek)) if mit_soll else "", dauer_text(ist),
+                           differenz(ist - sl.soll_sek) if mit_soll else "", dauer_text(frei) if frei else "", wofuer, hinweis])
         abschnitte.append(Abschnitt(
-            titel=lage.name(p), spalten=["Tag", "Soll", "Ist", "Differenz", "Karten", "Hinweis"], zeilen=zeilen,
-            summe=["Summe", dauer_text(round(soll_summe)), dauer_text(round(ist_summe)), differenz(ist_summe - soll_summe), "", ""],
-            fuss="Ist ist die gebuchte Zeit aus allen Boards; Soll aus dem Zeitkonto mit Feiertagen und Abwesenheiten."))
+            titel=lage.name(p), spalten=["Tag", "Soll", "Ist", "Differenz", "Freizeit", "Karten", "Hinweis"], zeilen=zeilen,
+            summe=["Summe", dauer_text(round(soll_summe)), dauer_text(round(ist_summe)), differenz(diff_summe),
+                   dauer_text(round(frei_summe)), "", ""],
+            fuss="Ist ist die gebuchte Zeit aus allen Boards außer denen für Freizeit; Soll aus dem Zeitkonto mit Feiertagen und "
+                 "Abwesenheiten. Ohne Soll bleiben Soll und Differenz leer."))
     return BerichtInhalt(titel=ARTNAMEN["stundennachweis"], zeitraum=spanne_text(a.von, a.bis), abschnitte=abschnitte)
 
 
@@ -200,8 +207,10 @@ class Berichte:
         boards = list(dict.fromkeys(a.boards))
         if a.art == "stundennachweis":
             erlaubt = sichtbare_personen(alle, konto.id)
-            mit_konto = {d["konto"] for d in await self.a.v.alle("zeitkonten")}
-            if not personen or any(p not in erlaubt or p not in mit_konto for p in personen):
+            fassungen = [Zeitkonto.model_validate(d) for d in await self.a.v.alle("zeitkonten")]
+            konten = {d["id"]: Konto.model_validate(d) for d in await self.a.v.alle("konten")}
+            heute = self.a.uhr.heute()
+            if not personen or any(p not in erlaubt or not fassung_am(fassungen, p, heute, konten) for p in personen):
                 raise Abgelehnt("Ein Stundennachweis geht für dich und, wessen Abwesenheiten du siehst, mit Zeitkonto", 403)
             boards = []
         else:

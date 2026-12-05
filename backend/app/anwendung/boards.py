@@ -13,7 +13,7 @@ from typing import Literal, Protocol, TypeVar
 
 from ..modell import (MODULE, MODULE_DA, Board, BoardEinstellungen, Farbe, Feld, Kartenart, Kennung, Konto, Label, Mitglied,
                       Modell, Ordner, Spalte, Vorlage, VorlageFeld, VorlageLabel, VorlageSpalte)
-from ..regeln.board import einstellung_fehler
+from ..regeln.board import EINSTELLUNGEN, einstellung_fehler
 from ..regeln.kuerzel import KUERZEL_MUSTER, Inhaber, abwandlungen, kuerzel_fehler
 from ..verzeichnis import Schreiber
 from ..vorlagen import start_rollen
@@ -154,8 +154,10 @@ class Einstellungsteil(Modell):
     alterung_gefahr: int | None = None
     ladeschritt: int | None = None
     archiv_tage: int | None = None
+    #: Zeiten zählen als Freizeit (HELF-339)
+    freizeit: bool | None = None
 
-    def gesendet(self) -> dict[str, int]:
+    def gesendet(self) -> dict[str, int | bool]:
         return {n: getattr(self, n) for n in self.model_fields_set if getattr(self, n) is not None}
 
 
@@ -302,17 +304,20 @@ class Boards:
         return await am_board(self.a, konto, board_id, "board.verwalten", tun)
 
     async def einstellungen_setzen(self, konto: Konto, board_id: Kennung, teil: Einstellungsteil) -> Antwort:
-        """Alterung, Ladeschritt und Archiv; ganze Zahlen in ihren Grenzen, 0 schaltet eine Alterungsstufe aus."""
+        """Alterung, Ladeschritt und Archiv (ganze Zahlen in ihren Grenzen, 0 schaltet eine Alterungsstufe aus) und ob Zeiten
+        als Freizeit zählen."""
         neu = teil.gesendet()
 
         def tun(k: Kontext, b: Board) -> str | None:
             for feld, wert in neu.items():
-                fehler = einstellung_fehler(feld, wert)
+                fehler = einstellung_fehler(feld, wert) if feld in EINSTELLUNGEN else None
                 if fehler:
                     raise Abgelehnt(fehler)
             if all(getattr(b.einstellungen, f) == w for f, w in neu.items()):
                 return None
             b.einstellungen = b.einstellungen.model_copy(update=neu)
+            if set(neu) == {"freizeit"}:
+                return f"Zeiten in {b.name} zählen ab jetzt als {'Freizeit' if neu['freizeit'] else 'Arbeit'}"
             return f"Einstellungen von {b.name} gespeichert"
 
         return await am_board(self.a, konto, board_id, "board.verwalten", tun)

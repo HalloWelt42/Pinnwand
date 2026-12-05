@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 
 from ..anwendung.rahmen import Antwort
 from ..anwendung.stand import Team
-from ..modell import AbwesenheitArt, Halbtagsregel, Kennung, Konto, Modell
+from ..modell import AbwesenheitArt, Kennung, Konto, Modell, Zeitkontoangabe
 from .zugriff import Zugriff
 
 
@@ -23,16 +23,6 @@ class Abwesenheiten(Modell):
     ids: list[Kennung]
 
 
-class NeuesZeitkonto(Modell):
-    ab: str
-    wochenstunden: float
-    tage: list[int]
-    bundesland: str
-    urlaubsanspruch: float
-    resturlaub_vorjahr: float = 0
-    halbtage: list[Halbtagsregel] = []
-
-
 def router(z: Zugriff) -> APIRouter:
     r = APIRouter()
     d, ich, tun = z.d, z.ich, z.tun
@@ -46,9 +36,8 @@ def router(z: Zugriff) -> APIRouter:
         return await tun(d.arbeitszeit.entfernen(konto, e.ids))
 
     @r.post("/zeitkonten", response_model=Antwort)
-    async def zeitkonto_speichern(e: NeuesZeitkonto, konto: Konto = Depends(ich)) -> Antwort:
-        return await tun(d.arbeitszeit.zeitkonto_speichern(konto, e.ab, e.wochenstunden, e.tage, e.bundesland,
-                                                           e.urlaubsanspruch, e.resturlaub_vorjahr, e.halbtage))
+    async def zeitkonto_speichern(e: Zeitkontoangabe, konto: Konto = Depends(ich)) -> Antwort:
+        return await tun(d.arbeitszeit.zeitkonto_speichern(konto, e))
 
     @r.get("/team/{board_id}", response_model=Team)
     async def team(board_id: Kennung, von: str = Query(...), bis: str = Query(...), konto: Konto = Depends(ich)) -> Team:

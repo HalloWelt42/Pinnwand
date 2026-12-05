@@ -3,7 +3,7 @@
   // M-79), zuletzt genutzte Karten zum Starten (ein Start beendet deinen Timer auf einer anderen Karte und bucht ihn,
   // M-80), Zeit nachbuchen auf Karte, Tag und Dauer (M-86, Eingabe wie M-90) und der Stand von heute und der Woche gegen
   // das Soll aus deinem Zeitkonto, gerechnet wie im Kopf am Rechner.
-  import { istAm, kartenNummer, sitzungSek, sollTag, timerErlaubt, timerVon, zeitDerKarte } from "../../daten/abfragen";
+  import { istAm, kartenNummer, mitSoll, sitzungSek, sollTag, timerErlaubt, timerVon, zeitDerKarte } from "../../daten/abfragen";
   import { anhalten, fortsetzen, starten, stoppen } from "../../daten/anwendung/timer.svelte";
   import { buchen as zeitBuchen } from "../../daten/anwendung/zeiten.svelte";
   import { datum, dauer, differenz, uhrzeit } from "../../daten/format";
@@ -62,6 +62,8 @@
   const wocheIst = $derived(woche.filter((t) => t <= heute).reduce((s, t) => s + istAm(ICH, t), 0));
   const wocheSoll = $derived(woche.reduce((s, t) => s + (sollTag(ICH, t)?.sollSek ?? 0), 0));
   const tage = $derived(woche.filter((t) => t <= heute).map((t) => ({ tag: t, ist: istAm(ICH, t), soll: sollTag(ICH, t)?.sollSek ?? 0 })));
+  /** ohne Zeitkonto oder ohne Soll nur die gebuchte Zeit, ohne Balken und Differenz */
+  const sollDa = $derived(mitSoll(ICH, heute));
   const pfadKarte = (k: Karte): string => telPfad(boardPfad(board(k.board).kuerzel, kartenNummer(k)));
 </script>
 
@@ -143,16 +145,16 @@
   <section class="pw-tel-abschnitt" aria-label="Stand">
     <div class="etikett">Stand</div>
     <div class="pw-tel-stand">
-      <div class="kennzahl" data-kennzahl class:laeuft={!!timer?.seit}><span>Heute</span><b>{dauer(heuteIst)}</b><small>Soll {dauer(heuteSoll)}</small>
-        <div class="balken" class:lebt={!!timer?.seit}><b style="width: {heuteSoll ? Math.min(100, (100 * heuteIst) / heuteSoll) : 0}%"></b></div></div>
-      <div class="kennzahl" data-kennzahl><span>Woche</span><b>{dauer(wocheIst)}</b><small>Soll {dauer(wocheSoll)}</small>
-        <div class="balken"><b style="width: {wocheSoll ? Math.min(100, (100 * wocheIst) / wocheSoll) : 0}%"></b></div></div>
+      <div class="kennzahl" data-kennzahl class:laeuft={!!timer?.seit}><span>Heute</span><b>{dauer(heuteIst)}</b><small>{sollDa ? `Soll ${dauer(heuteSoll)}` : "ohne Soll"}</small>
+        {#if sollDa}<div class="balken" class:lebt={!!timer?.seit}><b style="width: {heuteSoll ? Math.min(100, (100 * heuteIst) / heuteSoll) : 0}%"></b></div>{/if}</div>
+      <div class="kennzahl" data-kennzahl><span>Woche</span><b>{dauer(wocheIst)}</b><small>{sollDa ? `Soll ${dauer(wocheSoll)}` : "ohne Soll"}</small>
+        {#if sollDa}<div class="balken"><b style="width: {wocheSoll ? Math.min(100, (100 * wocheIst) / wocheSoll) : 0}%"></b></div>{/if}</div>
     </div>
     <div class="pw-tel-tage">
       {#each tage as t (t.tag)}
         <div class="tag"><span>{datum(t.tag, true)}</span><span class="zahl">{dauer(t.ist)}</span>
           {#if t.tag === heute}<span class="schwach">{timer?.seit ? "läuft" : "bisher"}</span>
-          {:else}<span class="zahl" class:gut={t.ist >= t.soll} class:warnung={t.ist < t.soll}>{differenz(t.ist - t.soll)}</span>{/if}</div>
+          {:else if sollDa}<span class="zahl" class:gut={t.ist >= t.soll} class:warnung={t.ist < t.soll}>{differenz(t.ist - t.soll)}</span>{/if}</div>
       {/each}
     </div>
   </section>

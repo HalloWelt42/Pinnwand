@@ -10,7 +10,8 @@ import { aendern, senden } from "./meldung.svelte";
 /** Was die Person für eine Abwesenheit wählt; Kennung und Konto vergibt der Server */
 export type NeueAbwesenheit = Omit<Abwesenheit, "id" | "konto">;
 
-/** Was die Person für eine Fassung ihres Zeitkontos wählt; Kennung und Konto vergibt der Server */
+/** Was die Person für eine Fassung ihres Zeitkontos wählt; Kennung und Konto vergibt der Server, beim Wochenplan auch
+ *  Arbeitstage und Wochenstunden (aus dem Plan) */
 export type NeueFassung = Omit<Zeitkonto, "id" | "konto">;
 
 /** Eine Abwesenheit eintragen. Ergebnis: ob sie eingetragen ist */
@@ -28,7 +29,8 @@ export function entfernen(ids: Kennung | Kennung[]): void {
 /** Neue Fassung des Zeitkontos ab einem Tag; frühere Tage behalten ihr Soll */
 export function zeitkontoSpeichern(z: NeueFassung): void {
   void aendern(() => senden("/zeitkonten", {
-    ab: z.ab, wochenstunden: z.wochenstunden, tage: z.tage, bundesland: z.bundesland, urlaubsanspruch: z.urlaubsanspruch,
+    ab: z.ab, modell: z.modell, wochenstunden: z.wochenstunden, tage: z.tage, plan: z.plan, bundesland: z.bundesland,
+    urlaubsanspruch: z.urlaubsanspruch,
     resturlaubVorjahr: z.resturlaubVorjahr, halbtage: z.halbtage,
   }));
 }

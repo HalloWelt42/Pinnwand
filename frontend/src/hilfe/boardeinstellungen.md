@@ -26,6 +26,7 @@ Fehlt dir das Recht für einen Reiter, siehst du ihn nur an; oben steht dann zum
 - **Kürzel**: fest seit dem Anlegen und über alle Boards eindeutig, damit Kartenschlüssel und Adressen nie brechen. Daneben steht die Nummer der nächsten Karte. Nummern werden nie wiederverwendet, auch nicht nach dem Löschen.
 - **Farbe**: der Punkt in der Seitenleiste und im Kopf; er unterscheidet die Boards.
 - **Neue Karten sind**: **Arbeit** oder **Idee**, die Vorgabe beim Anlegen. Bestehende Karten bleiben, wie sie sind; jede lässt sich im Kartendetail umschalten.
+- **Zeiten zählen als**: **Arbeit** oder **Freizeit**. Zeit auf einem Board für Freizeit zählt bei niemandem ins Ist, in Überstunden oder in die Auslastung, sondern steht für sich (siehe [Freizeit](hilfe:arbeitszeit/freizeit)). Der Wechsel gilt für alle gebuchten Zeiten des Boards, auch die früheren.
 
 ## Alterung und erledigte Karten {#alterung}
 Unter **Alterung der Karten**:

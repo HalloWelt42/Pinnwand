@@ -103,7 +103,7 @@ export interface FeiertagAm {
 export function feiertageAm(tag: string, konten: Kennung[]): FeiertagAm[] {
   const m = new Map<string, FeiertagAm>();
   for (const k of konten) {
-    const land = fassungAm(stand.zeitkonten, k, tag)?.bundesland;
+    const land = fassungAm(stand.zeitkonten, k, tag, stand.konten)?.bundesland;
     const name = land ? feiertag(tag, land) : undefined;
     if (!land || !name) continue;
     const f = m.get(name) ?? { name, konten: [], laender: [] };

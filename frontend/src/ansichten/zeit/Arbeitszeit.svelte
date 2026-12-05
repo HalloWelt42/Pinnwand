@@ -2,9 +2,11 @@
   // Arbeitszeit: dein Zeitkonto mit seinen Reitern als eigene Adressen (/arbeitszeit, /kalender, /urlaub, /team). Das
   // Zeitkonto hängt an deiner Person, nicht an einem Board; gebuchte Zeit aus allen Boards fließt hinein. Team zeigt die
   // Mitglieder eines Boards, nur mit dem Recht "Abwesenheiten sehen" in diesem Board. Kalender und Urlaub rechnen mit
-  // Bundesland und Arbeitstagen des Zeitkontos; ohne Zeitkonto führen sie erst zu seiner Einstellung.
+  // Bundesland und Arbeitstagen des Zeitkontos; ohne Zeitkonto führen sie erst zu seiner Einstellung, ohne Soll (nur
+  // erfassen) gibt es weder Arbeitstage noch Urlaub, dann erklären sie das.
   import { Hilfepunkt } from "appkern-oberflaeche";
   import type { Component } from "svelte";
+  import { mitSoll } from "../../daten/abfragen";
   import { ICH } from "../../daten/ich";
   import { stand } from "../../daten/stand.svelte";
   import Jahreskalender from "./Jahreskalender.svelte";
@@ -23,7 +25,10 @@
   const aktiv = $derived(REITER.find((r) => r[0] === reiter) ?? REITER[0]);
   const Ansicht = $derived(aktiv[4]);
   /** Kalender und Urlaub brauchen ein Zeitkonto (Bundesland, Arbeitstage) */
-  const ohneZeitkonto = $derived((reiter === "kalender" || reiter === "urlaub") && !stand.zeitkonten.some((z) => z.konto === ICH));
+  const brauchtKonto = $derived(reiter === "kalender" || reiter === "urlaub");
+  const ohneZeitkonto = $derived(brauchtKonto && !stand.zeitkonten.some((z) => z.konto === ICH));
+  /** Abwesenheiten verrechnen sich mit dem Soll; ohne Soll gibt es nichts zu verrechnen */
+  const ohneSoll = $derived(brauchtKonto && !ohneZeitkonto && !mitSoll(ICH));
 </script>
 
 <div class="rahmen-kopf pw-arbeitszeit-rahmen">
@@ -42,6 +47,14 @@
       <div class="hinweis"><i class="fa-solid fa-scale-balanced"></i>
         <div><b>Noch kein Zeitkonto.</b> Wochenstunden, Arbeitstage und Bundesland bestimmen Soll, Feiertage und Urlaub; stelle sie
           zuerst im Zeitkonto ein.</div>
+        <span class="rechts"><a class="knopf klein" href="/arbeitszeit">Zum Zeitkonto</a></span>
+      </div>
+    </div>
+  {:else if ohneSoll}
+    <div class="rollfeld">
+      <div class="hinweis"><i class="fa-solid fa-scale-balanced"></i>
+        <div><b>Dein Zeitkonto erfasst nur, ohne Soll.</b> Urlaub und Abwesenheiten verrechnen sich mit dem Soll deiner Arbeitstage;
+          wähle im Zeitkonto Wochenstunden oder einen Wochenplan, um sie einzutragen.</div>
         <span class="rechts"><a class="knopf klein" href="/arbeitszeit">Zum Zeitkonto</a></span>
       </div>
     </div>

@@ -59,7 +59,7 @@
     ebenen = { ...ebenen, [e]: an, ...(an && e === "stunden" ? { auslastung: false } : {}), ...(an && e === "auslastung" ? { stunden: false } : {}) };
   }
 
-  const hatKonto = (id: string) => !!fassungAm(stand.zeitkonten, id, heute);
+  const hatKonto = (id: string) => !!fassungAm(stand.zeitkonten, id, heute, stand.konten);
   /** wen der Server zeigt, mit Zeitkonto; ohne Recht nur du */
   const personen = $derived((team?.personen ?? []).filter(hatKonto));
   const ohneKonto = $derived((team?.personen ?? []).filter((id) => !hatKonto(id)).map((id) => konto(id).name));
@@ -77,7 +77,7 @@
       return { klasse: `art-${a.art}${halb ? " halbtag" : ""}`, text: `${halb ? "½" : ""}${ARTEN[a.art].kurz}`,
                titel: `${was}: ${artName(a)}${a.notiz ? `, ${a.notiz}` : ""}${gebucht ? `, gebucht ${dauer(gebucht)}` : ""}` };
     }
-    if (s.basisSek === 0 && !gebucht) return { klasse: "frei", text: "", titel: `${was}: ${s.grund === "wochenende" ? "Wochenende" : s.feiertag ?? "kein Arbeitstag"}` };
+    if (s.basisSek === 0 && !gebucht) return { klasse: "frei", text: "", titel: `${was}: ${s.grund === "wochenende" ? "Wochenende" : s.feiertag ?? (s.grund === "ohne-soll" ? "ohne Soll" : "kein Arbeitstag")}` };
     if (ebenen.stunden && t <= heute) return { klasse: "stunden", text: gebucht ? dauer(gebucht) : "0:00", titel: `${was}: ${dauer(gebucht)} gebucht`, anteil: Math.min(1, gebucht / (8 * 3600)) };
     if (ebenen.auslastung && t <= heute && s.sollSek > 0) {
       const r = gebucht / s.sollSek;

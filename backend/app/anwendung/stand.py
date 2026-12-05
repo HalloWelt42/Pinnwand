@@ -9,6 +9,7 @@ from collections import defaultdict
 from collections.abc import Callable
 
 from ..modell import MODULE_DA, Board, Karte, Kartenname, Kennung, Konto, Modell, Terminname
+from ..regeln.arbeitszeit import ist_freizeit
 from ..regeln.board import hat_recht, im_archiv
 from ..regeln.tage import ist_tag, tage_zwischen
 from .hinweise import ARTEN_DA, WEGE_DA, vorgabe
@@ -179,8 +180,8 @@ class Abfragen:
         return [Terminname(termin=d["id"], board=d["board"], titel=d["titel"], datum=d["datum"]) for d in zeilen]
 
     async def team(self, konto: Konto, board_id: Kennung, von: str, bis: str) -> Team:
-        """Gebuchte Stunden je Tag aus allen Boards: mit dem Recht "Abwesenheiten sehen" für alle Mitglieder des Boards,
-        sonst nur für dich; keine Einträge, nur Summen."""
+        """Gebuchte Stunden je Tag aus allen Boards außer denen für Freizeit (HELF-339): mit dem Recht "Abwesenheiten
+        sehen" für alle Mitglieder des Boards, sonst nur für dich; keine Einträge, nur Summen."""
         d = await self.a.v.lies("boards", board_id)
         if d is None or konto.id not in mitglieder(d):
             raise Abgelehnt("Dieses Board siehst du nicht", 403)
@@ -190,8 +191,10 @@ class Abfragen:
         personen = [m.konto for m in b.mitglieder if m.konto] if sieht_abwesenheit(b, konto.id) else [konto.id]
         ist: dict[Kennung, dict[str, int]] = {p: defaultdict(int) for p in personen}
         frage = ",".join("?" * len(personen))
+        boards = {x["id"]: Board.model_validate(x) for x in await self.a.v.alle("boards")}
         for e in await self.a.v.alle("zeiteintraege", f"konto IN ({frage}) AND datum>=? AND datum<=?", (*personen, von, bis)):
-            ist[e["konto"]][e["datum"]] += e["sekunden"]
+            if not ist_freizeit(boards, e["board"]):
+                ist[e["konto"]][e["datum"]] += e["sekunden"]
         return Team(personen=personen, ist={p: dict(t) for p, t in ist.items()})
 
     async def karte(self, konto: Konto, schluessel: str) -> dict:

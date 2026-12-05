@@ -46,11 +46,11 @@ async def test_stundennachweis(pw: Pinnwand):
     v = await vorschau(pw, "anna", art="stundennachweis", von="2026-10-26", bis="2026-10-27", personen=["1", "2"])
     assert (v["titel"], v["zeitraum"]) == ("Stundennachweis je Person", "Mo 26.10. bis Di 27.10.2026")
     anna, bert = v["abschnitte"]
-    assert anna["zeilen"] == [["Mo 26.10.", "8:00", "6:00", "-2:00", "HAUS-1", ""],
-                              ["Di 27.10.", "4:00", "0:00", "-4:00", "", "Halber Tag Urlaub"]]
-    assert anna["summe"] == ["Summe", "12:00", "6:00", "-6:00", "", ""]
+    assert anna["zeilen"] == [["Mo 26.10.", "8:00", "6:00", "-2:00", "", "HAUS-1", ""],
+                              ["Di 27.10.", "4:00", "0:00", "-4:00", "", "", "Halber Tag Urlaub"]]
+    assert anna["summe"] == ["Summe", "12:00", "6:00", "-6:00", "0:00", "", ""]
     # die Notiz eines Eintrags steht neben seiner Karte
-    assert bert["titel"] == "bert" and bert["zeilen"][0][:5] == ["Mo 26.10.", "8:00", "0:30", "-7:30", "HAUS-1 (Rahmen)"]
+    assert bert["titel"] == "bert" and bert["zeilen"][0][:6] == ["Mo 26.10.", "8:00", "0:30", "-7:30", "", "HAUS-1 (Rahmen)"]
 
     # ohne "Abwesenheiten sehen" geht der Nachweis nur für dich
     b = (await pw.stand("anna"))["boards"][0]

@@ -113,10 +113,10 @@ export async function kartenartSetzen(boardId: Kennung, kartenart: Board["karten
   return schicken(`/boards/${boardId}/kartenart`, { kartenart });
 }
 
-/** Alterung, Ladeschritt und Archiv; ganze Zahlen in ihren Grenzen, 0 schaltet eine Alterungsstufe aus */
+/** Alterung, Ladeschritt, Archiv und Freizeit; ganze Zahlen in ihren Grenzen, 0 schaltet eine Alterungsstufe aus */
 export async function einstellungenSetzen(boardId: Kennung, teil: Partial<BoardEinstellungen>): Promise<boolean> {
   const e = board(boardId).einstellungen;
-  if ((Object.entries(teil) as [keyof BoardEinstellungen, number][]).every(([k, v]) => e[k] === v)) return false;
+  if ((Object.entries(teil) as [keyof BoardEinstellungen, number | boolean][]).every(([k, v]) => e[k] === v)) return false;
   return schicken(`/boards/${boardId}/einstellungen`, teil);
 }
 

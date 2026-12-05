@@ -2,7 +2,7 @@
   // Kopf: Marke, Suche über alle Boards (Sprung zur Karte über ihren Pfad), deine Stunden von heute und der Woche (aus
   // deinen Zeiteinträgen und deinem Zeitkonto) und dein Timer, wenn eines deiner Boards Zeit erfasst, die Hilfe, Hinweise
   // und das Konto.
-  import { istAm, kartenNummer, modulIrgendwo, passt, sitzungSek, sollTag, timerVon, ungelesen, zeitDerKarte } from "../daten/abfragen";
+  import { istAm, kartenNummer, mitSoll, modulIrgendwo, passt, sitzungSek, sollTag, timerVon, ungelesen, zeitDerKarte } from "../daten/abfragen";
   import { hilfe, Suchfeld } from "appkern-oberflaeche";
   import { anhalten, fortsetzen, stoppen } from "../daten/anwendung/timer.svelte";
   import { uhr } from "../daten/uhr.svelte";
@@ -22,6 +22,8 @@
   const heuteSoll = $derived(sollTag(ICH, uhr.heute)?.sollSek ?? 0);
   const wocheIst = $derived(woche.filter((t) => t <= uhr.heute).reduce((s, t) => s + istAm(ICH, t), 0));
   const wocheSoll = $derived(woche.reduce((s, t) => s + (sollTag(ICH, t)?.sollSek ?? 0), 0));
+  /** ohne Zeitkonto oder ohne Soll nur die gebuchte Zeit */
+  const sollDa = $derived(mitSoll(ICH, uhr.heute));
   const zahl = $derived(ungelesen());
 
   /** Suche über alle Boards, in denen du Mitglied bist: höchstens acht Treffer, Enter öffnet den ersten */
@@ -60,9 +62,9 @@
 </div>
 <div class="kopf-aktionen">
   {#if zeiterfassung}
-    <a class="pw-stunden" href="/zeiten" title="Gebucht und Soll aus deinem Zeitkonto; zum Stundenzettel">
-      <span class="wert"><span>Heute</span><b>{dauer(heuteIst)} <small>/ {dauer(heuteSoll)}</small></b></span>
-      <span class="wert"><span>Woche</span><b>{dauer(wocheIst)} <small>/ {dauer(wocheSoll)}</small></b></span>
+    <a class="pw-stunden" href="/zeiten" title={sollDa ? "Gebucht und Soll aus deinem Zeitkonto; zum Stundenzettel" : "Gebuchte Arbeitszeit; zum Stundenzettel"}>
+      <span class="wert"><span>Heute</span><b>{dauer(heuteIst)}{#if sollDa} <small>/ {dauer(heuteSoll)}</small>{/if}</b></span>
+      <span class="wert"><span>Woche</span><b>{dauer(wocheIst)}{#if sollDa} <small>/ {dauer(wocheSoll)}</small>{/if}</b></span>
     </a>
   {/if}
   {#if timer && timerKarte}

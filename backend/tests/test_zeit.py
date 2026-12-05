@@ -303,7 +303,7 @@ async def test_zeitkonto_und_abwesenheiten(pw: Pinnwand):
     await abgelehnt(pw, "anna", "/zeitkonten", KONTO, 403, "Arbeitszeit und Urlaub sind in keinem deiner Boards eingeschaltet")
     await ok(pw, "anna", f"/boards/{b['id']}/module/arbeitszeit", {"an": True})
     a = await ok(pw, "anna", "/zeitkonten", KONTO)
-    assert a["meldung"] == "Zeitkonto gespeichert, gilt ab Do 01.01.2026; frühere Tage behalten ihr Soll"
+    assert a["meldung"] == "Zeitkonto gespeichert (Wochenstunden), gilt ab Do 01.01.2026; frühere Tage behalten ihr Soll"
     [z] = (await pw.stand("anna"))["zeitkonten"]
     assert z["tage"] == [1, 2, 3, 4, 5] and z["resturlaubVorjahr"] == 2
     await ok(pw, "anna", "/zeitkonten", {**KONTO, "wochenstunden": 32})

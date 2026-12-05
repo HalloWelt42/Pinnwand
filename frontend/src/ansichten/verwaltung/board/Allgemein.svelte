@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Allgemein: Name, festes Kürzel, Farbe, Art neuer Karten; Alterung und Erledigt-Grenzen je Board; als Vorlage
+  // Allgemein: Name, festes Kürzel, Farbe, Art neuer Karten; ob Zeiten als Arbeit oder Freizeit zählen; Alterung und Erledigt-Grenzen je Board; als Vorlage
   // speichern; das Board in den Papierkorb (Rückfrage in der Fläche) oder gleich endgültig löschen (bestätigt mit dem
   // Kürzel). Den Ordner wählt jede Person für sich in der Seitenleiste. Alles über die Anwendungsfälle.
   import { laufendAuf } from "../../../daten/abfragen";
@@ -87,6 +87,23 @@
             {#each KARTENARTEN as [art, name, symbol] (art)}
               <button role="radio" aria-checked={board.kartenart === art} class:an={board.kartenart === art}
                       onclick={() => kartenartSetzen(board.id, art)}><i class="fa-solid {symbol}"></i> {name}</button>
+            {/each}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="bereich">
+      <h2 class="etikett">Zeiten</h2>
+      <div class="einstellung">
+        <div><div class="name"><i class="fa-solid fa-mug-hot"></i>Zeiten zählen als</div>
+          <div class="erklaerung">Gebuchte Zeit auf Karten dieses Boards zählt als Arbeit oder als Freizeit. Freizeit erscheint im
+            Stundenzettel und im Zeitkonto für sich und zählt nie ins Ist, in Überstunden oder in die Auslastung.</div></div>
+        <div class="wert">
+          <span class="stufen" role="radiogroup" aria-label="Zeiten zählen als">
+            {#each [[false, "Arbeit", "fa-briefcase"], [true, "Freizeit", "fa-mug-hot"]] as const as [frei, name, symbol] (name)}
+              <button role="radio" aria-checked={e.freizeit === frei} class:an={e.freizeit === frei}
+                      onclick={() => e.freizeit !== frei && setzen({ freizeit: frei })}><i class="fa-solid {symbol}"></i> {name}</button>
             {/each}
           </span>
         </div>

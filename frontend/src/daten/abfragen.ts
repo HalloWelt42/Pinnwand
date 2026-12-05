@@ -7,7 +7,7 @@ import { ZEITFENSTER_VORGABE } from "../anzeige";
 import type {
   Board, Karte, KellerwolkeOrdner, KellerwolkePerson, Kennung, ModulKennung, Ordner, Prioritaet, Serie, Spalte, Spaltensortierung, Termin, Timer, Zeitfenster,
 } from "../modell";
-import { abwesenheitAm, artName, fassungAm, sollAm, urlaubstage, type TagSoll } from "../regeln/arbeitszeit";
+import { abwesenheitAm, artName, fassungAm, istFreizeit, sollAm, urlaubstage, type TagSoll } from "../regeln/arbeitszeit";
 import { feiertag } from "../regeln/feiertage";
 import { vorkommen, type Nachtragposten, type SerienUmfeld } from "../regeln/serien";
 import { amZug, type AmZug } from "../regeln/amzug";
@@ -101,22 +101,30 @@ export function eintraegeVon(kontoId: string, von: string, bis = von) {
 
 // ═══ Ist und Soll einer Person ═══════════════════════════════════════════════════════════════════════════
 
-/** Ist eines Tags: Einträge und der Teil der laufenden Sitzung an diesem Tag */
-export function istAm(konto: string, tag: string): number {
-  const eintraege = stand.zeiteintraege.filter((e) => e.konto === konto && e.datum === tag).reduce((s, e) => s + e.sekunden, 0);
+/** Arbeit oder Freizeit (HELF-339): Zeit auf einem Board mit dem Schalter Freizeit ist Freizeit, alle andere Arbeit */
+export type Zeitart = "arbeit" | "freizeit";
+
+const zeitartVon = (boardId: string | undefined): Zeitart => (istFreizeit(stand.boards.find((b) => b.id === boardId)) ? "freizeit" : "arbeit");
+
+/** Ist eines Tags: Einträge und der Teil der laufenden Sitzung an diesem Tag; ohne Zeitart nur Arbeit (das Ist des
+ *  Zeitkontos), mit "freizeit" die Zeit auf Boards für Freizeit */
+export function istAm(konto: string, tag: string, art: Zeitart = "arbeit"): number {
+  const eintraege = stand.zeiteintraege.filter((e) => e.konto === konto && e.datum === tag && zeitartVon(e.board) === art)
+    .reduce((s, e) => s + e.sekunden, 0);
   // ein App-Zugang (der Helfer) hat je Karte einen Timer (HELF-193): alle laufenden zählen
-  return eintraege + stand.timer.filter((t) => t.konto === konto).reduce((s, t) => s + sitzungAm(t, tag), 0);
+  const timer = stand.timer.filter((t) => t.konto === konto && zeitartVon(karte(t.karte)?.board) === art);
+  return eintraege + timer.reduce((s, t) => s + sitzungAm(t, tag), 0);
 }
 
 /** Ist eines Zeitraums: die Summe der Tage */
-export function istBereich(konto: string, von: string, bis: string): number {
-  return tageVon(von, bis).reduce((s, t) => s + istAm(konto, t), 0);
+export function istBereich(konto: string, von: string, bis: string, art: Zeitart = "arbeit"): number {
+  return tageVon(von, bis).reduce((s, t) => s + istAm(konto, t, art), 0);
 }
 
 /** Soll eines Tags aus der dann gültigen Fassung des Zeitkontos; ohne Zeitkonto nichts, auch nicht vor seiner ersten
  *  Fassung (fassungAm nimmt dort die erste, damit Kalender und Vorschau ein Bundesland haben) */
 export function sollTag(konto: string, tag: string): TagSoll | null {
-  const k = fassungAm(stand.zeitkonten, konto, tag);
+  const k = fassungAm(stand.zeitkonten, konto, tag, stand.konten);
   return k && k.ab <= tag ? sollAm(k, stand.abwesenheiten, tag) : null;
 }
 
@@ -124,10 +132,21 @@ export function sollBereich(konto: string, von: string, bis: string): number {
   return tageVon(von, bis).reduce((s, t) => s + (sollTag(konto, t)?.sollSek ?? 0), 0);
 }
 
-/** Überstunden: Ist minus Soll über das Jahr bis einschließlich des Tags */
+/** Differenz eines Tags: Ist minus Soll; ohne Zeitkonto oder an einem Tag ohne Soll (Modell ohne Soll) keine */
+export function differenzAm(konto: string, tag: string): number | null {
+  const s = sollTag(konto, tag);
+  return s && s.grund !== "ohne-soll" ? istAm(konto, tag) - s.sollSek : null;
+}
+
+/** Überstunden: die Differenzen über das Jahr bis einschließlich des Tags; Tage ohne Soll zählen nicht */
 export function saldo(konto: string, bis = uhr.heute): number {
-  const von = `${bis.slice(0, 4)}-01-01`;
-  return istBereich(konto, von, bis) - sollBereich(konto, von, bis);
+  return tageVon(`${bis.slice(0, 4)}-01-01`, bis).reduce((s, t) => s + (differenzAm(konto, t) ?? 0), 0);
+}
+
+/** Führt die Person ihr Zeitkonto heute mit Soll? Ohne Zeitkonto oder im Modell ohne Soll nicht */
+export function mitSoll(konto: string, tag = uhr.heute): boolean {
+  const k = fassungAm(stand.zeitkonten, konto, tag);
+  return !!k && k.modell !== "ohne-soll";
 }
 
 /** Urlaub eines Jahres: Anspruch mit Rest aus dem Vorjahr, genommen bis heute, geplant danach, übrig */
@@ -460,7 +479,7 @@ export function serienUmfeld(): SerienUmfeld {
       return a && (a.anteil ?? 1) >= 1 ? artName(a) : undefined;
     },
     feiertag: (k, tag) => {
-      const z = fassungAm(stand.zeitkonten, k, tag);
+      const z = fassungAm(stand.zeitkonten, k, tag, stand.konten);
       return z ? feiertag(tag, z.bundesland) : undefined;
     },
     tagKarte: (serieId, tag) => {

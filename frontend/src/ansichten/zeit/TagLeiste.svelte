@@ -67,6 +67,7 @@
 
   const grund = $derived.by(() => {
     if (!s) return "Ohne Zeitkonto";
+    if (s.grund === "ohne-soll") return s.feiertag ? `Feiertag: ${s.feiertag}, ohne Soll` : "Ohne Soll: die Zeit wird nur erfasst";
     if (s.grund === "feiertag") return `Feiertag: ${s.feiertag}, Soll 0:00`;
     if (s.abwesenheit) return `${artName(s.abwesenheit)}: Soll ${dauer(s.sollSek)}${s.abwesenheit.notiz ? `, ${s.abwesenheit.notiz}` : ""}`;
     if (s.grund === "halbtagsregel") return `${s.regel}: halber Arbeitstag, Soll ${dauer(s.sollSek)}`;

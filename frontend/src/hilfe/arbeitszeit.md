@@ -16,39 +16,59 @@ Den Eintrag **Arbeitszeit** in der Seitenleiste gibt es, sobald eines deiner Boa
 | **Urlaub** | Urlaub und Abwesenheit eintragen, Wirkung auf das Soll, Brückentage |
 | **Team** | Anwesenheit und Auslastung der Mitglieder eines Boards |
 
-Kalender und Urlaub brauchen ein Zeitkonto, weil Bundesland und Arbeitstage darüber bestimmen. Ohne Zeitkonto steht dort **Noch kein Zeitkonto.** mit dem Knopf **Zum Zeitkonto**. Du änderst immer nur dein eigenes Zeitkonto und deine eigenen Abwesenheiten.
+Kalender und Urlaub brauchen ein Zeitkonto mit Soll, weil Bundesland und Arbeitstage darüber bestimmen. Ohne Zeitkonto steht dort **Noch kein Zeitkonto.**, bei einem Zeitkonto ohne Soll **Dein Zeitkonto erfasst nur, ohne Soll.**, jeweils mit dem Knopf **Zum Zeitkonto**. Du änderst immer nur dein eigenes Zeitkonto und deine eigenen Abwesenheiten.
 
 ## Zeitkonto einstellen {#einstellen}
-Im Reiter **Zeitkonto** steht der Bereich **Zeitkonto einstellen**:
-- **Wochenstunden**: das Soll der Woche, gleich verteilt auf die Arbeitstage (0 bis 80, Komma erlaubt).
-- **Arbeitstage**: die Knöpfe Montag bis Sonntag. Daneben steht, wie viel Soll das je Tag ergibt; andere Tage sind frei.
-- **Bundesland**: bestimmt die Feiertage. Ohne Bundesland lässt sich nicht speichern.
-- **Urlaubsanspruch**: Urlaubstage im Jahr.
-- **Resturlaub** des Vorjahrs: der Übertrag aus dem letzten Jahr.
+Im Reiter **Zeitkonto** steht der Bereich **Zeitkonto einstellen**. Zuerst wählst du das **Arbeitszeitmodell**:
+
+| Modell | Wofür |
+|---|---|
+| **Ohne Soll** | Erfasst nur, was du arbeitest: kein Soll, keine Über- und Minusstunden, kein Urlaub |
+| **Wochenstunden** | Feste Stunden je Woche, gleich verteilt auf die Arbeitstage |
+| **Wochenplan** | Eigene Stunden je Wochentag, etwa Montag 8, Mittwoch 4; Tage ohne Stunden sind frei |
+
+Je nach Modell folgen diese Felder:
+- **Wochenstunden** (nur bei Wochenstunden): das Soll der Woche, gleich verteilt auf die Arbeitstage (0 bis 80, Komma erlaubt).
+- **Arbeitstage** (nur bei Wochenstunden): die Knöpfe Montag bis Sonntag. Daneben steht, wie viel Soll das je Tag ergibt; andere Tage sind frei.
+- **Wochenplan** (nur beim Wochenplan): je Wochentag die Stunden, Komma erlaubt; 0 oder leer ist frei. Daneben steht die Summe der Woche.
+- **Bundesland**: bestimmt die Feiertage, bei jedem Modell. Ohne Bundesland lässt sich nicht speichern.
+- **Urlaubsanspruch** (nicht bei Ohne Soll): Urlaubstage im Jahr.
+- **Resturlaub** des Vorjahrs (nicht bei Ohne Soll): der Übertrag aus dem letzten Jahr.
 - **Halbe Tage**: Tage, die jedes Jahr nur ein halber Arbeitstag sind, etwa der 24.12. Trage Tag und Monat als TT.MM. und einen Namen ein und klicke **Tag**; das X entfernt einen halben Tag wieder. An diesen Tagen ist das Soll halb, und ein Urlaubstag zählt dort halb.
 
 Unten wählst du bei **Gilt ab**, ab welchem Tag die Einstellung gilt, und klickst **Speichern**. Jede Speicherung ist eine neue Fassung: Sie gilt ab ihrem Tag bis zur nächsten. Frühere Tage behalten ihr Soll, deine Überstunden ändern sich also nicht rückwirkend. Speicherst du eine Fassung mit demselben Tag wie eine vorhandene, ersetzt sie diese.
 
-Die Liste **Fassungen** zeigt alle Fassungen mit Stunden und Arbeitstagen; die heute gültige trägt **gilt heute**. Als Tag schlägt die Pinnwand den Montag der nächsten Woche vor, bei der ersten Fassung den 1. Januar des laufenden Jahres. Vor der ersten Fassung gibt es kein Soll.
+Die Liste **Fassungen** zeigt alle Fassungen mit Modell, Stunden und Arbeitstagen, etwa **ohne Soll**; die heute gültige trägt **gilt heute**. Als Tag schlägt die Pinnwand den Montag der nächsten Woche vor, bei der ersten Fassung den 1. Januar des laufenden Jahres. Vor der ersten Fassung gibt es kein Soll. So wechselst du das Modell auch mitten im Jahr: eine Fassung Ohne Soll ab Januar, ab März ein Wochenplan, und nur ab März zählen Soll und Überstunden.
+
+Ein App-Zugang, etwa der Helfer, führt sein Zeitkonto immer ohne Soll. Hat er keines, gilt für ihn eins ohne Soll mit dem Bundesland seines Inhabers; so erscheint er mit seiner gebuchten Zeit im Team und im Stundennachweis.
 
 ## Soll und Ist {#soll}
 Das Soll eines Tags entsteht aus der Fassung, die an diesem Tag gilt, in dieser Reihenfolge:
-1. Ist der Tag kein Arbeitstag in deinem Zeitkonto (Wochenende oder arbeitsfrei), ist das Soll null.
+1. Gilt an dem Tag eine Fassung **Ohne Soll**, hat der Tag kein Soll; er zählt weder für noch gegen die Überstunden.
+1. Ist der Tag kein Arbeitstag in deinem Zeitkonto (Wochenende, arbeitsfrei oder im Wochenplan ohne Stunden), ist das Soll null.
 2. Ist der Tag ein Feiertag in deinem Bundesland, ist das Soll null.
 3. Ist der Tag einer deiner halben Tage, ist das Soll halb so groß.
 4. Hast du eine Abwesenheit, wirkt sie nach ihrer Art auf das Soll (siehe [Abwesenheiten](#abwesenheiten)).
 
-An einem gewöhnlichen Arbeitstag ist das Soll die Wochenstunden geteilt durch die Zahl der Arbeitstage.
+An einem gewöhnlichen Arbeitstag ist das Soll die Wochenstunden geteilt durch die Zahl der Arbeitstage, beim Wochenplan die Stunden dieses Wochentags.
 
-Das Ist eines Tags ist alles, was du an diesem Tag gebucht hast, aus allen Boards: Timer, nachgetragene Zeit, bestätigte Serien und Termine, dazu ein gerade laufender Timer. Wie du Zeit buchst, steht unter [Zeiterfassung](hilfe:zeiterfassung).
+Das Ist eines Tags ist alles, was du an diesem Tag als Arbeit gebucht hast, aus allen Boards außer denen für Freizeit (siehe [Freizeit](#freizeit)): Timer, nachgetragene Zeit, bestätigte Serien und Termine, dazu ein gerade laufender Timer. Wie du Zeit buchst, steht unter [Zeiterfassung](hilfe:zeiterfassung).
 
-**Überstunden** sind Ist minus Soll vom 1. Januar bis gestern. Der laufende Tag zählt erst am nächsten Tag mit, darum steht dabei **Stand** und das Datum von gestern.
+## Freizeit {#freizeit}
+In den [Einstellungen eines Boards](hilfe:boardeinstellungen/allgemein) legst du fest, ob seine Zeiten als **Arbeit** oder als **Freizeit** zählen, etwa für Haushalt oder Garten. Zeit auf einem Board für Freizeit buchst du wie jede andere, sie zählt aber nie ins Ist, nie in die Überstunden und nie in die Auslastung im Team. Sie steht für sich:
+- im Zeitkonto als Kennzahl **Freizeit Woche** mit den Namen dieser Boards,
+- im [Stundenzettel](hilfe:zeiterfassung) als Kennzahl **Freizeit** und als eigene Zeile unter der Summe,
+- im Stundennachweis unter [Berichte](hilfe:berichte) in der Spalte **Freizeit**.
+
+## Überstunden {#ueberstunden}
+**Überstunden** sind Ist minus Soll vom 1. Januar bis gestern, nur über Tage mit Soll. Der laufende Tag zählt erst am nächsten Tag mit, darum steht dabei **Stand** und das Datum von gestern.
 
 ## Zeitkonto ansehen {#zeitkonto}
 Oben im Reiter **Zeitkonto** stehen die Kennzahlen:
-- **Heute**, **Woche**, der laufende Monat und das Jahr: jeweils gebucht und darunter **von** dem Soll. Läuft dein Timer, steht bei Heute **Timer läuft**.
-- **Überstunden**: grün ab null, rot darunter.
-- **Resturlaub**: Anspruch und Übertrag aus dem Vorjahr minus der Urlaub, den du bis heute genommen hast. Darunter **davon** geplanter Urlaub nach heute und was dann noch **frei** zu verplanen ist. Ein Klick führt zum Reiter Urlaub.
+- **Heute**, **Woche**, der laufende Monat und das Jahr: jeweils gebucht und darunter **von** dem Soll. Ohne Soll steht nur die gebuchte Zeit. Läuft dein Timer, steht bei Heute **Timer läuft**.
+- **Überstunden** (nicht bei Ohne Soll): grün ab null, rot darunter.
+- **Freizeit Woche**: nur, wenn eines deiner Boards für Freizeit ist.
+- **Resturlaub** (nicht bei Ohne Soll): Anspruch und Übertrag aus dem Vorjahr minus der Urlaub, den du bis heute genommen hast. Darunter **davon** geplanter Urlaub nach heute und was dann noch **frei** zu verplanen ist. Ein Klick führt zum Reiter Urlaub.
 
 Die Tabelle **Monate** zeigt je Monat **Soll**, **Ist**, **Differenz** und **Überstunden** als laufenden Stand seit Jahresbeginn. Der laufende Monat zählt bis gestern, spätere Monate tragen **geplant** und nur ihr Soll.
 

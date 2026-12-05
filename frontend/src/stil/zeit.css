@@ -353,3 +353,13 @@ th.tag.offen .pw-zeiten-tagknopf { border-color: transparent; background: color-
   .pw-arbeitszeit-spalten .pw-arbeitszeit-spaeter { order: 4; }
   .pw-arbeitszeit-formular { margin-bottom: 0; }
 }
+
+/* Wochenplan (HELF-339): je Wochentag ein Feld für Stunden, sieben in einer Reihe, im schmalen Fenster umbrechend */
+/* Modellwahl und Wochenplan brauchen mehr Platz als die Wertspalte: der Wert steht unter der Beschriftung, volle Breite */
+.pw-arbeitszeit-einstellungen .einstellung.pw-arbeitszeit-breit { grid-template-columns: minmax(0, 1fr); gap: var(--a2); }
+.pw-arbeitszeit-einstellungen .pw-arbeitszeit-breit .wert { justify-content: flex-start; }
+.pw-arbeitszeit-breit .stufen { width: 100%; }
+.pw-arbeitszeit-breit .stufen button { flex: 1 1 0; }
+.pw-arbeitszeit-einstellungen .wert.pw-arbeitszeit-plantage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--a2); }
+.pw-arbeitszeit-plantag { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: var(--klein); color: var(--text-2); }
+.pw-arbeitszeit-einstellungen .pw-arbeitszeit-plantag .eingabe { width: 100%; height: var(--pw-h-mittel); }

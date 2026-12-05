@@ -4,7 +4,7 @@ untertitel: Timer, Schätzung und nachgetragene Zeit
 bereich: Zeit
 symbol: fa-stopwatch
 ---
-Mit der Zeiterfassung hältst du fest, wie lange du an einer Karte arbeitest: mit einem Timer, der mitläuft, oder indem du Zeit nachträgst. Die Zeit einer Karte ist immer die Summe ihrer Zeiteinträge. Daraus rechnen der Stundenzettel, dein Zeitkonto und die Berichte.
+Mit der Zeiterfassung hältst du fest, wie lange du an einer Karte arbeitest: mit einem Timer, der mitläuft, oder indem du Zeit nachträgst. Die Zeit einer Karte ist immer die Summe ihrer Zeiteinträge. Daraus rechnen der Stundenzettel, dein Zeitkonto und die Berichte. Zeit auf einem Board für Freizeit zählt dabei nie als Arbeit (siehe [Freizeit](hilfe:arbeitszeit/freizeit)).
 
 ## Voraussetzungen und Rechte {#rechte}
 - Das Board hat das Modul **Zeiterfassung** eingeschaltet (siehe [Module](hilfe:module)). Sobald eines deiner Boards Zeit erfasst, stehen der Eintrag **Zeiten** in der Seitenleiste und deine Stunden im Kopf.
@@ -135,19 +135,19 @@ Löschst du die bestätigte Zeit eines Termins, ist auch die Bestätigung zurüc
 ## Stundenzettel {#stundenzettel}
 Der Eintrag **Zeiten** in der Seitenleiste öffnet deinen Stundenzettel: deine gebuchte Zeit einer Woche aus allen Boards.
 - Oben wählst du die Woche mit den Pfeilen **Vorige Woche** und **Nächste Woche**; **Diese Woche** springt zurück.
-- Die Kennzahlen: **Woche** (gebucht von Soll), **Bis heute** (Differenz bis heute, in anderen Wochen **Differenz**), **Überstunden** mit Stand von gestern (nur mit Zeitkonto; mit dem Modul Arbeitszeit führt ein Klick zum Zeitkonto) und dein Timer mit **Läuft seit** oder **Angehalten**.
+- Die Kennzahlen: **Woche** (gebucht von Soll, ohne Soll nur **Arbeit**), **Freizeit** (nur mit einem Board für Freizeit), **Bis heute** (Differenz bis heute, in anderen Wochen **Differenz**), **Überstunden** mit Stand von gestern (nur mit Zeitkonto; mit dem Modul Arbeitszeit führt ein Klick zum Zeitkonto) und dein Timer mit **Läuft seit** oder **Angehalten**.
 - Die Tabelle hat je Karte eine Zeile und die Spalten Montag bis Sonntag und **Woche**. Die Karten stehen nach Board und Nummer, darunter bestätigte Termine als eigene Zeilen, zuletzt Karten, die nicht mehr im Board stehen (im Papierkorb, entfernt oder archiviert).
 - Jede Zelle ist deine Zeit auf der Karte an diesem Tag und direkt änderbar. Mehr bucht die Differenz auf genau diesen Tag. Weniger kürzt deine Einträge dieses Tags in dieser Reihenfolge: erst Korrekturen, dann nachgetragene, dann Einträge aus Serien, zuletzt Timer-Einträge, jeweils der jüngste zuerst. Eine leere Zelle oder 0:00 nimmt deine ganze Zeit des Tags von der Karte. Einträge anderer bleiben immer.
 - Läuft dein Timer an dem Tag auf der Karte, zeigt die Zelle einen Punkt und lässt sich erst nach dem Anhalten ändern.
 - Am Anfang jeder Zeile sitzt der Timer-Knopf. Ein leerer Platz dort heißt **Kein Timer: erledigt, Idee oder nicht mehr im Board; nachtragen geht**.
 - In Termin-Zeilen lässt sich die Zeit nicht in der Zelle ändern; löschen geht in den Einträgen des Tags. Ebenso fest sind die Zellen von Karten, die in keinem deiner Boards mehr stehen (im Papierkorb, gelöscht oder in einem Board, das du verlassen hast).
-- Unten stehen **Summe**, **Soll** aus deinem [Zeitkonto](hilfe:arbeitszeit/zeitkonto) und **Differenz**. Für heute zeigt die Differenz **noch** und die fehlende Zeit, solange das Soll nicht erreicht ist. Im Kopf einer Tagesspalte steht, was das Soll ändert: ein Feiertag, eine Abwesenheit, ein halber Tag oder ein freier Tag.
+- Unten stehen **Summe**, **Freizeit** (nur mit einem Board für Freizeit; zählt nicht in die Summe der Arbeit), **Soll** aus deinem [Zeitkonto](hilfe:arbeitszeit/zeitkonto) und **Differenz**. Hat die ganze Woche kein Soll, weil dein Zeitkonto ohne Soll ist, fehlen Soll und Differenz. Für heute zeigt die Differenz **noch** und die fehlende Zeit, solange das Soll nicht erreicht ist. Im Kopf einer Tagesspalte steht, was das Soll ändert: ein Feiertag, eine Abwesenheit, ein halber Tag oder ein freier Tag.
 
-Im Kopf jeder Seite siehst du außerdem **Heute** und **Woche**, jeweils gebucht gegen Soll. Ein Klick darauf öffnet den Stundenzettel.
+Im Kopf jeder Seite siehst du außerdem **Heute** und **Woche**, jeweils gebucht gegen Soll; ohne Zeitkonto oder ohne Soll nur die gebuchte Zeit. Ein Klick darauf öffnet den Stundenzettel.
 
 ## Einträge eines Tags {#tagesleiste}
 Ein Klick auf einen Tag im Kopf des Stundenzettels öffnet rechts die Leiste **Einträge** mit deinen Einträgen dieses Tags. Mit den Pfeilen gehst du zum Vortag oder Folgetag, das X schließt die Leiste.
-- Oben stehen **Ist**, **Soll** und **Differenz** (heute **Bisher**), darunter der Grund für das Soll, etwa ein Feiertag, eine Abwesenheit, ein halber Arbeitstag, **Wochenende**, **Kein Arbeitstag in deinem Zeitkonto** oder **Ohne Zeitkonto**.
+- Oben stehen **Ist**, **Soll** und **Differenz** (heute **Bisher**), darunter der Grund für das Soll, etwa ein Feiertag, eine Abwesenheit, ein halber Arbeitstag, **Wochenende**, **Kein Arbeitstag in deinem Zeitkonto**, **Ohne Soll** oder **Ohne Zeitkonto**.
 - Jeder Eintrag zeigt Karte oder Termin, die Uhrzeiten (oder **ohne Uhrzeit**), die Herkunft, die Dauer zum Ändern und ein Feld für eine **Notiz**. Das X löscht ihn mit Rückgängig. Die Dauer eines Termins ist fest.
 - Spuren der Buchungsregeln stehen am Eintrag: **Sitzungen zusammengefasst** (der Hinweis nennt die einzelnen Sitzungen), **über Mitternacht, Teil am** (ein Klick springt zum anderen Teil) und **nach 12 Stunden gedeckelt** mit der [Rückfrage](#deckel) oben in der Leiste.
 - Läuft dein Timer an diesem Tag, steht er als eigene Zeile **läuft** mit einem Knopf zum Anhalten. Beim Anhalten kommt seine Zeit in den Timer-Eintrag der Karte für diesen Tag.

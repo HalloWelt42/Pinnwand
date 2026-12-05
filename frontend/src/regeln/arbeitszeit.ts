@@ -2,7 +2,7 @@
 // Urlaubstage und Brückentage. In der App dieselben Regeln im Modul auf dem Server; die Oberfläche rechnet mit ihnen nur
 // Vorschauen (Wirkung eines geplanten Urlaubs).
 
-import type { Abwesenheit, AbwesenheitArt, Zeitkonto } from "../modell";
+import type { Abwesenheit, AbwesenheitArt, Arbeitszeitmodell, Board, Konto, Zeitkonto } from "../modell";
 import { feiertag } from "./feiertage";
 import { plusTage, tageVon, wochentag } from "./tage";
 
@@ -28,18 +28,45 @@ export const ARTEN: Record<AbwesenheitArt, ArtWirkung> = {
   feiertag: { name: "Betrieblich frei", knapp: "Betrieb frei", kurz: "B", symbol: "fa-star", soll: 0, urlaub: 0, wirkung: "Soll entfällt wie an einem Feiertag" },
 };
 
+/** Die Arbeitszeitmodelle (HELF-339) mit Namen und Erklärung, wie MODELLNAMEN in backend/app/anwendung/arbeitszeit.py */
+export const MODELLE: Record<Arbeitszeitmodell, { name: string; erklaerung: string }> = {
+  "ohne-soll": { name: "Ohne Soll", erklaerung: "Erfasst nur: keine Über- und Minusstunden, kein Urlaub. Freizeit zählt nie mit." },
+  wochenstunden: { name: "Wochenstunden", erklaerung: "Feste Stunden je Woche, gleich verteilt auf die Arbeitstage." },
+  wochenplan: { name: "Wochenplan", erklaerung: "Eigene Stunden je Wochentag; Tage ohne Stunden sind frei." },
+};
+
+/** Soll eines Wochentags ohne Feiertag und Abwesenheit: beim Wochenplan sein Eintrag, sonst die Wochenstunden gleich auf
+ *  die Arbeitstage verteilt; ohne Soll und an Tagen ohne Arbeit 0 (wie tages_sek auf dem Server) */
+export function tagesSek(k: Zeitkonto, wt: number): number {
+  if (k.modell === "ohne-soll" || !k.tage.includes(wt)) return 0;
+  if (k.modell === "wochenplan") return (k.plan[wt] ?? 0) * 60;
+  return Math.round((k.wochenstunden * 3600) / k.tage.length);
+}
+
+/** Zählt Zeit auf diesem Board als Freizeit (HELF-339)? Ein unbekanntes Board zählt als Arbeit, wie ist_freizeit */
+export function istFreizeit(b: Board | undefined): boolean {
+  return !!b?.einstellungen.freizeit;
+}
+
 /** Name einer Abwesenheit mit ihrem Anteil: "Urlaub", "Halber Tag Urlaub" */
 export function artName(a: Pick<Abwesenheit, "art" | "anteil">): string {
   return a.anteil === 0.5 ? `Halber Tag ${ARTEN[a.art].knapp}` : ARTEN[a.art].name;
 }
 
-/** Die Fassung des Zeitkontos, die an einem Tag gilt: die jüngste mit ab bis zu diesem Tag */
-export function fassungAm(fassungen: Zeitkonto[], konto: string, tag: string): Zeitkonto | undefined {
-  return fassungen.filter((z) => z.konto === konto && z.ab <= tag).sort((a, b) => b.ab.localeCompare(a.ab))[0]
+/** Die Fassung des Zeitkontos, die an einem Tag gilt: die jüngste mit ab bis zu diesem Tag. Ein App-Zugang ohne eigene
+ *  Fassung (etwa der Helfer) führt sein Zeitkonto ohne Soll, ab der Fassung seines Inhabers und mit dessen Bundesland
+ *  (HELF-339); dafür braucht es die Konten (wie fassung_am auf dem Server) */
+export function fassungAm(fassungen: Zeitkonto[], konto: string, tag: string, konten: Konto[] = []): Zeitkonto | undefined {
+  const eigene = fassungen.filter((z) => z.konto === konto && z.ab <= tag).sort((a, b) => b.ab.localeCompare(a.ab))[0]
     ?? fassungen.filter((z) => z.konto === konto).sort((a, b) => a.ab.localeCompare(b.ab))[0];
+  if (eigene) return eigene;
+  const zugang = konten.find((k) => k.id === konto);
+  const basis = zugang?.app && zugang.inhaber ? fassungAm(fassungen, zugang.inhaber, tag) : undefined;
+  return basis && { id: `app-${konto}`, konto, ab: basis.ab, modell: "ohne-soll", wochenstunden: 0, tage: [], plan: [],
+                    bundesland: basis.bundesland, urlaubsanspruch: 0, resturlaubVorjahr: 0, halbtage: [] };
 }
 
-export type SollGrund = "arbeitstag" | "wochenende" | "arbeitsfrei" | "feiertag" | "halbtagsregel" | AbwesenheitArt;
+export type SollGrund = "arbeitstag" | "wochenende" | "arbeitsfrei" | "feiertag" | "halbtagsregel" | "ohne-soll" | AbwesenheitArt;
 
 export interface TagSoll {
   tag: string;
@@ -62,14 +89,15 @@ export function abwesenheitAm(liste: Abwesenheit[], konto: string, tag: string):
  *  (wie die Kalenderlogik der alten App, jetzt je Konto) */
 export function sollAm(k: Zeitkonto, abwesenheiten: Abwesenheit[], tag: string): TagSoll {
   const wt = wochentag(tag);
-  const tagesSek = k.tage.length ? Math.round((k.wochenstunden * 3600) / k.tage.length) : 0;
+  const tages = tagesSek(k, wt);
   const ft = feiertag(tag, k.bundesland);
   const abw = abwesenheitAm(abwesenheiten, k.konto, tag);
+  if (k.modell === "ohne-soll") return { tag, basisSek: 0, sollSek: 0, grund: "ohne-soll", feiertag: ft, urlaubstage: 0 };
   if (!k.tage.includes(wt)) return { tag, basisSek: 0, sollSek: 0, grund: wt === 0 || wt === 6 ? "wochenende" : "arbeitsfrei", feiertag: ft, urlaubstage: 0 };
   if (ft) return { tag, basisSek: 0, sollSek: 0, grund: "feiertag", feiertag: ft, urlaubstage: 0 };
   const regel = k.halbtage.find((r) => Number(tag.slice(5, 7)) === r.monat && Number(tag.slice(8, 10)) === r.tag);
-  const basis = regel ? tagesSek / 2 : tagesSek;
-  const tagesanteil = tagesSek ? basis / tagesSek : 0;
+  const basis = regel ? tages / 2 : tages;
+  const tagesanteil = tages ? basis / tages : 0;
   if (abw) {
     const w = ARTEN[abw.art];
     const anteil = abw.anteil ?? 1;

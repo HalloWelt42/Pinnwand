@@ -145,6 +145,8 @@ Die Pinnwand prüft jedes Recht bei jeder Änderung, am Rechner wie am Telefon; 
 ## Mitglieder {#mitglieder}
 ### Einladen
 1. Im Feld **Kontoname in der Kellerwolke** den Kontonamen tippen. Bekannte Personen erscheinen ab zwei Buchstaben als Vorschlag; jeder andere gültige Kontoname geht auch.
+   Bekannt ist, wer mit dir in einem Board ist oder in deinen Boards mitgearbeitet hat. Andere Personen der Pinnwand
+   siehst du nicht; nur der Besitzer der App sieht alle, weil er sie verwaltet.
 2. Hinter **als** die Rolle wählen.
 3. **Einladen** klicken.
 

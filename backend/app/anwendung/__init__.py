@@ -73,7 +73,7 @@ class Dienste:
               sprachmodell: Sprachmodell | None = None, transkription: Transkription | None = None,
               sprachausgabe: Sprachausgabe | None = None, sitzung_still_sek: Callable[[], int] | None = None) -> Dienste:
         ereignisse = Ereignisse()
-        a = Anwendung(Verzeichnis(db), ereignisse, uhr)
+        a = Anwendung(Verzeichnis(db), ereignisse, uhr, zugang.besitzer)
         konten = Konten(a, zugang, push)
         transkription = transkription or KeineTranskription()
         sprachausgabe = sprachausgabe or KeineSprachausgabe()

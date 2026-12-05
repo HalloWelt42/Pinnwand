@@ -134,10 +134,13 @@ class Kontext:
 
 
 class Anwendung:
-    def __init__(self, verzeichnis: Verzeichnis, ereignisse: Ereignisse, uhr: Uhr | None = None) -> None:
+    def __init__(self, verzeichnis: Verzeichnis, ereignisse: Ereignisse, uhr: Uhr | None = None,
+                 besitzer: Callable[[], str | None] = lambda: None) -> None:
         self.v = verzeichnis
         self.ereignisse = ereignisse
         self.uhr = uhr or Uhr()
+        #: Kontoname des Besitzers der App: er sieht alle Konten (sicht.py)
+        self.besitzer = besitzer
         self._beobachter: dict[str, list[Callable[[Bild], None]]] = {}
 
     def beobachten(self, tabelle: str, nach_aenderung: Callable[[Bild], None]) -> None:
@@ -157,7 +160,7 @@ class Anwendung:
         def transaktion(s: Schreiber) -> tuple[str | None, Kennung | None, dict[tuple[str, str], tuple]]:
             k = Kontext(s, konto, uhr, sitzung)
             text = arbeit(k)
-            sicht = Sicht(s)
+            sicht = Sicht(s, self.besitzer)
             sichten = {(b.tabelle, b.id): (sicht.wer(b.tabelle, b.vorher, vorher=True) if b.vorher else set(),
                                            sicht.wer(b.tabelle, b.nachher) if b.nachher else set()) for b in s.bilder}
             if text is None or not s.bilder or not ins_journal:

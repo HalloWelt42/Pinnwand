@@ -120,6 +120,10 @@ Eine Regel für Stand, Ereignis und Antwort (`anwendung/sicht.py`):
   Ohne das Recht ist die Zeit einer Karte die eigene, und die Oberfläche nennt sie so.
 - Zeitkonten und Abwesenheiten: die Person selbst; dazu, wer mit ihr in einem Board mit dem Modul Arbeitszeit ist und
   dort das Recht "Abwesenheiten sehen" hat.
+- Konten (HELF-339): das eigene, die Mitglieder der eigenen Boards, wer in den Zeilen des eigenen Stands und in
+  Kommentaren und Verlauf der Karten eigener Boards vorkommt (auch frühere Mitglieder), die eigenen App-Zugänge und die
+  Inhaber sichtbarer App-Zugänge. Der Besitzer der App sieht alle. Eine Änderung an einem Konto geht an es selbst, an
+  alle, die ein Board mit ihm teilen, an den Besitzer der App und an Inhaber und App-Zugänge.
 - Der Rahmen verteilt je Zeile und Person: den neuen Stand an alle, die ihn sehen; den Wegfall an alle, die nur den
   alten sahen. Die bisherigen Sonderwege (Zeilen je Board, je Person) sind Fälle dieser einen Regel.
 - Ändern sich an einem Board Module, Rollen oder Mitglieder, lädt die Oberfläche den ganzen Stand neu, denn daraus folgt,

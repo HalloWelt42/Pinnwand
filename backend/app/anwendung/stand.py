@@ -14,7 +14,7 @@ from ..regeln.board import hat_recht, im_archiv
 from ..regeln.tage import ist_tag, tage_zwischen
 from .hinweise import ARTEN_DA, WEGE_DA, vorgabe
 from .rahmen import Abgelehnt, Anwendung
-from .sicht import mitglieder, sichtbare_personen, sieht_abwesenheit, sieht_zeit
+from .sicht import mitglieder, sichtbare_konten, sichtbare_personen, sieht_abwesenheit, sieht_zeit
 from .zuschnitt import fuer_geraete, karte_fuer_listen
 
 #: längster Zeitraum einer Abfrage des Teams (Tage)
@@ -119,23 +119,28 @@ class Abfragen:
         serien = await self.a.v.alle("serien", f"board IN ({frage})", tuple(ids)) if ids else []
         termine = await self.a.v.alle("termine", f"board IN ({frage})", tuple(ids), "datum") if ids else []
         personen = sichtbare_personen(alle_boards, konto.id)
+        hinweise = await self.a.v.alle("hinweise", "konto=?", (konto.id,), "zeit DESC")
+        zeitkonten = await self._von_personen("zeitkonten", personen)
+        abwesenheiten = await self._von_personen("abwesenheiten", personen)
+        bezuege = await self._kontobezuege(ids) | _konten_in(karten, papierkorb, hinweise, timer, zeiteintraege, serien,
+                                                              termine, zeitkonten, abwesenheiten)
         return Stand(
             jetzt=self.a.uhr.jetzt(), ich=konto.id, module_da=list(MODULE_DA),
-            konten=await self.a.v.alle("konten"),
+            konten=sichtbare_konten(await self.a.v.alle("konten"), boards, konto.id, self.besitzer(), bezuege),
             boards=[b.json_daten() for b in boards],
             karten=[karte_fuer_listen(d) for d in karten],
             gruppen=gruppen,
             laufnummern=laufnummern,
             ordner=await self.a.v.alle("ordner", "konto=?", (konto.id,), "reihe"),
-            hinweise=await self.a.v.alle("hinweise", "konto=?", (konto.id,), "zeit DESC"),
+            hinweise=hinweise,
             vorlagen=vorlagen,
             papierkorb=[fuer_geraete("papierkorb", d) for d in papierkorb],
             entfernt=entfernt,
             einstellungen=(await self.a.v.lies("person_einstellungen", konto.id)) or {"id": konto.id, "hinweise": {}},
             timer=timer,
             zeiteintraege=zeiteintraege,
-            zeitkonten=await self._von_personen("zeitkonten", personen),
-            abwesenheiten=await self._von_personen("abwesenheiten", personen),
+            zeitkonten=zeitkonten,
+            abwesenheiten=abwesenheiten,
             kartennamen=await self._kartennamen({d["karte"] for d in [*zeiteintraege, *timer] if d.get("karte")}
                                                 - {d["id"] for d in karten}),
             serien=serien,
@@ -150,6 +155,19 @@ class Abfragen:
             terminnamen=await self._terminnamen({d["termin"] for d in zeiteintraege if d.get("termin")}
                                                 - {d["id"] for d in termine}),
         )
+
+    async def _kontobezuege(self, boards: list[Kennung]) -> set[Kennung]:
+        """Wer in Kommentaren und Verlauf der Karten dieser Boards vorkommt, auch archivierter: die geöffnete Karte zeigt
+        sie mit Namen, auch wenn sie das Board längst verlassen haben."""
+        if not boards:
+            return set()
+        frage = ",".join("?" * len(boards))
+        zeilen = await self.a.v.db.zeilen(
+            f"SELECT DISTINCT json_extract(e.value, '$.von') AS konto FROM karten, json_each(karten.daten, '$.kommentare') e "
+            f"WHERE karten.board IN ({frage}) UNION "
+            f"SELECT DISTINCT json_extract(e.value, '$.von') FROM karten, json_each(karten.daten, '$.verlauf') e "
+            f"WHERE karten.board IN ({frage})", (*boards, *boards))
+        return {z["konto"] for z in zeilen if z["konto"]}
 
     async def _zeit(self, konto: Konto, boards: list[Board]) -> tuple[list[dict], list[dict]]:
         """Timer und Zeiteinträge: eigene überall, fremde in Boards mit dem Recht "Zeiten anderer sehen"."""
@@ -252,6 +270,30 @@ class Abfragen:
                 and im_archiv(_karte(d), board.einstellungen, heute)]
         alle.sort(key=lambda d: d["abgeschlossen"], reverse=True)
         return {"gesamt": len(alle), "karten": [karte_fuer_listen(d) for d in alle[versatz:versatz + grenze]]}
+
+
+#: Felder, in denen Zeilen des Stands auf Konten zeigen (eine Kennung oder eine Liste)
+KONTOFELDER = ("konto", "von", "zustaendig", "teilnehmer", "zugesagt", "bestaetigt", "angelegtVon")
+
+
+def _konten_in(*listen: list[dict]) -> set[Kennung]:
+    """Alle Konten, auf die diese Zeilen zeigen, auch in verschachtelten (Karten im Papierkorb, letzter Kommentar)."""
+    gefunden: set[Kennung] = set()
+
+    def durch(w: object) -> None:
+        if isinstance(w, dict):
+            for feld, wert in w.items():
+                if feld in KONTOFELDER:
+                    gefunden.update(x for x in (wert if isinstance(wert, list) else [wert]) if isinstance(x, str))
+                elif isinstance(wert, (dict, list)):
+                    durch(wert)
+        elif isinstance(w, list):
+            for x in w:
+                durch(x)
+
+    for liste in listen:
+        durch(liste)
+    return gefunden
 
 
 def _karte(d: dict) -> Karte:

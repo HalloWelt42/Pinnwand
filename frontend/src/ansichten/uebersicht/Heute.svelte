@@ -13,6 +13,7 @@
   import { board, karte, stand } from "../../daten/stand.svelte";
   import AmZugZeile from "./AmZugZeile.svelte";
   import HeuteZeile from "./HeuteZeile.svelte";
+  import LaeuftGerade from "./LaeuftGerade.svelte";
   import Laufend from "./Laufend.svelte";
   import TerminZeile from "./TerminZeile.svelte";
   import { gleichBreit } from "../../teile/gleichbreit";
@@ -35,6 +36,9 @@
   const ohneDatumRest = $derived(g.ohneDatum.filter((e) => !liegt.includes(e) && !blockiert.includes(e)));
   const timer = $derived(timerVon(ICH));
   const timerKarte = $derived(timer ? karte(timer.karte) : undefined);
+  /** Läuft gerade: alle laufenden Uhren deiner Boards außer deiner eigenen, verwaiste zuerst, sonst die längsten oben */
+  const andereUhren = $derived(stand.timer.filter((t) => t.seit && t.id !== timer?.id)
+    .sort((a, b) => Number(!!b.verwaist) - Number(!!a.verwaist) || a.seit!.localeCompare(b.seit!)));
   const boardZahl = $derived(stand.boards.filter((b) => b.mitglieder.some((m) => m.konto === ICH)).length);
   const plan = $derived(liest("tagesplan"));
 
@@ -96,6 +100,7 @@
 
   <div class="spalten pw-uebersicht-spalten" class:einspaltig={!serien} use:gleichBreit={".titel > .pw-schluessel"}>
     <div class="rollfeld">
+      {#if andereUhren.length}<LaeuftGerade uhren={andereUhren} gesperrt={getrennt} />{/if}
       {#if g.amZug.length}
         <section class="pw-uebersicht-gruppe" aria-label="Am Zug">
           <h2><i class="fa-solid fa-hand-point-right"></i>Am Zug<span class="zaehler">{g.amZug.length}</span><Hilfepunkt thema="heute" abschnitt="amzug" /></h2>

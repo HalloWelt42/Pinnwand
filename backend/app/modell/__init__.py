@@ -434,16 +434,27 @@ class Zeiteintrag(Modell):
     gedeckelt: Deckel | None = None
 
 
+class Arbeitssitzung(Modell):
+    """Die Sitzung, in der ein App-Zugang arbeitet (etwa eine Sitzung des Helfers am Mac): ihre Kennung und ihr Titel,
+    wie die Sitzung sie bei jeder Anfrage mitschickt (HELF-339, Uhren je Sitzung)."""
+
+    id: str
+    name: str = ""
+
+
 class Timer(Modell):
     """Der eine Timer eines Menschen (Kennung gleich dem Konto): läuft seit `seit` oder ist angehalten. Ein App-Zugang
     (etwa der Helfer, der in mehreren Sitzungen parallel arbeitet) hat je Karte einen eigenen (Kennung Konto:Karte,
-    HELF-193)."""
+    HELF-193) und trägt die Sitzung, in der er lief. Ist sie beendet, steht in `verwaist`, bis wann sie zuletzt
+    arbeitete: die Uhr läuft dann ohne Arbeit weiter, bis jemand sie bis dahin bucht."""
 
     id: Kennung
     konto: Kennung
     karte: Kennung
     board: Kennung
     seit: str | None = None
+    sitzung: Arbeitssitzung | None = None
+    verwaist: str | None = None
 
 
 class Halbtagsregel(Modell):

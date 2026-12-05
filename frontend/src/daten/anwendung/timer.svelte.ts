@@ -36,3 +36,8 @@ export function fortsetzen(): void {
 export function stoppen(): void {
   if (timerVon()) void aendern(() => senden("/timer/stoppen"));
 }
+
+/** Eine verwaiste Uhr (ihre Sitzung ist beendet, HELF-339) bis zur letzten Aktivität der Sitzung buchen und beenden */
+export function verwaistBuchen(timerId: string): void {
+  void aendern(() => senden(`/timer/${encodeURIComponent(timerId)}/verwaist-buchen`));
+}

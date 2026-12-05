@@ -4,6 +4,7 @@ für das Gerüst. Beim Start richtet der Begleiter das Schema ein und legt die m
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from appkern.app import Begleiter
@@ -37,7 +38,7 @@ from .stand import Abfragen
 from .termine import Termine
 from .transkripte import KeineTranskription, Transkription, Transkripte
 from .vorlesen import KeineSprachausgabe, Sprachausgabe, Vorlesen
-from .zeiterfassung import Zeiterfassung
+from .zeiterfassung import STILL_SEK, Zeiterfassung
 
 
 @dataclass
@@ -70,7 +71,7 @@ class Dienste:
     @classmethod
     def bauen(cls, db: Datenbank, zugang: Zugang, ablage: Ablage, uhr: Uhr | None = None, push: Push | None = None,
               sprachmodell: Sprachmodell | None = None, transkription: Transkription | None = None,
-              sprachausgabe: Sprachausgabe | None = None) -> Dienste:
+              sprachausgabe: Sprachausgabe | None = None, sitzung_still_sek: Callable[[], int] | None = None) -> Dienste:
         ereignisse = Ereignisse()
         a = Anwendung(Verzeichnis(db), ereignisse, uhr)
         konten = Konten(a, zugang, push)
@@ -81,7 +82,7 @@ class Dienste:
                    boards=Boards(a, zugang),
                    karten=Karten(a), inhalte=Inhalte(a), hinweise=Hinweise(a), papierkorb=Papierkorb(a), aufbau=Aufbau(a),
                    mitglieder=Mitglieder(a), persoenlich=Persoenliches(a), anhaenge=Anhaenge(a, ablage),
-                   zeiterfassung=Zeiterfassung(a), arbeitszeit=Arbeitszeit(a), serien=Serien(a), termine=Termine(a),
+                   zeiterfassung=Zeiterfassung(a, sitzung_still_sek or (lambda: STILL_SEK)), arbeitszeit=Arbeitszeit(a), serien=Serien(a), termine=Termine(a),
                    berichte=Berichte(a, ablage), mitteilungen=Mitteilungen(a, push), ki=ki,
                    transkripte=Transkripte(a, transkription), vorlesen=Vorlesen(a, sprachausgabe),
                    commits=Commits(a, konten.besitzer_der_app))

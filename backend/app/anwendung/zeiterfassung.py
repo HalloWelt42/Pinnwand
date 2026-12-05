@@ -6,12 +6,13 @@ entfernen, Modul aus); die Sitzung wird dabei gebucht und geht nie verloren (M-8
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime
 
-from ..modell import Board, Deckel, Karte, Kennung, Konto, Sitzung, Timer, Zeiteintrag
+from ..modell import Arbeitssitzung, Board, Deckel, Karte, Kennung, Konto, Modell, Sitzung, Timer, Zeiteintrag
 from ..regeln.board import hat_recht, modul_an, spalte_von
 from ..regeln.tage import datum_kurz, ist_tag
-from ..regeln.zeit import Teil, dauer_text, kuerzen, rang, sitzung_teile, verlaengern
+from ..regeln.zeit import Teil, dauer_text, kuerzen, rang, sitzung_teile, verlaengern, verwaist_bis
 from ..uhr import ortszone
 from .kartenbasis import karte_lesen, speichern, vermerken
 from .rahmen import NAMEN_DER_RECHTE, Abgelehnt, Antwort, Anwendung, Kontext, neue_kennung
@@ -19,6 +20,8 @@ from .sicht import sieht_zeit
 
 #: Längste Dauer eines Eintrags und einer Tageszeit
 TAG_SEK = 24 * 3600
+#: Vorgabe: so lange still, und eine Sitzung gilt als beendet (einstellbar, AppEinstellungen.sitzung_still_stunden)
+STILL_SEK = 3 * 3600
 
 
 # ═══ Lesen ════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -127,15 +130,17 @@ def in_tageseintrag(k: Kontext, t: Timer, teil: Teil) -> None:
     schreiben(k, da)
 
 
-def sitzung_buchen(k: Kontext, t: Timer, karte: Karte | None = None) -> int:
-    """Die laufende Sitzung eines Timers bis jetzt buchen (über Mitternacht zerlegt, über 12 Stunden gedeckelt mit
-    Vermerk). Der Timer hält an; schreiben oder löschen muss ihn der Aufrufer. Der Verlauf geht an `karte`, wenn der
-    Aufrufer sie selbst speichert, sonst liest und speichert diese Funktion die Karte. Ergebnis: gebuchte Sekunden."""
+def sitzung_buchen(k: Kontext, t: Timer, karte: Karte | None = None, bis: str | None = None) -> int:
+    """Die laufende Sitzung eines Timers bis jetzt buchen, bei einer verwaisten Uhr bis `bis` (über Mitternacht
+    zerlegt, über 12 Stunden gedeckelt mit Vermerk). Der Timer hält an; schreiben oder löschen muss ihn der Aufrufer.
+    Der Verlauf geht an `karte`, wenn der Aufrufer sie selbst speichert, sonst liest und speichert diese Funktion die
+    Karte. Ergebnis: gebuchte Sekunden."""
     if not t.seit:
         return 0
-    teile, gesamt = sitzung_teile(t.seit, k.jetzt, ortszone())
+    ende = bis or k.jetzt
+    teile, gesamt = sitzung_teile(t.seit, ende, ortszone())
     gebucht = sum(teil.sekunden for teil in teile)
-    deckel = Deckel(seit=t.seit, bis=k.jetzt, sekunden=gesamt) if gesamt > gebucht else None
+    deckel = Deckel(seit=t.seit, bis=ende, sekunden=gesamt) if gesamt > gebucht else None
     if len(teile) == 1 and deckel is None:
         in_tageseintrag(k, t, teile[0])
     else:
@@ -143,7 +148,8 @@ def sitzung_buchen(k: Kontext, t: Timer, karte: Karte | None = None) -> int:
     t.seit = None
     if gebucht:
         wer = "" if t.konto == k.konto.id else f" von {name_von(k, t.konto)}"
-        text = f"Timer{wer}: {dauer_text(gebucht)} gebucht" + (" (nach 12 Stunden gedeckelt)" if deckel else "")
+        text = (f"Timer{wer}: {dauer_text(gebucht)} gebucht" + (f" bis {ende[11:16]}, Sitzung beendet" if bis else "")
+                + (" (nach 12 Stunden gedeckelt)" if deckel else ""))
         verlauf_an(k, t.karte, karte, text)
     return gebucht
 
@@ -210,11 +216,35 @@ def dran_abgleichen(k: Kontext, c: Karte, b: Board) -> int:
     app_timer = {t.konto: t for t in laufend if t.id == timer_kennung(t.konto, c.id, True)}
     weg = [t for x, t in app_timer.items() if x not in soll]
     gebucht = beenden(k, weg, {c.id: c})
+    if k.konto.id in soll and k.konto.id in app_timer:
+        sitzung_uebernehmen(k, app_timer[k.konto.id])
     for x in sorted(soll - set(app_timer)):
-        k.s.schreib("timer", Timer(id=timer_kennung(x, c.id, True), konto=x, karte=c.id, board=c.board, seit=k.jetzt).json_daten())
+        sitzung = k.sitzung if x == k.konto.id else None
+        k.s.schreib("timer", Timer(id=timer_kennung(x, c.id, True), konto=x, karte=c.id, board=c.board, seit=k.jetzt,
+                                   sitzung=sitzung).json_daten())
         c.start = c.start or k.heute
         vermerken(k, c, f"Zeit von {name_von(k, x)} läuft (Spalte {spalte_von(b, c.spalte).name})")
     return gebucht
+
+
+def sitzung_uebernehmen(k: Kontext, t: Timer) -> None:
+    """Arbeitet der App-Zugang aus einer anderen Sitzung an der Karte weiter (er setzt sie erneut auf die messende
+    Spalte), gehört die laufende Uhr ab jetzt dieser Sitzung und ist nicht mehr verwaist."""
+    if k.sitzung is None or (t.sitzung == k.sitzung and not t.verwaist):
+        return
+    t.sitzung, t.verwaist = k.sitzung, None
+    k.s.schreib("timer", t.json_daten())
+
+
+class Sitzungsbericht(Modell):
+    """Was die Sitzungen eines App-Zugangs über sich melden (ticket.py liest es auf dem Rechner, auf dem sie laufen):
+    Titel, archiviert, nicht mehr da, letzte Aktivität als Ortszeit."""
+
+    id: str
+    name: str = ""
+    archiviert: bool = False
+    fehlt: bool = False
+    aktiv: str | None = None
 
 
 def spalte_abgleichen(k: Kontext, b: Board, spalte: Kennung) -> None:
@@ -325,8 +355,63 @@ def ende_lesen(text: str) -> str:
 # ═══ Anwendungsfälle ══════════════════════════════════════════════════════════════════════════════════════════════════
 
 class Zeiterfassung:
-    def __init__(self, anwendung: Anwendung) -> None:
+    def __init__(self, anwendung: Anwendung, still_sek: Callable[[], int] = lambda: STILL_SEK) -> None:
         self.a = anwendung
+        self.still_sek = still_sek
+
+    # --- Uhren je Sitzung (HELF-339) --------------------------------------------------------------------------------
+
+    async def sitzungen_melden(self, konto: Konto, berichte: list[Sitzungsbericht]) -> list[str]:
+        """Ein App-Zugang meldet, wie es seinen Sitzungen geht. Uhren beendeter Sitzungen werden als verwaist markiert
+        (bis zur letzten Aktivität), Uhren wieder tätiger Sitzungen nicht mehr; Titel ziehen nach. Ergebnis: die
+        Sitzungen, nach denen die Pinnwand beim nächsten Mal fragt (die seiner laufenden Uhren)."""
+        if not konto.app:
+            raise Abgelehnt("Nur App-Zugänge melden Sitzungen", 403)
+        je_id = {b.id: b for b in berichte}
+        still = self.still_sek()
+
+        def arbeit(k: Kontext) -> str | None:
+            for d in k.s.alle("timer", "konto=?", (k.konto.id,)):
+                t = Timer.model_validate(d)
+                b = je_id.get(t.sitzung.id) if t.sitzung else None
+                if b is None or not t.seit:
+                    continue
+                bis = verwaist_bis(archiviert=b.archiviert, fehlt=b.fehlt, aktiv=b.aktiv, jetzt=k.jetzt, still_sek=still,
+                                   seit=t.seit, zone=ortszone())
+                name = b.name or t.sitzung.name
+                if (bis, name) != (t.verwaist, t.sitzung.name):
+                    t.verwaist, t.sitzung = bis, Arbeitssitzung(id=t.sitzung.id, name=name)
+                    k.s.schreib("timer", t.json_daten())
+            return "Sitzungen gemeldet"
+
+        await self.a.aendern(konto, arbeit, rueckgaengig=False, melden=False, ins_journal=False)
+
+        def gesucht(s) -> list[str]:
+            return sorted({d["sitzung"]["id"] for d in s.alle("timer", "konto=?", (konto.id,)) if d.get("sitzung")})
+
+        ergebnis, _ = await self.a.v.transaktion(gesucht)
+        return ergebnis
+
+    async def verwaist_buchen(self, konto: Konto, timer_id: Kennung) -> Antwort:
+        """Eine verwaiste Uhr bis zur letzten Aktivität ihrer Sitzung buchen und beenden. Darf, wer im Board Zeiten
+        anderer bearbeiten darf, und das Konto der Uhr selbst."""
+
+        def arbeit(k: Kontext) -> str | None:
+            d = k.s.lies("timer", timer_id)
+            if d is None:
+                raise Abgelehnt("Diese Uhr läuft nicht mehr", 404)
+            t = Timer.model_validate(d)
+            if not t.verwaist:
+                raise Abgelehnt("Diese Uhr ist nicht verwaist: ihre Sitzung arbeitet noch", 409)
+            b = k.board(t.board)
+            if t.konto != k.konto.id and not hat_recht(b, "zeit.andere.bearbeiten", k.konto.id):
+                raise fehlt(b, "zeit.andere.bearbeiten")
+            sek = sitzung_buchen(k, t, bis=t.verwaist)
+            k.s.loesch("timer", t.id)
+            return (f"Verwaiste Uhr von {name_von(k, t.konto)} auf {schluessel_von(k, t.karte)} bis {t.verwaist[11:16]} "
+                    f"gebucht ({dauer_text(sek)})")
+
+        return await self.a.aendern(konto, arbeit)
 
     # --- Timer ------------------------------------------------------------------------------------------------------
 
@@ -342,7 +427,8 @@ class Zeiterfassung:
                 kennung = timer_kennung(k.konto.id, c.id, True)
                 if k.s.lies("timer", kennung):
                     return None
-                k.s.schreib("timer", Timer(id=kennung, konto=k.konto.id, karte=c.id, board=c.board, seit=k.jetzt).json_daten())
+                k.s.schreib("timer", Timer(id=kennung, konto=k.konto.id, karte=c.id, board=c.board, seit=k.jetzt,
+                                           sitzung=k.sitzung).json_daten())
                 c.start = c.start or k.heute
                 vermerken(k, c, "hat den Timer gestartet")
                 speichern(k, c)

@@ -211,3 +211,7 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 /* Schlüssel vor dem Titel gleich breit (use:gleichBreit an der Seite, HELF-369): HAUS-1 und PROBE-12 verschieden breit,
    die Titel stehen trotzdem untereinander */
 .pw-uebersicht-zeile .titel > .pw-schluessel { display: inline-block; min-width: var(--gleich-breit, auto); }
+/* Läuft gerade (HELF-339): wer woran arbeitet; verwaiste Uhren getönt wie eine Warnung */
+.pw-laeuft-zeile.verwaist { background: color-mix(in srgb, var(--warn) 12%, var(--karte)); }
+.pw-laeuft-sitzung { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.pw-laeuft-dauer { font-family: var(--schrift-zahl); font-weight: 600; }

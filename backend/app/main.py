@@ -39,7 +39,8 @@ def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None, uh
     sprachausgabe = VorlesenUeberVertonung(geruest)   # Felder, Angebote und Verbindung der Vertonung
     dienste = Dienste.bauen(geruest.db, GeruestZugang(geruest), ablage, uhr, push=geruest.push,
                             sprachmodell=LeitstellenModell(geruest), transkription=transkription,
-                            sprachausgabe=sprachausgabe)
+                            sprachausgabe=sprachausgabe,
+                            sitzung_still_sek=lambda: geruest.einstellungen.stand.sitzung_still_stunden * 3600)
     geruest.einstellungen.anbieten("ki_modell", geruest.leitstelle_angebot("text"))
     geruest.einstellungen.anbieten("transkription_adresse", geruest.verbund.angebot("Transkription", "transkription", transkription.adresse))
     geruest.verbund.anmelden("Transkription", transkription.adresse)

@@ -13,7 +13,9 @@ Du öffnest **Heute** in der Seitenleiste ganz oben.
 
 - Im Kopf stehen das Datum und woraus die Seite besteht, etwa "deine Karten, Termine und Serien aus 3 Boards".
 - Hast du einen Timer, steht er groß unter dem Kopf (siehe [Dein Timer](hilfe:heute/timer)).
-- Wartet etwas auf dich, steht links ganz oben **Am Zug** (siehe [Am Zug](hilfe:heute/amzug)).
+- Läuft die Uhr eines anderen, etwa eines App-Zugangs wie des Helfers, steht links ganz oben **Läuft gerade** (siehe
+  [Läuft gerade](hilfe:heute/laeuft)).
+- Wartet etwas auf dich, steht links darunter **Am Zug** (siehe [Am Zug](hilfe:heute/amzug)).
 - Links stehen deine Karten in Abschnitten nach Fälligkeit (siehe [Die Abschnitte](hilfe:heute/abschnitte)).
 - Rechts stehen **Termine heute** und **Serien heute**, wenn eines deiner Boards das Modul Serien und Termine an hat.
   Sonst nehmen die Karten die ganze Breite.
@@ -22,6 +24,21 @@ In **Heute** stehen nur Karten, für die du **zuständig** bist, also die dir zu
 einer Erledigt-Spalte stehen hier nicht. Jede Karte steht genau einmal. Innerhalb eines Abschnitts ordnet die
 Pinnwand nach dem Fälligkeitstag, bei gleichem Tag nach der Priorität (Dringend zuerst). Was dir jemand zuweist,
 erscheint sofort.
+
+## Läuft gerade {#laeuft}
+**Läuft gerade** zeigt, wer außer dir gerade woran arbeitet: jede laufende Uhr der Personen, deren Zeiten du siehst,
+mit Person, Karte, Board und seit wann. Der Abschnitt steht nur da, wenn eine solche Uhr läuft.
+
+- Bei einem App-Zugang wie dem Helfer steht dazu die **Sitzung**, aus der er arbeitet, mit ihrem Titel. Der Helfer
+  nennt sie bei jeder Anfrage; arbeitet eine andere Sitzung an derselben Karte weiter, übernimmt sie die Uhr.
+- Rechts steht, wie lange die Uhr schon läuft.
+- Eine Uhr heißt **verwaist**, wenn ihre Sitzung beendet ist: archiviert, nicht mehr vorhanden oder länger still als die
+  Frist aus den Einstellungen (**Sitzung gilt als beendet nach**, Gruppe Zeiterfassung, drei Stunden vorgegeben). Den
+  Zustand meldet der Helfer selbst bei jedem Aufruf. Verwaiste Uhren stehen zuerst und sind getönt.
+- Bei einer verwaisten Uhr steht der Knopf **Bis 10:25 buchen** mit der Uhrzeit der letzten Aktivität der Sitzung. Ein
+  Klick bucht die Zeit bis dahin an der Karte und beendet die Uhr; die Meldung bietet **Rückgängig** an. Den Knopf hat,
+  wem die Uhr gehört oder wer die Zeiten anderer bearbeiten darf. Wird die Sitzung wieder tätig, ist die Uhr nicht
+  mehr verwaist.
 
 ## Am Zug {#amzug}
 **Am Zug** sammelt, was auf dich wartet, damit nichts zwischen den Boards liegen bleibt. Der Abschnitt steht nur da,

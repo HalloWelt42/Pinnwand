@@ -363,6 +363,16 @@ export interface Timer {
   board: Kennung;
   /** läuft seit (ISO); leer: angehalten, die bisherigen Sitzungen sind gebucht */
   seit?: string;
+  /** Sitzung eines App-Zugangs, in der die Uhr läuft (HELF-339) */
+  sitzung?: Arbeitssitzung;
+  /** die Sitzung ist beendet: bis dahin arbeitete sie (ISO); die Uhr lässt sich bis dahin buchen */
+  verwaist?: string;
+}
+
+/** Eine Sitzung eines App-Zugangs (etwa des Helfers am Mac): Kennung und Titel */
+export interface Arbeitssitzung {
+  id: string;
+  name: string;
 }
 
 export type Rhythmus = "taeglich" | "werktags" | "woechentlich" | "monatlich";

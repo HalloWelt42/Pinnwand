@@ -120,6 +120,8 @@ Die Einstellungen stehen in Gruppen:
 - **KI an der Karte**: das Modell, mit dem die Leitstelle Vorschläge macht (siehe [KI an der Karte](hilfe:ki)).
 - **Zugang**: **Weitere Konten** nennt die Konten der Kellerwolke, die die Pinnwand außer deinem nutzen dürfen; nur
   sie können sich anmelden. Mehrere trennst du mit Komma.
+- **Zeiterfassung**: **Sitzung gilt als beendet nach** sagt, wie viele Stunden die Sitzung eines App-Zugangs still sein
+  darf, bevor ihre Uhr als verwaist gilt (siehe [Läuft gerade](hilfe:heute/laeuft)).
 - **Sicherung**: wann die Pinnwand ihre Datenbank sichert (siehe [Sicherung](hilfe:einstellungen/sicherung)).
 
 Schlüssel stehen verdeckt da: das Auge zeigt sie ganz, das Symbol daneben kopiert sie, der Stift trägt einen neuen

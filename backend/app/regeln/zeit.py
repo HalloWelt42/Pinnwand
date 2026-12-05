@@ -91,3 +91,21 @@ def verlaengern(e: Zeiteintrag, sek: int) -> None:
 def dauer_text(sek: int) -> str:
     """Dauer für Menschen wie in der Oberfläche: "1:30"."""
     return f"{sek // 3600}:{(sek % 3600) // 60:02d}"
+
+
+# ═══ Uhren je Sitzung (HELF-339) ═════════════════════════════════════════════════════════════════════════════════════
+
+def verwaist_bis(*, archiviert: bool, fehlt: bool, aktiv: str | None, jetzt: str, still_sek: int, seit: str | None,
+                 zone: tzinfo) -> str | None:
+    """Ist die Sitzung einer Uhr beendet, bis wann sie zuletzt arbeitete; sonst None. Beendet heißt archiviert, nicht
+    mehr da oder länger still als `still_sek`. Das Ende ist die letzte Aktivität, nie vor dem Start der Uhr und nie nach
+    jetzt; ohne bekannte Aktivität der Start selbst (dann wird nichts gebucht)."""
+    still = aktiv is not None and sekunden_zwischen(ortszeit(aktiv, zone), ortszeit(jetzt, zone)) > still_sek
+    if not (archiviert or fehlt or still):
+        return None
+    ende = aktiv or seit or jetzt
+    if seit and sekunden_zwischen(ortszeit(ende, zone), ortszeit(seit, zone)) > 0:
+        ende = seit
+    if sekunden_zwischen(ortszeit(ende, zone), ortszeit(jetzt, zone)) < 0:
+        ende = jetzt
+    return ende[:19]

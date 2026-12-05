@@ -8,14 +8,19 @@ from __future__ import annotations
 import json
 import secrets
 from collections.abc import Callable
+from contextvars import ContextVar
 from dataclasses import dataclass
 
-from ..modell import Board, Kennung, Konto, Modell
+from ..modell import Arbeitssitzung, Board, Kennung, Konto, Modell
 from ..regeln.board import hat_recht
 from ..uhr import Uhr
 from ..verzeichnis import Bild, Schreiber, Verzeichnis
 from .ereignisse import Ereignisse, Geaendert, Neuigkeit
 from .sicht import Sicht
+
+#: Die Sitzung, aus der die laufende Anfrage kommt (Kopf der Anfrage, nur App-Zugänge schicken sie; HELF-339). Die
+#: Schnittstelle setzt sie je Anfrage, jede Änderung reicht sie an ihren Kontext weiter.
+AKTUELLE_SITZUNG: ContextVar[Arbeitssitzung | None] = ContextVar("aktuelle_sitzung", default=None)
 
 #: Zähler laufen nur vorwärts: Rückgängig lässt sie stehen (und prüft sie nicht)
 NUR_VORWAERTS = {"laufnummern", "zaehler"}
@@ -79,9 +84,11 @@ class Kontext:
     """Was ein Anwendungsfall in seiner Transaktion braucht: lesen und schreiben (Schreiber), wer handelt, wann, und die
     Rechte im Board."""
 
-    def __init__(self, s: Schreiber, konto: Konto, uhr: Uhr) -> None:
+    def __init__(self, s: Schreiber, konto: Konto, uhr: Uhr, sitzung: Arbeitssitzung | None = None) -> None:
         self.s = s
         self.konto = konto
+        #: die Sitzung eines App-Zugangs, aus der die Änderung kommt (sonst None)
+        self.sitzung = sitzung if konto.app else None
         self.jetzt = uhr.jetzt()
         self.heute = self.jetzt[:10]
 
@@ -144,9 +151,10 @@ class Anwendung:
         geschah; Ablehnungen kommen als `Abgelehnt`. `ins_journal=False` nur für Werte von außen ohne Rückweg (eingespielte
         Commits): sie kämen sonst in großer Menge ins Journal, das niemand braucht."""
         uhr = self.uhr
+        sitzung = AKTUELLE_SITZUNG.get()      # hier lesen: die Transaktion läuft in einem anderen Faden
 
         def transaktion(s: Schreiber) -> tuple[str | None, Kennung | None, dict[tuple[str, str], tuple]]:
-            k = Kontext(s, konto, uhr)
+            k = Kontext(s, konto, uhr, sitzung)
             text = arbeit(k)
             sicht = Sicht(s)
             sichten = {(b.tabelle, b.id): (sicht.wer(b.tabelle, b.vorher, vorher=True) if b.vorher else set(),

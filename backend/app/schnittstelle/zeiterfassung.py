@@ -6,6 +6,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from ..anwendung.rahmen import Antwort
+from ..anwendung.zeiterfassung import Sitzungsbericht
 from ..modell import Kennung, Konto, Modell
 from .zugriff import Zugriff
 
@@ -49,6 +50,16 @@ class DeckelEnde(Deckel):
     ende: str
 
 
+class Sitzungsberichte(Modell):
+    """Was ticket.py über die Sitzungen des Helfers meldet (HELF-339)."""
+    sitzungen: list[Sitzungsbericht] = []
+
+
+class Gesucht(Modell):
+    """Die Sitzungen, nach denen die Pinnwand beim nächsten Mal fragt: die der laufenden Uhren des App-Zugangs."""
+    gesucht: list[str]
+
+
 class Dauer(Modell):
     sekunden: int
 
@@ -80,6 +91,14 @@ def router(z: Zugriff) -> APIRouter:
     @r.post("/timer/stoppen", response_model=Antwort)
     async def stoppen(e: TimerStopp | None = None, konto: Konto = Depends(ich)) -> Antwort:
         return await tun(d.zeiterfassung.stoppen(konto, e.karte if e else None))
+
+    @r.post("/sitzungen/melden", response_model=Gesucht)
+    async def sitzungen_melden(e: Sitzungsberichte, konto: Konto = Depends(ich)) -> Gesucht:
+        return Gesucht(gesucht=await tun(d.zeiterfassung.sitzungen_melden(konto, e.sitzungen)))
+
+    @r.post("/timer/{timer_id}/verwaist-buchen", response_model=Antwort)
+    async def verwaist_buchen(timer_id: Kennung, konto: Konto = Depends(ich)) -> Antwort:
+        return await tun(d.zeiterfassung.verwaist_buchen(konto, timer_id))
 
     @r.post("/zeiten", response_model=Antwort)
     async def buchen(e: Buchung, konto: Konto = Depends(ich)) -> Antwort:

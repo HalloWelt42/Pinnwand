@@ -72,6 +72,8 @@ Dazu gelten diese Regeln:
 - **Liegengeblieben** und **Blockiert** erscheinen nur, wenn sie etwas enthalten. **Ohne Datum** steht immer da.
 - Liegengeblieben, Blockiert und Ohne Datum nehmen nur Karten auf, die nicht schon wegen ihrer Fälligkeit oben stehen.
   Eine Karte, die liegt, steht nicht noch einmal unter Blockiert oder Ohne Datum.
+- Liegengeblieben, Blockiert und Ohne Datum zeigen zuerst 20 Karten. **Mehr zeigen** darunter holt die nächsten 20;
+  wie viele es insgesamt sind, steht neben dem Namen des Abschnitts. Fälliges und Am Zug stehen immer vollständig da.
 - Eine Karte mit einem Fälligkeitstag, der mehr als sieben Tage entfernt ist, erscheint erst, wenn sie in die Woche
   rückt, es sei denn, sie ist liegengeblieben oder blockiert.
 - Ab wann eine Karte liegt, stellt jedes Board selbst ein: in seinen Einstellungen, Reiter **Allgemein**, unter

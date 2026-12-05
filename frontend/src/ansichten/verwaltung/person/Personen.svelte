@@ -5,7 +5,7 @@
   // löschen. Ändern geht nur in Boards, in denen du Mitglieder verwalten darfst (der Server prüft es). Die Übersicht
   // liest der Server; sie wird neu gelesen, sobald sich Boards oder Konten im Stand ändern.
   import { Hilfepunkt } from "appkern-oberflaeche";
-  import { darf, kellerwolkePersonen } from "../../../daten/abfragen";
+  import { darf, kellerwolkePersonen, nachName } from "../../../daten/abfragen";
   import { kontonameOk, personAusText } from "../../../daten/anwendung/boards.svelte";
   import { inBoardsEinladen, personenLesen } from "../../../daten/anwendung/personen.svelte";
   import { ICH } from "../../../daten/ich";
@@ -45,7 +45,7 @@
 
   // --- Einladen in mehrere Boards -----------------------------------------------------------------------------------
   /** deine Boards, in denen du Mitglieder verwalten darfst */
-  const verwaltbar = $derived(stand.boards.filter((b) => darf(b, VERWALTEN)).sort((a, b) => a.name.localeCompare(b.name, "de")));
+  const verwaltbar = $derived(stand.boards.filter((b) => darf(b, VERWALTEN)).sort(nachName));
   let suche = $state("");
   let gewaehlt = $state<KellerwolkePerson | null>(null);
   let boards = $state<string[]>([]);

@@ -17,6 +17,12 @@
   import Laufend from "./Laufend.svelte";
   import TerminZeile from "./TerminZeile.svelte";
   import { gleichBreit } from "../../teile/gleichbreit";
+  import Schrittweise from "../../teile/Schrittweise.svelte";
+
+  /** So viele Karten zeigen Liegengeblieben, Blockiert und Ohne Datum zuerst; "Mehr zeigen" holt die nächsten. Fälliges
+   *  und Am Zug stehen immer ganz da: das soll niemand übersehen. */
+  const SCHRITT = 20;
+  const kennung = (e: TagEintrag): string => e.karte.id;
 
   /** Alles, was fällig ist (überfällig, heute, diese Woche, Serien heute) */
   function faellige(t: MeinTag): TagEintrag[] {
@@ -63,11 +69,10 @@
 {#snippet ohneDatum()}
   <section class="pw-uebersicht-gruppe" aria-label="Ohne Datum">
     <h2 title="Dir zugewiesen, ohne Fälligkeit"><i class="fa-solid fa-inbox"></i>Ohne Datum<span class="zaehler">{ohneDatumRest.length}</span></h2>
-    {#each ohneDatumRest as e (e.karte.id)}
-      <HeuteZeile eintrag={e} gesperrt={getrennt} />
-    {:else}
-      <p class="pw-uebersicht-ruhig"><i class="fa-solid fa-circle-check"></i>Keine Karte ohne Fälligkeit.</p>
-    {/each}
+    <Schrittweise liste={ohneDatumRest} schritt={SCHRITT} schluessel={kennung}>
+      {#snippet eintrag(e)}<HeuteZeile eintrag={e} gesperrt={getrennt} />{/snippet}
+      {#snippet leer()}<p class="pw-uebersicht-ruhig"><i class="fa-solid fa-circle-check"></i>Keine Karte ohne Fälligkeit.</p>{/snippet}
+    </Schrittweise>
   </section>
 {/snippet}
 
@@ -141,13 +146,17 @@
       {#if liegt.length}
         <section class="pw-uebersicht-gruppe" aria-label="Liegengeblieben">
           <h2 title="Offen, ohne laufenden Timer und seit der Gefahrschwelle des Boards nicht bewegt"><i class="fa-solid fa-hourglass-end"></i>Liegengeblieben<span class="zaehler">{liegt.length}</span></h2>
-          {#each liegt as e (e.karte.id)}<HeuteZeile eintrag={e} gesperrt={getrennt} />{/each}
+          <Schrittweise liste={liegt} schritt={SCHRITT} schluessel={kennung}>
+            {#snippet eintrag(e)}<HeuteZeile eintrag={e} gesperrt={getrennt} />{/snippet}
+          </Schrittweise>
         </section>
       {/if}
       {#if blockiert.length}
         <section class="pw-uebersicht-gruppe" aria-label="Blockiert">
           <h2 title="Offen und blockiert, mit Grund"><i class="fa-solid fa-ban"></i>Blockiert<span class="zaehler">{blockiert.length}</span></h2>
-          {#each blockiert as e (e.karte.id)}<HeuteZeile eintrag={e} gesperrt={getrennt} />{/each}
+          <Schrittweise liste={blockiert} schritt={SCHRITT} schluessel={kennung}>
+            {#snippet eintrag(e)}<HeuteZeile eintrag={e} gesperrt={getrennt} />{/snippet}
+          </Schrittweise>
         </section>
       {/if}
       {@render ohneDatum()}

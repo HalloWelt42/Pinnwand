@@ -200,6 +200,9 @@ export function boardsImPapierkorb() {
   return stand.papierkorb.filter((e) => e.art === "board");
 }
 
+/** Boards nach Namen, Zahlen im Namen als Zahlen ("Menge 2" vor "Menge 10") */
+export const nachName = (a: Board, b: Board): number => a.name.localeCompare(b.name, "de", { numeric: true });
+
 /** Deine Boards nach deinen Ordnern (in deren Reihenfolge, auch leere Ordner), Boards ohne Ordner zuletzt in einer Gruppe
  *  ohne Ordner (M-01); Seitenleiste und Telefon zeigen dieselbe Ordnung */
 export function boardGruppen(): { ordner: Ordner | null; boards: Board[] }[] {
@@ -208,7 +211,7 @@ export function boardGruppen(): { ordner: Ordner | null; boards: Board[] }[] {
     ordner: o as Ordner | null, boards: o.boards.map((id) => meine.find((b) => b.id === id)).filter((b): b is Board => !!b),
   }));
   const einsortiert = new Set(gruppen.flatMap((g) => g.boards.map((b) => b.id)));
-  const ohne = meine.filter((b) => !einsortiert.has(b.id)).sort((a, b) => a.name.localeCompare(b.name, "de"));
+  const ohne = meine.filter((b) => !einsortiert.has(b.id)).sort(nachName);
   return ohne.length ? [...gruppen, { ordner: null, boards: ohne }] : gruppen;
 }
 
@@ -223,7 +226,7 @@ export function boardsSuchen(text: string): Board[] {
   const t = text.trim().toLocaleLowerCase("de");
   return stand.boards.filter((b) => b.mitglieder.some((m) => m.konto === ICH))
     .filter((b) => b.name.toLocaleLowerCase("de").includes(t) || b.kuerzel.toLocaleLowerCase("de").includes(t))
-    .sort((a, b) => a.name.localeCompare(b.name, "de"));
+    .sort(nachName);
 }
 
 /** Hat eines deiner Boards dieses Modul an? Dann zeigen Kopf, Seitenleiste und Heute seine Teile */

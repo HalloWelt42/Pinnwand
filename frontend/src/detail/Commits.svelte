@@ -12,7 +12,9 @@
   import type { Commit, Karte } from "../modell";
   import { verwerfen } from "../teile/verwerfen";
 
-  let { karte, schreiben }: { karte: Karte; schreiben: boolean } = $props();
+  // Seit HELF-339 steht die Liste als Reiter unter Kommentare, Verlauf und Commits (Aktivitaet.svelte); `eingebettet`
+  // lässt dann die eigene Überschrift weg, der Reiter trägt Namen und Zahl.
+  let { karte, schreiben, eingebettet = false }: { karte: Karte; schreiben: boolean; eingebettet?: boolean } = $props();
 
   const liste = $derived(commitsDer(karte.id));
   const vorschlaege = $derived(vorschlaegeDer(karte.id));
@@ -70,8 +72,10 @@
   const verknuepft = (c: Commit) => liste.some((x) => x.commit === c.id);
 </script>
 
-<section class="pw-abschnitt" aria-label="Commits">
-  <div class="etikett">Commits<Hilfepunkt thema="kartendetail" abschnitt="commits" /> {#if liste.length}<span class="zaehler">{liste.length}</span>{/if}</div>
+<section class:pw-abschnitt={!eingebettet} class="pw-commits" aria-label="Commits">
+  {#if !eingebettet}
+    <div class="etikett">Commits<Hilfepunkt thema="kartendetail" abschnitt="commits" /> {#if liste.length}<span class="zaehler">{liste.length}</span>{/if}</div>
+  {/if}
   {#each liste as c (c.id)}
     <div class="pw-commit" class:offen={offen === c.id}>
       <div class="pw-anhang">

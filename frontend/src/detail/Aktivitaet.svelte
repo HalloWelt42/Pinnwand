@@ -3,7 +3,11 @@
   // volle Name im Hinweis). Enter sendet, Umschalt und Enter macht eine neue Zeile; das Feld leert sich erst, wenn der
   // Kommentar gespeichert ist. Neueste zuerst (HELF-50: nach unten in die Vergangenheit): das Feld für einen neuen
   // Kommentar steht oben, darunter der jüngste. Der Verlauf zeigt, was die Anwendungsfälle vermerkt haben, ebenso.
+  // HELF-339: Commits sind der dritte Reiter (nur, wenn es an der Karte welche gibt oder man verknüpfen kann). Lange
+  // Kommentare stehen eingeklappt (ab LANG_ZEILEN Zeilen) und klappen mit "Ganz lesen" auf; eigene klappen beim Bearbeiten auf.
   import { darf } from "../daten/abfragen";
+  import { commitsDer } from "../daten/anwendung/commits.svelte";
+  import Commits from "./Commits.svelte";
   import { kommentieren } from "../daten/anwendung/karten.svelte";
   import { kommentareText, liest, verlaufText, vorlesen, vorlesenDa } from "../daten/anwendung/vorlesen.svelte";
   import { ICH } from "../daten/ich";
@@ -20,9 +24,22 @@
   import { verwerfbar } from "../teile/verwerfen";
   import { enter } from "../teile/taste";
 
-  let { karte, board, optionen }: { karte: Karte; board: Board; optionen: MarkdownOptionen } = $props();
+  let { karte, board, optionen, schreiben, commits }: {
+    karte: Karte; board: Board; optionen: MarkdownOptionen;
+    /** darf die Karte bearbeiten (Commits verknüpfen und lösen) */
+    schreiben: boolean;
+    /** Reiter Commits anbieten */
+    commits: boolean;
+  } = $props();
 
-  let reiter = $state<"kommentare" | "verlauf">("kommentare");
+  let reiter = $state<"kommentare" | "verlauf" | "commits">("kommentare");
+  $effect(() => { if (reiter === "commits" && !commits) reiter = "kommentare"; });
+
+  /** ab so vielen Zeilen steht ein Kommentar eingeklappt */
+  const LANG_ZEILEN = 8;
+  const zeilen = (text: string): number => text.split("\n").length;
+  /** aufgeklappte lange Kommentare (Kennungen); gilt, solange die Karte offen ist */
+  let ganz = $state<string[]>([]);
   let text = $state("");
   let eingabe = $state<HTMLTextAreaElement>();
   /** Kennung des eigenen Kommentars, der gerade bearbeitet wird (HELF-94) */
@@ -51,7 +68,10 @@
   <div class="reiter pw-detail-reiter">
     <button class:aktiv={reiter === "kommentare"} onclick={() => (reiter = "kommentare")}><i class="fa-regular fa-comment"></i>Kommentare<span class="zaehler">{karte.kommentare.length}</span></button>
     <button class:aktiv={reiter === "verlauf"} onclick={() => (reiter = "verlauf")}><i class="fa-solid fa-clock-rotate-left"></i>Verlauf<span class="zaehler">{karte.verlauf.length}</span></button>
-    {#if vorlesenDa(board) && (reiter === "verlauf" ? karte.verlauf.length : karte.kommentare.length)}
+    {#if commits}
+      <button class:aktiv={reiter === "commits"} onclick={() => (reiter = "commits")}><i class="fa-solid fa-code-commit"></i>Commits<span class="zaehler">{commitsDer(karte.id).length}</span></button>
+    {/if}
+    {#if vorlesenDa(board) && reiter !== "commits" && (reiter === "verlauf" ? karte.verlauf.length : karte.kommentare.length)}
       {@const kennung = `${reiter}-${karte.id}`}
       <button class="knopf ohne symbol klein pw-aktivitaet-vorlesen" aria-pressed={liest(kennung)}
               title={liest(kennung) ? "Vorlesen anhalten" : reiter === "verlauf" ? "Ganzen Verlauf vorlesen, neueste zuerst" : "Alle Kommentare vorlesen, neueste zuerst"}
@@ -89,15 +109,26 @@
           {/if}</div>
           {#if bearbeite === c.id}
             <KommentarAendern karte={karte.id} kommentar={c} {optionen} enterSpeichert fertig={() => (bearbeite = null)} />
-          {:else if c.von === ICH && darf(board, "kommentieren")}
-            <div class="pw-md pw-kommentar-klickbar" title="Klicken zum Bearbeiten" use:klickBearbeitet={() => (bearbeite = c.id)}>{@html markdownHtml(c.text, optionen)}</div>
           {:else}
-            <div class="pw-md">{@html markdownHtml(c.text, optionen)}</div>
+            {@const lang = zeilen(c.text) >= LANG_ZEILEN}
+            {@const zu = lang && !ganz.includes(c.id)}
+            {#if c.von === ICH && darf(board, "kommentieren") && !zu}
+              <div class="pw-md pw-kommentar-klickbar" title="Klicken zum Bearbeiten" use:klickBearbeitet={() => (bearbeite = c.id)}>{@html markdownHtml(c.text, optionen)}</div>
+            {:else}
+              <div class="pw-md" class:pw-kommentar-zu={zu}>{@html markdownHtml(c.text, optionen)}</div>
+            {/if}
+            {#if lang}
+              <button class="knopf ohne klein pw-kommentar-ganz" aria-expanded={!zu}
+                      onclick={() => (ganz = zu ? [...ganz, c.id] : ganz.filter((x) => x !== c.id))}>
+                <i class="fa-solid {zu ? 'fa-chevron-down' : 'fa-chevron-up'}"></i>{zu ? `Ganz lesen, ${zeilen(c.text)} Zeilen` : "Einklappen"}</button>
+            {/if}
           {/if}
           {#if c.bilder?.length}<Kommentarbilder {karte} namen={c.bilder} />{/if}</div></div>
     {:else}
       <div class="schwach pw-detail-leer">Noch keine Kommentare.</div>
     {/each}
+  {:else if reiter === "commits"}
+    <Commits {karte} {schreiben} eingebettet />
   {:else}
     <div class="pw-verlauf">
       {#each verlauf as e, i (i)}

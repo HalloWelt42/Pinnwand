@@ -327,17 +327,20 @@ export interface Spalteninhalt {
   karten: Karte[];
   /** Erledigt bei Suche oder Filter: ohne Zeitfenster, alle passenden außerhalb des Archivs (M-25) */
   ohneFenster: boolean;
+  /** Erledigt: wie viele Karten außerhalb des Archivs das Zeitfenster gerade verbirgt (HELF-339, "N ältere") */
+  ausserFenster: number;
 }
 
 export function spalteninhalt(b: Board, s: Spalte, f: Kartenfilter, art: Spaltensortierung, fenster: Zeitfenster): Spalteninhalt {
   if (!s.erledigt) {
     const alle = kartenDerSpalte(s.id);
-    return { alle: alle.length, karten: spaltenOrdnung(alle.filter((k) => kartePasst(k, b, f)), art), ohneFenster: false };
+    return { alle: alle.length, karten: spaltenOrdnung(alle.filter((k) => kartePasst(k, b, f)), art), ohneFenster: false, ausserFenster: 0 };
   }
   const ausserhalb = erledigteOhneArchiv(b, s);
   const ohneFenster = filterAktiv(f);
   const grund = ohneFenster ? ausserhalb : sichtbareKarten(b, s, fenster);
-  return { alle: ausserhalb.length, karten: spaltenOrdnung(grund.filter((k) => kartePasst(k, b, f)), art), ohneFenster };
+  return { alle: ausserhalb.length, karten: spaltenOrdnung(grund.filter((k) => kartePasst(k, b, f)), art), ohneFenster,
+           ausserFenster: ausserhalb.length - grund.length };
 }
 
 // ═══ Mein Tag (Heute am Rechner und am Telefon) ══════════════════════════════════════════════════════════

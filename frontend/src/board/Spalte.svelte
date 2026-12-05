@@ -196,6 +196,11 @@
         <button class="knopf ohne klein" onclick={mehrLaden} title="Lädt die nächsten {ladeschritt} (Ladeschritt des Boards); Rollen ans Ende lädt auch">
           <i class="fa-solid fa-angles-down"></i>Mehr laden ({Math.min(weitere, ladeschritt)} weitere)</button>
       {/if}
+      {#if spalte.erledigt && inhalt.ausserFenster > 0}
+        <button class="knopf ohne klein" title="Zeitfenster auf Alle stellen: zeigt alle erledigten Karten bis zum Archiv; nur für dich an diesem Gerät"
+                onclick={() => fensterSetzen(schluessel, spalte.id, "alle")}>
+          <i class="fa-solid fa-clock-rotate-left"></i>{inhalt.ausserFenster} ältere zeigen</button>
+      {/if}
       {#if spalte.erledigt}
         <div class="pw-mehr"><span>Älter als {board.einstellungen.archivTage} Tage im Archiv</span><a href={boardPfad(board.kuerzel, "archiv")}>Archiv</a></div>
       {:else if neuOffen}

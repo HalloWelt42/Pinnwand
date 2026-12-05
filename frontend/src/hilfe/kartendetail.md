@@ -71,7 +71,7 @@ Darunter stehen drei Angaben zum Lesen: **Im Status** mit der Sanduhr (Tage seit
 Oben zeigt der Zähler erledigt/gesamt und ein Balken den Fortschritt; ist alles abgehakt, wird der Zähler grün. Dieselbe Angabe steht auf der Karte im Board. Mit dem Modul KI an der Karte schlägt **Vorschlagen** neue Punkte vor; **Übernehmen** hängt nur die angehakten ans Ende. Eine Checkliste hat höchstens 200 Punkte. Nimmt eine Spalte nur Karten mit abgehakter Checkliste (Schalter **Nur abgehakt**, siehe [Spalten](hilfe:boardeinstellungen/spalten)), kommt die Karte erst hinein, wenn alles abgehakt ist; ein neuer oder wieder geöffneter Punkt schickt sie von dort zurück.
 
 ## Kommentare und Erwähnungen {#kommentare}
-Unten im Detail stehen die Reiter **Kommentare** und **Verlauf**, je mit ihrer Zahl.
+Unten im Detail stehen die Reiter **Kommentare**, **Verlauf** und, wenn es an der Karte Commits gibt oder du welche verknüpfen kannst, **Commits**, je mit ihrer Zahl. Ein langer Kommentar (ab acht Zeilen) steht eingeklappt; **Ganz lesen** darunter nennt seine Zeilen und klappt ihn auf, **Einklappen** wieder zu.
 
 - Oben steht das Feld **Kommentar schreiben, @ erwähnt eine Person**, darunter die Kommentare, der neueste zuerst. Ins Feld tippen. Enter sendet, Umschalt und Enter macht eine neue Zeile; **Senden** geht ebenso. Kommentare verstehen dieselbe Schreibweise wie die Beschreibung.
 - Über dem Feld stehen kleine Knöpfe für die Schreibweise: **fett**, *kursiv*, Überschrift, Liste, Häkchenliste, Zitat, Code und Verweis. Ein Knopf setzt die Zeichen um den markierten Text oder vor jede markierte Zeile. **Vorschau** zeigt unter dem Feld, wie der Kommentar nach dem Senden aussieht, mit Überschriften, Listen, Häkchen, Zitaten, Code, Codeblöcken und Tabellen. Eingefügter Text behält seine Zeilen.
@@ -102,7 +102,7 @@ Verknüpfte Karten ziehen zusammen in andere Spalten (siehe [Verknüpfen](hilfe:
 ## Commits {#commits}
 Ein Commit aus der Programmierarbeit hängt sich von selbst an seine Karte, wenn ihr Schlüssel in der Nachricht steht, etwa "HELF-12: Fehler behoben". Auch ein früherer Schlüssel einer umgezogenen Karte zählt. Eingespielt werden die Commits vom Commitsammler, einem kleinen Programm auf dem Rechner mit den Repos; wie man ihn einrichtet, steht in der Anleitung der Pinnwand (README, Abschnitt Commits).
 
-Der Abschnitt **Commits** zeigt je Commit den kurzen Hash, die erste Zeile der Nachricht, das Repo, wer ihn geschrieben hat und wann; die neuesten stehen oben. Auf der Karte im Board zeigt ein kleines Zeichen, wie viele Commits an ihr hängen.
+Der Reiter **Commits** unten im Detail (neben Kommentare und Verlauf) zeigt je Commit den kurzen Hash, die erste Zeile der Nachricht, das Repo, wer ihn geschrieben hat und wann; die neuesten stehen oben. Auf der Karte im Board zeigt ein kleines Zeichen, wie viele Commits an ihr hängen.
 
 - Liegt das Repo bei einer Git-Verwaltung, öffnet der Pfeil den Commit dort in einem neuen Fenster.
 - Liegt es nur auf dem Rechner, klappt der Pfeil nach unten den Commit hier auf: die ganze Nachricht und die geänderten Dateien.

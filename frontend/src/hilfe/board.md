@@ -102,6 +102,8 @@ Damit die Erledigt-Spalte nicht endlos wächst, zeigt sie nur die Karten eines Z
 
 Daneben steht, wie viele Karten geladen sind, etwa 50 von 120. Die Spalte lädt seitenweise wie jede Spalte: **Mehr laden** oder Rollen ans Ende holt die nächsten.
 
+Verbirgt das Zeitfenster erledigte Karten, die noch nicht im Archiv sind, steht unten in der Spalte etwa **3 ältere zeigen**; der Knopf stellt dein Zeitfenster auf **Alle**.
+
 Solange eine Suche oder ein Filter gilt, steht dort **Ohne Zeitfenster**: die Spalte zeigt dann alle passenden erledigten Karten außerhalb des Archivs.
 
 ## Alterung: die Sanduhr {#alterung}

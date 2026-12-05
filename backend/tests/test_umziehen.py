@@ -46,8 +46,9 @@ async def test_idee_wird_arbeit(pw: Pinnwand):
     assert c["spalte"] == haus["spalten"][0]["id"] and c["zustaendig"] == ["1"]
     assert c["labels"] == [next(l["id"] for l in haus["labels"] if l["name"] == "Garten")]
     assert c["felder"] == {haus["felder"][0]["id"]: "120"}
-    assert c["checkliste"][0]["text"] == "Holz" and c["kommentare"][0]["text"] == "Lärche nehmen"
-    assert c["verlauf"][-1]["text"] == "hat sie aus Ideen (IDEE-1) nach Haushalt verschoben"
+    voll = await pw.ganz("anna", c)
+    assert c["checkliste"][0]["text"] == "Holz" and voll["kommentare"][0]["text"] == "Lärche nehmen"
+    assert voll["verlauf"][-1]["text"] == "hat sie aus Ideen (IDEE-1) nach Haushalt verschoben"
 
     # der alte Schlüssel führt weiter zur Karte; die nächste Idee bekommt trotzdem eine neue Nummer
     assert (await pw.get("anna", "/karten/IDEE-1")).json()["schluessel"] == "HAUS-1"

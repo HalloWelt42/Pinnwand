@@ -14,6 +14,7 @@ import { amZug, type AmZug } from "../regeln/amzug";
 import { hatRecht, imArchiv, imFenster, liegengeblieben, modulAn } from "../regeln/board";
 import { kuerzelPruefen as regelKuerzelPruefen, kuerzelVorschlag as regelKuerzelVorschlag, type KuerzelPruefung } from "../regeln/kuerzel";
 import { minutenAus, plusTage, tageVon, tageZwischen } from "../regeln/tage";
+import { inKommentaren } from "./anwendung/kommentarsuche.svelte";
 import { uhr } from "./uhr.svelte";
 import { ICH } from "./ich";
 import { alterTage, laufendSek } from "./format";
@@ -263,18 +264,22 @@ export function woerter(suche: string): string[] {
 
 function suchtext(k: Karte, b: Board): string {
   return [k.schluessel, `#${k.nummer}`, k.titel, k.beschreibung?.replace(/<[^>]+>/g, " "), k.notizen?.replace(/<[^>]+>/g, " "),
-    ...k.labels.map((l) => b.labels.find((x) => x.id === l)?.name), ...Object.values(k.felder), ...k.kommentare.map((c) => c.text),
+    ...k.labels.map((l) => b.labels.find((x) => x.id === l)?.name), ...Object.values(k.felder),
     ...k.checkliste.map((p) => p.text), ...k.zustaendig.map((p) => konto(p).name)].filter(Boolean).join(" ").toLowerCase();
 }
 
 /** Volltextsuche in Board, Liste und Archiv: jedes Wort muss in den Werten der Karte vorkommen (Schlüssel, Gesamtnummer
  *  als #101 (gefunden auch mit "# 101" oder "101"), Titel,
- *  Beschreibung, Notizen, Labels, eigene Felder, Kommentare, Checkliste, Zuständige), nie in gespeicherten Rohtexten */
+ *  Beschreibung, Notizen, Labels, eigene Felder, Kommentare, Checkliste, Zuständige), nie in gespeicherten Rohtexten.
+ *  Kommentare kennt der Stand nicht mehr (HELF-339): ob ein Wort in ihnen steht, sagt der Server (inKommentaren). */
 export function passt(k: Karte, b: Board, suche: string | string[]): boolean {
   const w = typeof suche === "string" ? woerter(suche) : suche;
   if (!w.length) return true;
   const t = suchtext(k, b);
-  return w.every((x) => t.includes(x));
+  const fehlt = w.filter((x) => !t.includes(x));
+  if (!fehlt.length) return true;
+  const kommentare = inKommentaren(k.id, w);
+  return fehlt.every((x) => kommentare.includes(x));
 }
 
 // ═══ Filter der Werkzeugleiste (Board, Liste, Kalender, Zeitachse) ═══════════════════════════
@@ -461,7 +466,7 @@ export function angefasstWeil(k: Karte, s: Serie): string | undefined {
   if (spalte?.erledigt || k.abgeschlossen) return "erledigt";
   if (k.spalte !== s.zielspalte) return `liegt in ${spalte?.name ?? "einer anderen Spalte"}`;
   if (stand.zeiteintraege.some((e) => e.karte === k.id)) return "mit erfasster Zeit";
-  const zuletzt = k.verlauf.length > 1 ? k.verlauf[k.verlauf.length - 1] : undefined;
+  const zuletzt = k.verlaufzahl > 1 ? k.zuletzt : undefined;
   return zuletzt ? `${konto(zuletzt.von).name} ${zuletzt.text}` : undefined;
 }
 

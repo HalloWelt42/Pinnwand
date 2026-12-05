@@ -80,7 +80,7 @@
             <i class="fa-solid fa-hourglass-half"></i>{alter}</span>
         {/if}
         {#if k.checkliste.length}<span class="pw-angabe" title="Checkliste"><i class="fa-regular fa-square-check"></i>{punkte}/{k.checkliste.length}</span>{/if}
-        {#if k.kommentare.length}<span class="pw-angabe" title="Kommentare"><i class="fa-regular fa-comment"></i>{k.kommentare.length}</span>{/if}
+        {#if k.kommentarzahl}<span class="pw-angabe" title="Kommentare"><i class="fa-regular fa-comment"></i>{k.kommentarzahl}</span>{/if}
         {#if andere.length}<span class="pw-personen">{#each andere.slice(0, 3) as p (p)}<Person id={p} />{/each}</span>{/if}
       </span>
     {/if}

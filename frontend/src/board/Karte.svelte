@@ -151,7 +151,7 @@
       <span class="pw-angabe" class:gut={vollstaendig} title="{erledigtePunkte} von {karte.checkliste.length} Punkten der Checkliste erledigt{vollstaendig ? ': vollständig' : ''}">
         <i class="fa-regular fa-square-check"></i>{erledigtePunkte}/{karte.checkliste.length}</span>
     {/if}
-    {#if karte.kommentare.length}<span class="pw-angabe"><i class="fa-regular fa-comment"></i>{karte.kommentare.length}</span>{/if}
+    {#if karte.kommentarzahl}<span class="pw-angabe"><i class="fa-regular fa-comment"></i>{karte.kommentarzahl}</span>{/if}
     {#if karte.anhaenge.length}<span class="pw-angabe"><i class="fa-solid fa-paperclip"></i>{karte.anhaenge.length}</span>{/if}
     {#if commits}<span class="pw-angabe" title="{commits} {commits === 1 ? 'Commit' : 'Commits'} an dieser Karte"><i class="fa-solid fa-code-commit"></i>{commits}</span>{/if}
     {#if karte.serie}<span class="pw-angabe" title="Aus einer Serie"><i class="fa-solid fa-repeat"></i></span>{/if}

@@ -4,7 +4,7 @@
 // gerade liest.
 
 import { vorleser } from "appkern-oberflaeche";
-import type { Bericht, BerichtInhalt, Board, Karte, Kennung } from "../../modell";
+import type { Bericht, BerichtInhalt, Board, Karte, KarteGanz, Kennung } from "../../modell";
 import { modulAn } from "../../regeln/board";
 import { markdownText } from "../../teile/markdown";
 import { wochentag } from "../../regeln/tage";
@@ -51,13 +51,13 @@ export function checklisteText(k: Karte): string {
 }
 
 /** Alle Kommentare zum Vorlesen, wie die Karte sie zeigt: der neueste zuerst, je mit Person und Zeit */
-export function kommentareText(k: Karte): string {
+export function kommentareText(k: KarteGanz): string {
   return [`Kommentare zu ${k.schluessel}.`,
     ...[...k.kommentare].reverse().map((c) => `${konto(c.von).name}, ${wann(c.zeit)}: ${markdownText(c.text)}`)].join("\n");
 }
 
 /** Der Verlauf zum Vorlesen, der neueste Eintrag zuerst */
-export function verlaufText(k: Karte): string {
+export function verlaufText(k: KarteGanz): string {
   const zeilen = [...k.verlauf].reverse().sort((a, b) => b.zeit.localeCompare(a.zeit));
   return [`Verlauf von ${k.schluessel}.`, ...zeilen.map((e) => `${wann(e.zeit)}: ${konto(e.von).name} ${e.text}.`)].join("\n");
 }

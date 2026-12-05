@@ -17,7 +17,7 @@ export interface AmZug {
 export function amZug(karte: Karte, spalte: Spalte | undefined, ich: Kennung, konto: (id: Kennung) => Konto | undefined): AmZug | null {
   if (!spalte || spalte.erledigt || !karte.zustaendig.includes(ich)) return null;
   if (spalte.pruefung) return { art: "pruefen", seit: karte.bewegtAm };
-  const letzter = karte.kommentare.at(-1);
+  const letzter = karte.letzterKommentar;
   const von = letzter && konto(letzter.von);
   if (letzter && von?.app && von.inhaber === ich) return { art: "frage", seit: letzter.zeit };
   return null;

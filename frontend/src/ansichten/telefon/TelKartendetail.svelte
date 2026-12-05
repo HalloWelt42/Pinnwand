@@ -12,6 +12,7 @@
   import { alterTage, datum, dauer, faelligText, gesamtnummer, uhrzeit, wann } from "../../daten/format";
   import Kennungsknopf from "../../teile/Kennungsknopf.svelte";
   import { betreff, commitsDer, commitsDerKarte, fundort } from "../../daten/anwendung/commits.svelte";
+  import { ganzeKarte } from "../../daten/anwendung/ganzekarte.svelte";
   import { karteText, kommentareText, liest, vorlesen, vorlesenDa } from "../../daten/anwendung/vorlesen.svelte";
   import { board, karte as holeKarte, konto, stand } from "../../daten/stand.svelte";
   import Person from "../../board/Person.svelte";
@@ -34,6 +35,9 @@
   $effect(() => { if (!da) gehe(telPfad("/boards"), true); });
   const k = $derived(holeKarte(kartenId)!);
   const commits = commitsDerKarte(() => kartenId);
+  // Kommentare holt die geöffnete Karte selbst (HELF-339)
+  const geladen = ganzeKarte(() => holeKarte(kartenId));
+  const kommentareNeu = $derived([...(geladen.ganz?.kommentare ?? [])].reverse());
   const b = $derived(board(k.board));
   const spalte = $derived(b.spalten.find((s) => s.id === k.spalte)!);
   const zurueck = $derived(von === "heute" ? telPfad("/heute") : von === "hinweise" ? telPfad("/hinweise") : telPfad(boardPfad(b.kuerzel)));
@@ -194,11 +198,12 @@
     {/if}
 
     <section class="pw-tel-abschnitt" aria-label="Kommentare">
-      <div class="etikett">Kommentare<span class="zaehler">{k.kommentare.length}</span>
-        {#if vorlesenDa(b) && k.kommentare.length}
+      <div class="etikett">Kommentare<span class="zaehler">{k.kommentarzahl}</span>
+        {#if vorlesenDa(b) && geladen.ganz && k.kommentarzahl}
+          {@const voll = geladen.ganz}
           <button class="knopf ohne symbol pw-tel-vorlesen" aria-pressed={liest(`kommentare-${k.id}`)}
                   aria-label={liest(`kommentare-${k.id}`) ? "Vorlesen anhalten" : "Alle Kommentare vorlesen"}
-                  onclick={() => vorlesen(`kommentare-${k.id}`, kommentareText(k), b.id)}>
+                  onclick={() => vorlesen(`kommentare-${k.id}`, kommentareText(voll), b.id)}>
             <i class="fa-solid {liest(`kommentare-${k.id}`) ? 'fa-stop' : 'fa-volume-high'}"></i></button>
         {/if}</div>
       <div class="pw-tel-schreiben">
@@ -208,7 +213,7 @@
         <button class="knopf" disabled={!kommentar.trim()} onclick={senden}><i class="fa-solid fa-paper-plane"></i>Senden</button>
       </div>
       <!-- neueste zuerst, nach unten in die Vergangenheit (HELF-50) -->
-      {#each [...k.kommentare].reverse() as c (c.id)}
+      {#each kommentareNeu as c (c.id)}
         <div class="pw-tel-kommentar">
           <Person id={c.von} />
           <div class="blase"><div class="kopfzeile"><b>{konto(c.von).name}</b><span>{wann(c.zeit)}</span>
@@ -227,6 +232,8 @@
             {/if}
             {#if c.bilder?.length}<Kommentarbilder karte={k} namen={c.bilder} />{/if}</div>
         </div>
+      {:else}
+        {#if k.kommentarzahl}<div class="schwach">{geladen.fehler || "Kommentare werden geladen"}</div>{/if}
       {/each}
     </section>
 

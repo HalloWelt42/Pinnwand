@@ -68,7 +68,10 @@ async def test_karten_nummern_laufen_nur_vorwaerts(pw: Pinnwand):
     b = await pw.board("anna")
     k1 = await pw.karte("anna", b, "Fenster putzen")
     assert (k1["schluessel"], k1["spalte"], k1["zustaendig"], k1["art"]) == ("HAUS-1", spalte(b, "Offen"), ["1"], "arbeit")
-    assert k1["verlauf"] == [{"zeit": "2026-10-27T10:00:00", "von": "1", "text": "hat die Karte angelegt"}]
+    assert (await karte(pw, "anna", "HAUS-1"))["verlauf"] == [{"zeit": "2026-10-27T10:00:00", "von": "1", "text": "hat die Karte angelegt"}]
+    # Stand und Antworten tragen die Karte ohne Kommentare und Verlauf, mit ihrer Zusammenfassung (HELF-339)
+    assert "verlauf" not in k1 and "kommentare" not in k1
+    assert (k1["kommentarzahl"], k1["verlaufzahl"], k1["angelegtVon"], k1["zuletzt"]["text"]) == (0, 1, "1", "hat die Karte angelegt")
     r = await pw.post("anna", f"/boards/{b['id']}/karten", {"titel": "Keller"})
     assert r.json()["meldung"] == "HAUS-2 in Offen angelegt"
     assert (await pw.post("anna", f"/rueckgaengig/{r.json()['rueckgaengig']}")).status_code == 200

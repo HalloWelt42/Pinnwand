@@ -56,7 +56,7 @@ async def test_timer_bucht_und_fasst_sitzungen_zusammen(pw: Pinnwand):
     s = await pw.stand("anna")
     assert s["timer"] == [{"id": "1", "konto": "1", "karte": k["id"], "board": b["id"], "seit": "2026-10-27T10:00:00", "fassung": 1}]
     karte = next(c for c in s["karten"] if c["id"] == k["id"])
-    assert karte["start"] == "2026-10-27" and karte["verlauf"][-1]["text"] == "hat den Timer gestartet"
+    assert karte["start"] == "2026-10-27" and karte["zuletzt"]["text"] == "hat den Timer gestartet"
 
     vor(pw, 90)
     assert (await ok(pw, "anna", "/timer/anhalten"))["meldung"] == "HAUS-1 angehalten, 1:30 gebucht"
@@ -127,7 +127,7 @@ async def test_timer_enden_von_selbst(pw: Pinnwand):
     assert a["meldung"] == "HAUS-1 erledigt; dein Timer ist gestoppt, 0:45 gebucht"
     s = await pw.stand("anna")
     assert s["timer"] == [] and sorted(e["konto"] for e in s["zeiteintraege"]) == ["1", "2"]
-    verlauf = [v["text"] for v in next(c for c in s["karten"] if c["id"] == k["id"])["verlauf"]]
+    verlauf = [v["text"] for v in (await pw.ganz("anna", k))["verlauf"]]
     assert "Timer von bert: 0:45 gebucht" in verlauf and "Timer: 0:45 gebucht" in verlauf
     await abgelehnt(pw, "anna", "/timer/starten", {"karte": k["id"]}, 400, "Auf einer erledigten Karte läuft kein Timer")
 
@@ -143,7 +143,8 @@ async def test_timer_enden_von_selbst(pw: Pinnwand):
     vor(pw, 5)
     a = await ok(pw, "anna", "/karten/in-papierkorb", {"ids": [dritte["id"]]})
     assert a["meldung"].endswith("; dein Timer ist gestoppt, 0:05 gebucht")
-    papierkorb = (await pw.stand("anna"))["papierkorb"][0]["karten"][0]
+    eintrag = (await pw.stand("anna"))["papierkorb"][0]
+    papierkorb = (await pw.app.state.dienste.anwendung.v.lies("papierkorb", eintrag["id"]))["karten"][0]
     assert papierkorb["verlauf"][-2]["text"] == "Timer: 0:05 gebucht"         # der Verlauf liegt mit im Papierkorb
 
     vierte = await pw.karte("anna", b, "Heizung")

@@ -7,6 +7,7 @@
   // Kommentare stehen eingeklappt (ab LANG_ZEILEN Zeilen) und klappen mit "Ganz lesen" auf; eigene klappen beim Bearbeiten auf.
   import { darf } from "../daten/abfragen";
   import { commitsDer } from "../daten/anwendung/commits.svelte";
+  import { ganzeKarte } from "../daten/anwendung/ganzekarte.svelte";
   import Commits from "./Commits.svelte";
   import { kommentieren } from "../daten/anwendung/karten.svelte";
   import { kommentareText, liest, verlaufText, vorlesen, vorlesenDa } from "../daten/anwendung/vorlesen.svelte";
@@ -45,9 +46,13 @@
   /** Kennung des eigenen Kommentars, der gerade bearbeitet wird (HELF-94) */
   let bearbeite = $state<string | null>(null);
   /** neueste zuerst; was im selben Augenblick geschah, in der Folge, in der es geschah, von hinten */
-  const verlauf = $derived([...karte.verlauf].reverse().sort((a, b) => b.zeit.localeCompare(a.zeit)));
+  // Kommentare und Verlauf holt die geöffnete Karte selbst (HELF-339); die Zahlen stehen schon im Stand
+  const geladen = ganzeKarte(() => karte);
+  const verlauf = $derived([...(geladen.ganz?.verlauf ?? [])].reverse().sort((a, b) => b.zeit.localeCompare(a.zeit)));
   /** Kommentare neueste zuerst, mit ihrer Stelle an der Karte (die Kennung des Vorlesens hängt daran) */
-  const kommentare = $derived(karte.kommentare.map((c, i) => ({ c, i })).reverse());
+  const kommentare = $derived((geladen.ganz?.kommentare ?? []).map((c, i) => ({ c, i })).reverse());
+  /** noch nicht da, aber es gibt welche: statt "Noch keine" steht "wird geladen" da */
+  const laedt = $derived(!geladen.ganz && !geladen.fehler);
 
   /** das Feld leert sich sofort; lehnt der Server ab, steht der Text wieder da */
   async function senden(): Promise<void> {
@@ -66,19 +71,23 @@
 
 <section class="pw-abschnitt">
   <div class="reiter pw-detail-reiter">
-    <button class:aktiv={reiter === "kommentare"} onclick={() => (reiter = "kommentare")}><i class="fa-regular fa-comment"></i>Kommentare<span class="zaehler">{karte.kommentare.length}</span></button>
-    <button class:aktiv={reiter === "verlauf"} onclick={() => (reiter = "verlauf")}><i class="fa-solid fa-clock-rotate-left"></i>Verlauf<span class="zaehler">{karte.verlauf.length}</span></button>
+    <button class:aktiv={reiter === "kommentare"} onclick={() => (reiter = "kommentare")}><i class="fa-regular fa-comment"></i>Kommentare<span class="zaehler">{karte.kommentarzahl}</span></button>
+    <button class:aktiv={reiter === "verlauf"} onclick={() => (reiter = "verlauf")}><i class="fa-solid fa-clock-rotate-left"></i>Verlauf<span class="zaehler">{karte.verlaufzahl}</span></button>
     {#if commits}
       <button class:aktiv={reiter === "commits"} onclick={() => (reiter = "commits")}><i class="fa-solid fa-code-commit"></i>Commits<span class="zaehler">{commitsDer(karte.id).length}</span></button>
     {/if}
-    {#if vorlesenDa(board) && reiter !== "commits" && (reiter === "verlauf" ? karte.verlauf.length : karte.kommentare.length)}
+    {#if vorlesenDa(board) && geladen.ganz && reiter !== "commits" && (reiter === "verlauf" ? karte.verlaufzahl : karte.kommentarzahl)}
+      {@const voll = geladen.ganz}
       {@const kennung = `${reiter}-${karte.id}`}
       <button class="knopf ohne symbol klein pw-aktivitaet-vorlesen" aria-pressed={liest(kennung)}
               title={liest(kennung) ? "Vorlesen anhalten" : reiter === "verlauf" ? "Ganzen Verlauf vorlesen, neueste zuerst" : "Alle Kommentare vorlesen, neueste zuerst"}
-              onclick={() => vorlesen(kennung, reiter === "verlauf" ? verlaufText(karte) : kommentareText(karte), board.id)}>
+              onclick={() => vorlesen(kennung, reiter === "verlauf" ? verlaufText(voll) : kommentareText(voll), board.id)}>
         <i class="fa-solid {liest(kennung) ? 'fa-stop' : 'fa-volume-high'}"></i></button>
     {/if}
   </div>
+  {#if geladen.fehler && reiter !== "commits"}
+    <div class="hinweis warnung"><i class="fa-solid fa-triangle-exclamation"></i><div>{geladen.fehler}</div></div>
+  {/if}
   {#if reiter === "kommentare"}
     {#if darf(board, "kommentieren")}
       <div class="pw-kommentar"><Person id={ICH} />
@@ -125,7 +134,7 @@
           {/if}
           {#if c.bilder?.length}<Kommentarbilder {karte} namen={c.bilder} />{/if}</div></div>
     {:else}
-      <div class="schwach pw-detail-leer">Noch keine Kommentare.</div>
+      <div class="schwach pw-detail-leer">{laedt && karte.kommentarzahl ? "Kommentare werden geladen" : "Noch keine Kommentare."}</div>
     {/each}
   {:else if reiter === "commits"}
     <Commits {karte} {schreiben} eingebettet />
@@ -135,7 +144,7 @@
         <div class="pw-verlauf-zeile"><span class="zeit">{wann(e.zeit)}</span><span><b title={konto(e.von).name}>{konto(e.von).kuerzel}</b> {e.text}
           {#if e.vorher}<details class="pw-verlauf-vorher"><summary>Alte Fassung</summary><div class="pw-md">{@html markdownHtml(e.vorher, optionen)}</div></details>{/if}</span></div>
       {:else}
-        <div class="schwach pw-detail-leer">Noch kein Verlauf.</div>
+        <div class="schwach pw-detail-leer">{laedt && karte.verlaufzahl ? "Verlauf wird geladen" : "Noch kein Verlauf."}</div>
       {/each}
     </div>
   {/if}

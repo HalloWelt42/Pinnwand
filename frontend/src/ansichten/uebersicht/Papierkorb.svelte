@@ -76,7 +76,7 @@
   function verlust(liste: Geloescht[]): string {
     const karten = liste.flatMap((e) => e.karten);
     const sek = karten.reduce((s, k) => s + sekunden(k), 0);
-    const kommentare = karten.reduce((s, k) => s + k.kommentare.length, 0);
+    const kommentare = karten.reduce((s, k) => s + k.kommentarzahl, 0);
     const anhaenge = karten.reduce((s, k) => s + k.anhaenge.length, 0);
     const gruppe = [...new Set(liste.flatMap((e) => e.karten.flatMap((k) => verknuepft(k, e))))];
     const teile = [
@@ -102,7 +102,7 @@
       <span class="pw-angabe flaeche" title="Gebuchte Zeit; sie bleibt in den Zeitkonten, auch nach dem Entfernen">
         <i class="fa-regular fa-clock"></i>{dauer(sekunden(k))}<span class="schwach">({personen.map((p) => `${konto(p.konto).name} ${dauer(p.sek)}`).join(", ")})</span></span>
     {/if}
-    {#if k.kommentare.length}<span class="pw-angabe flaeche"><i class="fa-regular fa-comment"></i>{k.kommentare.length} {k.kommentare.length === 1 ? "Kommentar" : "Kommentare"}</span>{/if}
+    {#if k.kommentarzahl}<span class="pw-angabe flaeche"><i class="fa-regular fa-comment"></i>{k.kommentarzahl} {k.kommentarzahl === 1 ? "Kommentar" : "Kommentare"}</span>{/if}
     {#if k.anhaenge.length}<span class="pw-angabe flaeche" title={k.anhaenge.map((a) => a.name).join(", ")}><i class="fa-solid fa-paperclip"></i>{k.anhaenge.length} {k.anhaenge.length === 1 ? "Anhang" : "Anhänge"}</span>{/if}
     {#if k.checkliste.length}<span class="pw-angabe flaeche"><i class="fa-regular fa-square-check"></i>{punkte}/{k.checkliste.length}</span>{/if}
     {#if gruppe.length}<span class="pw-angabe flaeche" title="Verknüpfte Aufgaben mit geteilter Zeit; Wiederherstellen fügt die Karte wieder in die Gruppe">

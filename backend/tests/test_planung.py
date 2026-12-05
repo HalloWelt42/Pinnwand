@@ -34,7 +34,7 @@ async def test_vorbuchung_und_tageswechsel(pw: Pinnwand):
     assert sorted(k) == ["2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30"]
     c = k["2026-10-28"]
     assert (c["titel"], c["zustaendig"], c["schaetzungMin"], c["spalte"]) == ("09:00 Runde", ["1", "2"], 30, spalte(b, "Offen"))
-    assert c["verlauf"][0]["text"] == "aus der Serie Runde angelegt"
+    assert (await pw.ganz("anna", c))["verlauf"][0]["text"] == "aus der Serie Runde angelegt"
 
     # der Begleiter am Freitag: der Vorlauf reicht bis Montag, nur der kommt dazu; doppelt legt nichts doppelt an
     stellen(pw, 30)
@@ -43,7 +43,7 @@ async def test_vorbuchung_und_tageswechsel(pw: Pinnwand):
     assert (await serien.alle_vorbuchen()).geaendert == []
     k = await serienkarten(pw)
     assert sorted(k)[-1] == "2026-11-02" and len(k) == 5
-    assert k["2026-11-02"]["verlauf"][0]["von"] == "pinnwand"
+    assert (await pw.ganz("anna", k["2026-11-02"]))["verlauf"][0]["von"] == "pinnwand"
 
 
 async def test_aendern_pause_und_auslass(pw: Pinnwand):

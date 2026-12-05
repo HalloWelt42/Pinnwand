@@ -111,7 +111,7 @@ async def test_neuer_punkt_in_pruefung_schickt_zurueck(pw: Pinnwand):
     c = await _karte(pw, k["id"])
     assert c["spalte"] == spalte(b, "Eingang")
     assert "Checkliste wieder offen, zurück nach Eingang" in r["meldung"]
-    assert any(e["text"] == "Checkliste wieder offen: zurück aus Prüfung" for e in c["verlauf"])
+    assert any(e["text"] == "Checkliste wieder offen: zurück aus Prüfung" for e in (await pw.ganz("anna", c))["verlauf"])
 
 
 async def test_haken_entfernen_in_erledigt_schickt_zurueck(pw: Pinnwand):

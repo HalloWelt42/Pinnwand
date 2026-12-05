@@ -29,7 +29,7 @@ async def test_helfer_ist_eine_eigene_person(pw: Pinnwand):
     assert zeiten == {"Helfer: Arbeit": s["ich"], "selbst": "1"}
     # Kommentar und Timer laufen unter ihm
     await ok(pw, "helfer", f"/karten/{k['id']}/kommentieren", {"text": "Erledigt."})
-    karte = next(x for x in (await pw.stand("anna"))["karten"] if x["id"] == k["id"])
+    karte = await pw.ganz("anna", k)
     assert karte["kommentare"][-1]["von"] == s["ich"]
     await ok(pw, "helfer", "/timer/starten", {"karte": k["id"]})
     await ok(pw, "anna", "/timer/starten", {"karte": k["id"]})            # annas eigener Timer läuft daneben
@@ -65,7 +65,7 @@ async def test_altbestand_eindeutiges_geht_ueber(pw: Pinnwand):
     v = pw.app.state.dienste.anwendung.v
     assert await v.db.transaktion(lambda c: altbestand.uebertragen(c, "2026-10-27T00:00:00")) == 3
     assert await v.db.transaktion(lambda c: altbestand.uebertragen(c, "2026-10-27T00:00:00")) == 0
-    karte = next(x for x in (await pw.stand("anna"))["karten"] if x["id"] == k["id"])
+    karte = await pw.ganz("anna", k)
     assert [(c["text"][:7], c["von"]) for c in karte["kommentare"]] == [("Ursache", helfer), ("Danke, ", "1")]
     verlauf = [(e["text"], e["von"] == helfer) for e in karte["verlauf"]]
     assert verlauf == [("hat die Karte angelegt", False), ("hat kommentiert", True), ("hat kommentiert", False),

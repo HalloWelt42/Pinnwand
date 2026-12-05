@@ -58,7 +58,10 @@ async def test_karte_in_papierkorb_und_zurueck(pw: Pinnwand):
     assert (e["art"], e["board"], e["von"], e["am"]) == ("karte", b["id"], "1", "2026-10-27T10:00:00")
     assert e["stelle"] == {"spalte": spalte(b, "Offen"), "platz": 1}
     assert e["karten"][0]["schluessel"] == "HAUS-2"
-    assert e["karten"][0]["verlauf"][-1]["text"] == "hat sie in den Papierkorb gelegt"
+    # im Stand zugeschnitten wie jede Karte (HELF-339); gespeichert liegt der ganze Verlauf mit im Papierkorb
+    assert "verlauf" not in e["karten"][0] and e["karten"][0]["zuletzt"]["text"] == "hat sie in den Papierkorb gelegt"
+    gespeichert = await pw.app.state.dienste.anwendung.v.lies("papierkorb", e["id"])
+    assert gespeichert["karten"][0]["verlauf"][-1]["text"] == "hat sie in den Papierkorb gelegt"
     assert (await pw.get("anna", "/karten/HAUS-2")).status_code == 404
 
     r = await pw.post("anna", f"/papierkorb/{e['id']}/wiederherstellen")

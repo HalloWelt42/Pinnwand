@@ -31,6 +31,11 @@ def router(geruest: Geruest, d: Dienste) -> APIRouter:
     async def karte(schluessel: str, konto: Konto = Depends(ich)) -> dict:
         return await tun(d.abfragen.karte(konto, schluessel))
 
+    @r.get("/suche/kommentare")
+    async def kommentarsuche(wort: list[str] = Query(default=[]), konto: Konto = Depends(ich)) -> dict[str, list[str]]:
+        """Welche der Wörter in den Kommentaren welcher Karte stehen (HELF-339)."""
+        return await tun(d.abfragen.kommentarsuche(konto, wort))
+
     @r.get("/boards/{board_id}/archiv")
     async def archiv(board_id: Kennung, versatz: int = Query(0, ge=0), grenze: int = Query(50, ge=1, le=500),
                      konto: Konto = Depends(ich)) -> dict:

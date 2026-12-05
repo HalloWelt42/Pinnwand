@@ -15,9 +15,14 @@ from ..regeln.tage import ist_tag, tage_zwischen
 from .hinweise import ARTEN_DA, WEGE_DA, vorgabe
 from .rahmen import Abgelehnt, Anwendung
 from .sicht import mitglieder, sichtbare_personen, sieht_abwesenheit, sieht_zeit
+from .zuschnitt import fuer_geraete, karte_fuer_listen
 
 #: längster Zeitraum einer Abfrage des Teams (Tage)
 TEAM_TAGE = 62
+
+
+#: so viele Wörter nimmt die Kommentarsuche höchstens
+SUCHWOERTER = 12
 
 
 class Stand(Modell):
@@ -118,13 +123,13 @@ class Abfragen:
             jetzt=self.a.uhr.jetzt(), ich=konto.id, module_da=list(MODULE_DA),
             konten=await self.a.v.alle("konten"),
             boards=[b.json_daten() for b in boards],
-            karten=karten,
+            karten=[karte_fuer_listen(d) for d in karten],
             gruppen=gruppen,
             laufnummern=laufnummern,
             ordner=await self.a.v.alle("ordner", "konto=?", (konto.id,), "reihe"),
             hinweise=await self.a.v.alle("hinweise", "konto=?", (konto.id,), "zeit DESC"),
             vorlagen=vorlagen,
-            papierkorb=papierkorb,
+            papierkorb=[fuer_geraete("papierkorb", d) for d in papierkorb],
             entfernt=entfernt,
             einstellungen=(await self.a.v.lies("person_einstellungen", konto.id)) or {"id": konto.id, "hinweise": {}},
             timer=timer,
@@ -216,6 +221,26 @@ class Abfragen:
             raise Abgelehnt(f"Die Karte {schluessel} liegt in einem Board, in dem du nicht Mitglied bist", 403)
         return d
 
+    async def kommentarsuche(self, konto: Konto, woerter: list[str]) -> dict[Kennung, list[str]]:
+        """Welche Suchwörter in den Kommentaren welcher Karte stehen (HELF-339): der Stand trägt keine Kommentartexte
+        mehr, die Volltextsuche der Geräte fragt hier nach und zählt ein Wort als gefunden, wenn es in den Feldern der
+        Karte oder in ihren Kommentaren steht. Alle Karten der Boards, in denen die Person Mitglied ist, auch archivierte;
+        ohne Unterschied von Groß und Klein. Nur Karten mit mindestens einem Treffer."""
+        woerter = list(dict.fromkeys(w.lower() for w in woerter if w.strip()))[:SUCHWOERTER]
+        ids = [b.id for b in await self.alle_boards() if konto.id in mitglieder(b)]
+        if not woerter or not ids:
+            return {}
+        frage = ",".join("?" * len(ids))
+        zeilen = await self.a.v.db.zeilen(
+            "SELECT k.id AS karte, group_concat(json_extract(c.value, '$.text'), char(10)) AS text "
+            f"FROM karten k, json_each(k.daten, '$.kommentare') c WHERE k.board IN ({frage}) GROUP BY k.id", tuple(ids))
+        treffer: dict[Kennung, list[str]] = {}
+        for z in zeilen:
+            text = (z["text"] or "").lower()
+            if gefunden := [w for w in woerter if w in text]:
+                treffer[z["karte"]] = gefunden
+        return treffer
+
     async def archiv(self, konto: Konto, board_id: Kennung, versatz: int = 0, grenze: int = 50) -> dict:
         """Archivierte Karten eines Boards, neueste zuerst, seitenweise, mit der Gesamtzahl."""
         b = await self.a.v.lies("boards", board_id)
@@ -226,7 +251,7 @@ class Abfragen:
         alle = [d for d in await self.a.v.alle("karten", "board=?", (board_id,)) if d.get("abgeschlossen")
                 and im_archiv(_karte(d), board.einstellungen, heute)]
         alle.sort(key=lambda d: d["abgeschlossen"], reverse=True)
-        return {"gesamt": len(alle), "karten": alle[versatz:versatz + grenze]}
+        return {"gesamt": len(alle), "karten": [karte_fuer_listen(d) for d in alle[versatz:versatz + grenze]]}
 
 
 def _karte(d: dict) -> Karte:

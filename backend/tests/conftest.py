@@ -58,6 +58,13 @@ class Pinnwand:
         assert r.status_code == 200, r.text
         return next(b for b in (await self.stand(wer))["boards"] if b["kuerzel"] == kuerzel)
 
+    async def ganz(self, wer: str, karte: dict | str) -> dict:
+        """Die ganze Karte mit Kommentaren und Verlauf (Stand und Ereignisse tragen sie ohne beide, HELF-339); `karte`
+        als Zeile oder Schlüssel."""
+        r = await self.get(wer, f"/karten/{karte if isinstance(karte, str) else karte['schluessel']}")
+        assert r.status_code == 200, r.text
+        return r.json()
+
     async def karte(self, wer: str, board: dict, titel: str, spalte: str | None = None, **mehr) -> dict:
         r = await self.post(wer, f"/boards/{board['id']}/karten", {"titel": titel, "spalte": spalte, **mehr})
         assert r.status_code == 200, r.text

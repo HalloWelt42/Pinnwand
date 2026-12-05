@@ -303,7 +303,10 @@ export interface Karte {
   faellig?: string;
   labels: Kennung[];
   checkliste: Punkt[];
-  kommentare: Kommentar[];
+  /** Zahl der Kommentare; die Kommentare selbst trägt `KarteGanz` (HELF-339) */
+  kommentarzahl: number;
+  /** wer zuletzt kommentierte und wann (Am Zug) */
+  letzterKommentar?: { von: Kennung; zeit: string };
   cover?: Farbe;
   blockiert?: string;
   schaetzungMin?: number;
@@ -318,11 +321,24 @@ export interface Karte {
   felder: Record<Kennung, string>;
   anhaenge: Anhang[];
   transkripte: TranskriptMarke[];
-  verlauf: Ereignis[];
+  /** Zahl der Verlaufszeilen und die letzte; den Verlauf selbst trägt `KarteGanz` (HELF-339) */
+  verlaufzahl: number;
+  zuletzt?: Ereignis;
+  /** wer die Karte angelegt hat */
+  angelegtVon?: Kennung;
   /** Platz in der Spalte (Gleitkomma mit Raum dazwischen); offene Spalten ordnen danach */
   reihe: number;
   /** Schlüssel aus Boards, in denen die Karte vorher lag; ein alter Verweis führt weiter zu ihr */
   frueher?: string[];
+  /** Fassung der Zeile beim Server; jede Änderung zählt sie hoch (die geöffnete Karte lädt dann neu) */
+  fassung?: number;
+}
+
+/** Eine Karte mit Kommentaren und Verlauf: einzeln vom Server (GET /karten/{schluessel}) für die geöffnete Karte, und so
+ *  liegt sie im Papierkorb. Stand und Ereignisse tragen sie ohne beide, nur mit Zahl und letztem Eintrag (HELF-339). */
+export interface KarteGanz extends Karte {
+  kommentare: Kommentar[];
+  verlauf: Ereignis[];
 }
 
 /** Verknüpfte Karten eines Boards: ziehen zusammen und teilen auf Wunsch ihre Zeit */

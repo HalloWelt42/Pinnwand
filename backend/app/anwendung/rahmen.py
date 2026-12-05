@@ -17,6 +17,7 @@ from ..uhr import Uhr
 from ..verzeichnis import Bild, Schreiber, Verzeichnis
 from .ereignisse import Ereignisse, Geaendert, Neuigkeit
 from .sicht import Sicht
+from .zuschnitt import fuer_geraete
 
 #: Die Sitzung, aus der die laufende Anfrage kommt (Kopf der Anfrage, nur App-Zugänge schicken sie; HELF-339). Die
 #: Schnittstelle setzt sie je Anfrage, jede Änderung reicht sie an ihren Kontext weiter.
@@ -171,7 +172,8 @@ class Anwendung:
         for b in bilder:
             for melden_an in self._beobachter.get(b.tabelle, []):
                 melden_an(b)
-        anteile = [Anteil(Geaendert(tabelle=b.tabelle, id=b.id, daten=b.nachher), *sichten[(b.tabelle, b.id)]) for b in bilder]
+        anteile = [Anteil(Geaendert(tabelle=b.tabelle, id=b.id, daten=fuer_geraete(b.tabelle, b.nachher)), *sichten[(b.tabelle, b.id)])
+                   for b in bilder]
         self._verteilen(anteile, konto.id, text if melden else None)
         return Antwort(meldung=text if melden else None, rueckgaengig=journal if (rueckgaengig and journal) else None,
                        geaendert=[g for a in anteile if (g := a.fuer(konto.id))])

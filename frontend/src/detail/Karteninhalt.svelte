@@ -47,7 +47,7 @@
   const spalte = $derived(board.spalten.find((s) => s.id === k.spalte)!);
   const teilen = $derived(stand.gruppen.find((g) => g.id === k.gruppe)?.zeitTeilen ?? false);
   const imStatus = $derived(alterTage(k.bewegtAm));
-  const erstellt = $derived(k.verlauf.find((e) => e.text === "hat die Karte angelegt")?.von);
+  const erstellt = $derived(k.angelegtVon);
   const schreiben = $derived(darf(board, "karten.bearbeiten"));
   let zuweisen = $state("");
 

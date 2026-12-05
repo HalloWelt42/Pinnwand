@@ -1,8 +1,9 @@
 """Commits an Karten (HELF-35). Ein eigenes kleines Programm (sammler/commitsammler.py) liest Commits aus Git-Repos und
 spielt sie ein; nur der Besitzer der App darf das. Die Pinnwand merkt sich jeden Commit (Tabelle `commits`, für niemanden
-sichtbar) und hängt ihn an jede Karte, deren Schlüssel in seiner Nachricht steht (Tabelle `commitbezuege`, je Commit und
-Karte eine Zeile mit allem, was die Karte zeigt; sichtbar für die Mitglieder des Boards). Dazu von Hand verknüpfen und
-lösen am Ticket. Ein gelöster Bezug aus der Nachricht bleibt als gelöst stehen, damit der nächste Abgleich ihn nicht
+sichtbar, je Repo eine Zeile) und hängt ihn an jede Karte, deren Schlüssel in seiner Nachricht steht (Tabelle
+`commitbezuege`, je Hash und Karte eine schlanke Zeile, sichtbar für die Mitglieder des Boards; HELF-339: derselbe Commit
+in mehreren Repos und Arbeitskopien zählt einmal). Nachricht, Dateien und Fundorte holt die geöffnete Karte (`an_karte`).
+Dazu von Hand verknüpfen und lösen am Ticket. Ein gelöster Bezug aus der Nachricht bleibt als gelöst stehen, damit der nächste Abgleich ihn nicht
 wieder anhängt."""
 
 from __future__ import annotations
@@ -13,10 +14,11 @@ from collections.abc import Callable
 
 from pydantic import Field
 
-from ..modell import Board, Commit, CommitArt, CommitBezug, Karte, Kennung, Konto, Modell
+from ..modell import Board, Commit, CommitAnKarte, CommitArt, CommitBezug, CommitOrt, Karte, Kennung, Konto, Modell
 from ..regeln.board import hat_recht
 from .kartenbasis import karte_lesen, vermerken
 from .rahmen import Abgelehnt, Antwort, Anwendung, Kontext
+from .sicht import mitglieder
 
 #: so viele Commits nimmt eine Sendung höchstens
 SENDUNG_HOECHSTENS = 500
@@ -108,9 +110,24 @@ def commit_kennung(repo: str, hash: str) -> Kennung:
     return f"{repo}@{hash}"
 
 
-def bezug_kennung(commit: Kennung, karte: Kennung) -> Kennung:
-    """Fest aus Commit und Karte (so findet das Einspielen einen Bezug wieder), ohne Schrägstrich für den Weg."""
-    return "cb-" + hashlib.sha1(f"{commit}>{karte}".encode()).hexdigest()[:20]
+def bezug_kennung(hash: str, karte: Kennung) -> Kennung:
+    """Fest aus Hash und Karte (so findet das Einspielen einen Bezug wieder, aus welchem Repo der Commit auch kommt)."""
+    return "cb-" + hashlib.sha1(f"{hash}>{karte}".encode()).hexdigest()[:20]
+
+
+def ort_rang(c: Commit | dict) -> tuple[bool, int, str]:
+    """Welcher Fundort eines Commits vorn steht: mit Verweis in eine Git-Verwaltung, dann der kürzeste Name (das Repo
+    eher als seine Arbeitskopien, die den Namen verlängern)."""
+    d = c.model_dump() if isinstance(c, Commit) else c
+    return d.get("verweis") is None, len(d.get("reponame") or ""), d.get("reponame") or ""
+
+
+def je_hash(zeilen: list[dict]) -> dict[str, list[Commit]]:
+    """Commits nach Hash, je Hash die Fundorte in der Reihenfolge von `ort_rang`; die Hashes in der Folge der Zeilen."""
+    gruppen: dict[str, list[Commit]] = {}
+    for z in zeilen:
+        gruppen.setdefault(z["hash"], []).append(Commit.model_validate(z))
+    return {h: sorted(cs, key=ort_rang) for h, cs in gruppen.items()}
 
 
 def kartenverzeichnis(k: Kontext) -> dict[str, Karte]:
@@ -125,9 +142,15 @@ def kartenverzeichnis(k: Kontext) -> dict[str, Karte]:
     return karten
 
 
-def bezug_aus(c: Commit, karte: Karte, art: CommitArt, k: Kontext) -> CommitBezug:
-    return CommitBezug(**{**c.model_dump(), "id": bezug_kennung(c.id, karte.id)}, commit=c.id, karte=karte.id,
-                       board=karte.board, art=art, von=k.konto.id, am=k.jetzt)
+def bezug_aus(hash: str, karte: Karte, art: CommitArt, k: Kontext) -> CommitBezug:
+    return CommitBezug(id=bezug_kennung(hash, karte.id), hash=hash, karte=karte.id, board=karte.board, art=art,
+                       von=k.konto.id, am=k.jetzt)
+
+
+def ortname(k: Kontext, hash: str) -> str:
+    """Name des ersten Fundorts eines Commits, für den Verlauf der Karte."""
+    orte = je_hash(k.s.alle("commits", "hash=?", (hash,))).get(hash)
+    return orte[0].reponame if orte else "?"
 
 
 def bezuege_umziehen(k: Kontext, karte: Karte) -> None:
@@ -135,12 +158,6 @@ def bezuege_umziehen(k: Kontext, karte: Karte) -> None:
     for d in k.s.alle("commitbezuege", "karte=?", (karte.id,)):
         if d.get("board") != karte.board:
             k.s.schreib("commitbezuege", {**d, "board": karte.board})
-
-
-def bezug_auffrischen(alt: CommitBezug, c: Commit) -> CommitBezug:
-    """Ein bestehender Bezug mit den neuen Angaben des Commits (Verweis, Quelle, Name), Art und Lösung bleiben."""
-    return alt.model_copy(update={"repo": c.repo, "reponame": c.reponame, "quelle": c.quelle, "autor": c.autor,
-                                  "zeit": c.zeit, "nachricht": c.nachricht, "dateien": c.dateien, "verweis": c.verweis})
 
 
 class Commits:
@@ -169,12 +186,6 @@ class Commits:
                     zahlen["neu"] += 1
                 if alt is None or {**alt, "fassung": None} != {**daten, "fassung": None}:
                     k.s.schreib("commits", daten)
-                    # bestehende Bezüge (auch von Hand) mit den neuen Angaben
-                    for d in k.s.alle("commitbezuege", "commitkennung=?", (c.id,)):
-                        b = CommitBezug.model_validate(d)
-                        neu = bezug_auffrischen(b, c)
-                        if neu != b:
-                            k.s.schreib("commitbezuege", neu.json_daten())
                 schluessel = schluessel_in(c.nachricht)
                 if not schluessel:
                     continue
@@ -182,9 +193,9 @@ class Commits:
                     karten = kartenverzeichnis(k)
                 for s in schluessel:
                     karte = karten.get(s)
-                    if karte is None or k.s.lies("commitbezuege", bezug_kennung(c.id, karte.id)) is not None:
+                    if karte is None or k.s.lies("commitbezuege", bezug_kennung(c.hash, karte.id)) is not None:
                         continue
-                    k.s.schreib("commitbezuege", bezug_aus(c, karte, "kennung", k).json_daten())
+                    k.s.schreib("commitbezuege", bezug_aus(c.hash, karte, "kennung", k).json_daten())
                     zahlen["verknuepft"] += 1
             if not zahlen["neu"] and not zahlen["verknuepft"]:
                 return None
@@ -205,9 +216,9 @@ class Commits:
         def vorschlagen(k: Kontext, karte: Karte, c: Commit, grund: str, je_karte: dict[str, int]) -> None:
             if je_karte.get(karte.id, 0) >= VORSCHLAEGE_JE_KARTE:
                 return
-            if k.s.lies("commitbezuege", bezug_kennung(c.id, karte.id)) is not None:
+            if k.s.lies("commitbezuege", bezug_kennung(c.hash, karte.id)) is not None:
                 return
-            b = bezug_aus(c, karte, "vorschlag", k)
+            b = bezug_aus(c.hash, karte, "vorschlag", k)
             b.grund = grund
             k.s.schreib("commitbezuege", b.json_daten())
             je_karte[karte.id] = je_karte.get(karte.id, 0) + 1
@@ -223,7 +234,7 @@ class Commits:
                     continue
                 texte = " ".join([karte.beschreibung or "", *(c.text for c in karte.kommentare)])
                 for h in hashes_in(texte):
-                    treffer = k.s.alle("commits", "id LIKE ?", (f"%@{h}%",), "zeit DESC LIMIT 3")
+                    treffer = k.s.alle("commits", "hash LIKE ?", (f"{h}%",), "zeit DESC")
                     if len({z["hash"] for z in treffer}) == 1:           # nur eindeutige
                         for z in treffer:
                             vorschlagen(k, karte, Commit.model_validate(z), GRUND_HASH, je_karte)
@@ -253,7 +264,7 @@ class Commits:
                 raise Abgelehnt("Diesen Vorschlag gibt es nicht (mehr)", 404)
             b = CommitBezug.model_validate(d)
             k.s.schreib("commitbezuege", b.model_copy(update={"art": "hand", "grund": None, "von": k.konto.id, "am": k.jetzt}).json_daten())
-            vermerken(k, karte, f"hat Commit {b.hash[:7]} aus {b.reponame} übernommen")
+            vermerken(k, karte, f"hat Commit {b.hash[:7]} aus {ortname(k, b.hash)} übernommen")
             k.s.schreib("karten", karte.json_daten())
             return f"{karte.schluessel}: Commit {b.hash[:7]} übernommen"
 
@@ -272,10 +283,10 @@ class Commits:
             if d is None:
                 raise Abgelehnt("Diesen Commit kennt die Pinnwand nicht", 404)
             c = Commit.model_validate(d)
-            alt = k.s.lies("commitbezuege", bezug_kennung(c.id, karte.id))
+            alt = k.s.lies("commitbezuege", bezug_kennung(c.hash, karte.id))
             if alt is not None and not alt.get("geloest"):
                 raise Abgelehnt(f"Commit {c.hash[:7]} hängt schon an {karte.schluessel}", 409)
-            k.s.schreib("commitbezuege", bezug_aus(c, karte, "hand", k).json_daten())
+            k.s.schreib("commitbezuege", bezug_aus(c.hash, karte, "hand", k).json_daten())
             vermerken(k, karte, f"hat Commit {c.hash[:7]} aus {c.reponame} verknüpft")
             k.s.schreib("karten", karte.json_daten())
             return f"{karte.schluessel}: Commit {c.hash[:7]} verknüpft"
@@ -320,8 +331,33 @@ class Commits:
             return []
         hash_anfang = woerter[0] if len(woerter) == 1 and re.fullmatch(r"[0-9a-f]{4,64}", woerter[0]) else None
         if hash_anfang:
-            zeilen = await self.a.v.alle("commits", "id LIKE ?", (f"%@{hash_anfang}%",), f"zeit DESC LIMIT {TREFFER}")
+            zeilen = await self.a.v.alle("commits", "hash LIKE ?", (f"{hash_anfang}%",), "zeit DESC")
         else:
             zeilen = await self.a.v.alle("commits", " AND ".join(["lower(daten) LIKE ?"] * len(woerter)),
-                                         tuple(f"%{w}%" for w in woerter), f"zeit DESC LIMIT {TREFFER}")
-        return [Commit.model_validate(z) for z in zeilen]
+                                         tuple(f"%{w}%" for w in woerter), "zeit DESC")
+        # je Commit einmal, mit seinem ersten Fundort (in Arbeitskopien steht derselbe Commit mehrmals)
+        return [orte[0] for orte in je_hash(zeilen).values()][:TREFFER]
+
+    async def an_karte(self, konto: Konto, karte_id: Kennung) -> list[CommitAnKarte]:
+        """Die Commits einer Karte mit Nachricht, Dateien und Fundorten, neueste zuerst; mit den Vorschlägen, ohne
+        gelöste. Für die Mitglieder ihres Boards (wie die Bezüge im Stand)."""
+        d = await self.a.v.lies("karten", karte_id)
+        b = await self.a.v.lies("boards", d["board"]) if d else None
+        if d is None or konto.id not in mitglieder(b):
+            raise Abgelehnt("Diese Karte gibt es nicht oder du siehst sie nicht", 404)
+        bezuege = [CommitBezug.model_validate(z) for z in await self.a.v.alle("commitbezuege", "karte=?", (karte_id,))
+                   if not z.get("geloest")]
+        if not bezuege:
+            return []
+        frage = ",".join("?" * len(bezuege))
+        orte = je_hash(await self.a.v.alle("commits", f"hash IN ({frage})", tuple(x.hash for x in bezuege)))
+        liste = []
+        for x in bezuege:
+            fund = orte.get(x.hash)
+            if not fund:                                     # der Commit selbst fehlt (sollte nicht vorkommen)
+                continue
+            c = fund[0]
+            liste.append(CommitAnKarte(id=x.id, hash=x.hash, art=x.art, grund=x.grund, autor=c.autor, zeit=c.zeit,
+                                       nachricht=c.nachricht, dateien=c.dateien,
+                                       orte=[CommitOrt(repo=o.repo, name=o.reponame, quelle=o.quelle, verweis=o.verweis) for o in fund]))
+        return sorted(liste, key=lambda c: c.zeit, reverse=True)

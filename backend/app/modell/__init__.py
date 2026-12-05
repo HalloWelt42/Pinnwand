@@ -278,12 +278,15 @@ class Commit(Modell):
 CommitArt = Literal["kennung", "hand", "vorschlag"]
 
 
-class CommitBezug(Commit):
-    """Ein Commit an einer Karte, mit allem, was die Karte zeigt; Kennung fest aus Commit und Karte. `art`: über den Schlüssel in
-    der Nachricht, von Hand oder als Vorschlag; gelöst bleibt ein Bezug aus der Nachricht oder ein verworfener Vorschlag
-    stehen, damit er nicht wiederkommt."""
+class CommitBezug(Modell):
+    """Ein Commit an einer Karte: nur der Bezug, je Hash und Karte einmal (HELF-339, Datenmenge). Derselbe Commit steht oft in
+    mehreren Repos und Arbeitskopien; an der Karte zählt er einmal. Nachricht, Dateien und Fundorte stehen in der Tabelle
+    `commits` und kommen erst mit der geöffneten Karte (`CommitAnKarte`). `art`: über den Schlüssel in der Nachricht, von
+    Hand oder als Vorschlag; gelöst bleibt ein Bezug aus der Nachricht oder ein verworfener Vorschlag stehen, damit er nicht
+    wiederkommt."""
 
-    commit: Kennung
+    id: Kennung
+    hash: str
     karte: Kennung
     board: Kennung
     art: CommitArt
@@ -293,6 +296,30 @@ class CommitBezug(Commit):
     #: wer ihn zuletzt verknüpft oder gelöst hat, und wann
     von: Kennung
     am: str
+
+
+class CommitOrt(Modell):
+    """Ein Repo, in dem ein Commit steht, mit Verweis in seine Git-Verwaltung (ohne: nur lokal)."""
+
+    repo: str
+    name: str
+    quelle: str
+    verweis: str | None = None
+
+
+class CommitAnKarte(Modell):
+    """Ein Commit, wie die geöffnete Karte ihn zeigt: der Bezug mit Nachricht, Dateien und allen Fundorten (der erste
+    mit Verweis vorn, sonst der kürzeste Name, also eher das Repo als eine Arbeitskopie)."""
+
+    id: Kennung
+    hash: str
+    art: CommitArt
+    grund: str | None = None
+    autor: str = ""
+    zeit: str
+    nachricht: str = ""
+    dateien: list[str] = Field(default_factory=list)
+    orte: list[CommitOrt]
 
 
 class Gruppe(Modell):

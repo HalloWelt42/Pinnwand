@@ -104,6 +104,8 @@ Ein Commit aus der Programmierarbeit hängt sich von selbst an seine Karte, wenn
 
 Der Reiter **Commits** unten im Detail (neben Kommentare und Verlauf) zeigt je Commit den kurzen Hash, die erste Zeile der Nachricht, das Repo, wer ihn geschrieben hat und wann; die neuesten stehen oben. Auf der Karte im Board zeigt ein kleines Zeichen, wie viele Commits an ihr hängen.
 
+Derselbe Commit steht oft in mehreren Repos, etwa im Repo selbst und in seinen Arbeitskopien. An der Karte steht er trotzdem nur einmal. Vorn steht der Fundort mit Verweis in eine Git-Verwaltung, sonst das Repo mit dem kürzesten Namen, dahinter die Zahl der weiteren Fundorte, etwa "pinnwand +3". Fährst du mit der Maus darüber, stehen alle Fundorte da. Löst du einen Commit, ist er für alle Fundorte gelöst. Nachricht, Dateien und Fundorte lädt die Karte erst, wenn du sie öffnest.
+
 - Liegt das Repo bei einer Git-Verwaltung, öffnet der Pfeil den Commit dort in einem neuen Fenster.
 - Liegt es nur auf dem Rechner, klappt der Pfeil nach unten den Commit hier auf: die ganze Nachricht und die geänderten Dateien.
 - **Commit suchen** findet bekannte Commits über den Anfang des Hashs oder über Wörter der Nachricht; ein Klick auf einen Treffer verknüpft ihn von Hand mit der Karte. Suchen und von Hand verknüpfen darf nur der Besitzer der App, denn die Suche reicht über alle eingespielten Repos, auch private; alle anderen sehen nur die Commits, die schon an der Karte hängen.

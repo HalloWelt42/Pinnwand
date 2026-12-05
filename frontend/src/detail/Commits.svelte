@@ -5,19 +5,23 @@
   // des Hashs oder Wörter der Nachricht) und verknüpft von Hand; wer die Karte bearbeiten darf, löst einen (mit
   // Rückgängig). Andere sehen nur, was schon an der Karte hängt.
   // Vorschläge (unsichere Zuordnungen aus dem Nachtrag) stehen darunter mit ihrem Grund: übernehmen oder verwerfen.
+  // Seit HELF-339 holt die Karte Nachricht, Dateien und Fundorte beim Öffnen; ein Commit aus Repo und Arbeitskopien steht
+  // einmal da, mit dem ersten Fundort und der Zahl der weiteren.
   import { Hilfepunkt, Suchfeld } from "appkern-oberflaeche";
-  import { bestaetigen, betreff, commitsDer, loesen, suchen, verknuepfen, vorschlaegeDer } from "../daten/anwendung/commits.svelte";
+  import { bestaetigen, betreff, commitsDerKarte, fundort, fundorte, loesen, suchen, verknuepfen } from "../daten/anwendung/commits.svelte";
   import { wann } from "../daten/format";
   import { stand } from "../daten/stand.svelte";
   import type { Commit, Karte } from "../modell";
   import { verwerfen } from "../teile/verwerfen";
+  import { gleichBreit } from "../teile/gleichbreit";
 
   // Seit HELF-339 steht die Liste als Reiter unter Kommentare, Verlauf und Commits (Aktivitaet.svelte); `eingebettet`
   // lässt dann die eigene Überschrift weg, der Reiter trägt Namen und Zahl.
   let { karte, schreiben, eingebettet = false }: { karte: Karte; schreiben: boolean; eingebettet?: boolean } = $props();
 
-  const liste = $derived(commitsDer(karte.id));
-  const vorschlaege = $derived(vorschlaegeDer(karte.id));
+  const geladen = commitsDerKarte(() => karte.id);
+  const liste = $derived(geladen.liste);
+  const vorschlaege = $derived(geladen.vorschlaege);
   let offen = $state<string | null>(null);
 
   /** so lange nach der letzten Taste wird gesucht */
@@ -69,12 +73,17 @@
       treffer = null;
     }
   }
-  const verknuepft = (c: Commit) => liste.some((x) => x.commit === c.id);
+  const verknuepft = (c: Commit) => stand.commitbezuege.some((x) => x.karte === karte.id && !x.geloest && x.hash === c.hash);
 </script>
 
-<section class:pw-abschnitt={!eingebettet} class="pw-commits" aria-label="Commits">
+<section class:pw-abschnitt={!eingebettet} class="pw-commits" aria-label="Commits" use:gleichBreit={".pw-commit-hash"}>
   {#if !eingebettet}
     <div class="etikett">Commits<Hilfepunkt thema="kartendetail" abschnitt="commits" /> {#if liste.length}<span class="zaehler">{liste.length}</span>{/if}</div>
+  {/if}
+  {#if geladen.fehler}
+    <div class="hinweis warnung"><i class="fa-solid fa-triangle-exclamation"></i><div>{geladen.fehler}</div></div>
+  {:else if geladen.laedt && !liste.length && !vorschlaege.length}
+    <div class="pw-vorschlag-text"><i class="fa-solid fa-spinner fa-spin-pulse"></i> Commits werden geladen</div>
   {/if}
   {#each liste as c (c.id)}
     <div class="pw-commit" class:offen={offen === c.id}>
@@ -83,10 +92,10 @@
         <span class="pw-commit-hash" title={c.hash}>{c.hash.slice(0, 7)}</span>
         <span class="pw-commit-text">
           <span class="name" title={c.nachricht}>{betreff(c)}</span>
-          <span class="meta" title="{c.repo}, {c.quelle === 'lokal' ? 'nur lokal' : c.quelle}; {c.art === 'hand' ? 'von Hand verknüpft' : 'Schlüssel in der Nachricht'}">
-            {c.reponame} · {c.autor} · {wann(c.zeit)}</span></span>
-        {#if c.verweis}
-          <a class="knopf ohne symbol klein" href={c.verweis} target="_blank" rel="noopener" title="In {c.quelle} öffnen"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <span class="meta" title="{fundorte(c)}\n{c.art === 'hand' ? 'von Hand verknüpft' : 'Schlüssel in der Nachricht'}">
+            {fundort(c)} · {c.autor} · {wann(c.zeit)}</span></span>
+        {#if c.orte[0]?.verweis}
+          <a class="knopf ohne symbol klein" href={c.orte[0].verweis} target="_blank" rel="noopener" title="In {c.orte[0].quelle} öffnen"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         {:else}
           <button class="knopf ohne symbol klein" aria-expanded={offen === c.id} title={offen === c.id ? "Zuklappen" : "Nachricht und Dateien zeigen (nur lokal)"}
                   onclick={() => (offen = offen === c.id ? null : c.id)}><i class="fa-solid {offen === c.id ? 'fa-chevron-up' : 'fa-chevron-down'}"></i></button>
@@ -114,9 +123,9 @@
           <span class="pw-commit-hash" title={c.hash}>{c.hash.slice(0, 7)}</span>
           <span class="pw-commit-text">
             <span class="name" title={c.nachricht}>{betreff(c)}</span>
-            <span class="meta">{c.reponame} · {wann(c.zeit)} · {c.grund}</span></span>
-          {#if c.verweis}
-            <a class="knopf ohne symbol klein" href={c.verweis} target="_blank" rel="noopener" title="In {c.quelle} ansehen"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            <span class="meta" title={fundorte(c)}>{fundort(c)} · {wann(c.zeit)} · {c.grund}</span></span>
+          {#if c.orte[0]?.verweis}
+            <a class="knopf ohne symbol klein" href={c.orte[0].verweis} target="_blank" rel="noopener" title="In {c.orte[0].quelle} ansehen"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
           {/if}
           {#if schreiben}
             <button class="knopf ohne symbol klein" title="Übernehmen: gehört zur Karte" aria-label="Commit {c.hash.slice(0, 7)} übernehmen"

@@ -1,5 +1,5 @@
 """Wege der Commits an Karten (HELF-35): Einspielen und Vorschläge rechnen durch den Commitsammler (nur der Besitzer der
-App), Suchen, Verknüpfen, Vorschlag übernehmen und Lösen am Ticket."""
+App), die Commits einer geöffneten Karte (HELF-339), Suchen, Verknüpfen, Vorschlag übernehmen und Lösen am Ticket."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends
 
 from ..anwendung.commits import Eingespielt, Sendung, Vorgeschlagen
 from ..anwendung.rahmen import Antwort
-from ..modell import Commit, Kennung, Konto, Modell
+from ..modell import Commit, CommitAnKarte, Kennung, Konto, Modell
 from .zugriff import Zugriff
 
 
@@ -31,6 +31,10 @@ def router(z: Zugriff) -> APIRouter:
     @r.post("/karten/{karte_id}/commits/{bezug_id}/bestaetigen", response_model=Antwort)
     async def bestaetigen(karte_id: Kennung, bezug_id: Kennung, konto: Konto = Depends(ich)) -> Antwort:
         return await tun(d.commits.bestaetigen(konto, karte_id, bezug_id))
+
+    @r.get("/karten/{karte_id}/commits", response_model=list[CommitAnKarte])
+    async def an_karte(karte_id: Kennung, konto: Konto = Depends(ich)) -> list[CommitAnKarte]:
+        return await tun(d.commits.an_karte(konto, karte_id))
 
     @r.get("/karten/{karte_id}/commits/suche", response_model=list[Commit])
     async def suchen(karte_id: Kennung, text: str = "", konto: Konto = Depends(ich)) -> list[Commit]:

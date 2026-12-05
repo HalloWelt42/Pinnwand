@@ -11,7 +11,7 @@
   import { ICH } from "../../daten/ich";
   import { alterTage, datum, dauer, faelligText, gesamtnummer, uhrzeit, wann } from "../../daten/format";
   import Kennungsknopf from "../../teile/Kennungsknopf.svelte";
-  import { betreff, commitsDer } from "../../daten/anwendung/commits.svelte";
+  import { betreff, commitsDer, commitsDerKarte, fundort } from "../../daten/anwendung/commits.svelte";
   import { karteText, kommentareText, liest, vorlesen, vorlesenDa } from "../../daten/anwendung/vorlesen.svelte";
   import { board, karte as holeKarte, konto, stand } from "../../daten/stand.svelte";
   import Person from "../../board/Person.svelte";
@@ -33,6 +33,7 @@
   const da = $derived(!!holeKarte(kartenId));
   $effect(() => { if (!da) gehe(telPfad("/boards"), true); });
   const k = $derived(holeKarte(kartenId)!);
+  const commits = commitsDerKarte(() => kartenId);
   const b = $derived(board(k.board));
   const spalte = $derived(b.spalten.find((s) => s.id === k.spalte)!);
   const zurueck = $derived(von === "heute" ? telPfad("/heute") : von === "hinweise" ? telPfad("/hinweise") : telPfad(boardPfad(b.kuerzel)));
@@ -180,12 +181,14 @@
       <!-- Commits zum Lesen (HELF-35); verknüpfen und lösen am Rechner -->
       <section class="pw-tel-abschnitt" aria-label="Commits">
         <div class="etikett">Commits<span class="zaehler">{commitsDer(k.id).length}</span></div>
-        {#each commitsDer(k.id) as c (c.id)}
+        {#each commits.liste as c (c.id)}
           {@const zeile = `${c.hash.slice(0, 7)} ${betreff(c)}`}
           <div class="pw-tel-commit">
-            {#if c.verweis}<a href={c.verweis} target="_blank" rel="noopener">{zeile}</a>{:else}<span>{zeile}</span>{/if}
-            <span class="schwach">{c.reponame} · {wann(c.zeit)}</span>
+            {#if c.orte[0]?.verweis}<a href={c.orte[0].verweis} target="_blank" rel="noopener">{zeile}</a>{:else}<span>{zeile}</span>{/if}
+            <span class="schwach">{fundort(c)} · {wann(c.zeit)}</span>
           </div>
+        {:else}
+          <div class="schwach">{commits.fehler || "Commits werden geladen"}</div>
         {/each}
       </section>
     {/if}

@@ -226,10 +226,12 @@ export interface Commit {
   verweis?: string;
 }
 
-/** Ein Commit an einer Karte: über den Schlüssel in der Nachricht ("kennung"), von Hand oder als Vorschlag zum Bestätigen;
- *  gelöst bleibt ein Bezug aus der Nachricht oder ein verworfener Vorschlag stehen, damit er nicht wiederkommt */
-export interface CommitBezug extends Commit {
-  commit: Kennung;
+/** Ein Commit an einer Karte, nur der Bezug (HELF-339): je Hash und Karte einmal, über den Schlüssel in der Nachricht
+ *  ("kennung"), von Hand oder als Vorschlag zum Bestätigen; gelöst bleibt ein Bezug aus der Nachricht oder ein verworfener
+ *  Vorschlag stehen, damit er nicht wiederkommt. Nachricht, Dateien und Fundorte bringt `CommitAnKarte`. */
+export interface CommitBezug {
+  id: Kennung;
+  hash: string;
   karte: Kennung;
   board: Kennung;
   art: "kennung" | "hand" | "vorschlag";
@@ -238,6 +240,28 @@ export interface CommitBezug extends Commit {
   geloest?: boolean;
   von: Kennung;
   am: string;
+}
+
+/** Ein Repo, in dem ein Commit steht; mit Verweis in seine Git-Verwaltung, ohne: nur lokal */
+export interface CommitOrt {
+  repo: string;
+  name: string;
+  quelle: string;
+  verweis?: string | null;
+}
+
+/** Ein Commit, wie die geöffnete Karte ihn vom Server holt: der Bezug mit Nachricht, Dateien und allen Fundorten (der
+ *  erste mit Verweis vorn, sonst das Repo vor seinen Arbeitskopien) */
+export interface CommitAnKarte {
+  id: Kennung;
+  hash: string;
+  art: CommitBezug["art"];
+  grund?: string | null;
+  autor: string;
+  zeit: string;
+  nachricht: string;
+  dateien: string[];
+  orte: CommitOrt[];
 }
 
 /** Eine Stelle der Transkription an einer Karte (ohne Sekunde: das ganze Transkript); Name, Sprecher und Text kommen

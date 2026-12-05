@@ -4,6 +4,8 @@ lösen mit Rückgängig, ein gelöster Bezug kommt nicht wieder, Suche, Sicht nu
 
 from __future__ import annotations
 
+import json
+
 from conftest import Pinnwand
 from test_verwaltung import abgelehnt, mit_bert, ok
 
@@ -26,6 +28,12 @@ async def bezuege(pw: Pinnwand, wer: str = "anna") -> list[dict]:
     return (await pw.stand(wer))["commitbezuege"]
 
 
+async def an_karte(pw: Pinnwand, wer: str, karte: str) -> list[dict]:
+    r = await pw.get(wer, f"/karten/{karte}/commits")
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
 def test_schluessel_in_nachrichten():
     assert schluessel_in("HELF-12: Fehler, auch HAUS-3 und HELF-12 wieder") == ["HELF-12", "HAUS-3"]
     assert schluessel_in("UTF-8 und x-HAUS-3, HAUS-03, haus-4, HAUS-5x") == ["UTF-8", "HAUS-3"]      # nur Schlüsselform
@@ -44,17 +52,47 @@ async def test_einspielen_verknuepft_ueber_den_schluessel(pw: Pinnwand):
     assert (await pw.app.state.dienste.anwendung.v.db.zeile("SELECT count(*) AS n FROM journal"))["n"] == journal["n"]
     bz = await bezuege(pw, "bert")                                  # Mitglieder sehen sie
     assert sorted((x["hash"][:1], x["karte"] == b["id"]) for x in bz) == [("a", False), ("b", False), ("b", False)]
+    # im Stand nur der schlanke Bezug; Nachricht, Dateien und Fundorte bringt die geöffnete Karte (HELF-339)
     erster = next(x for x in bz if x["hash"].startswith("a"))
-    assert erster["verweis"] == "https://github.com/HalloWelt42/Pinnwand/commit/" + "a" * 40
-    assert (erster["art"], erster["reponame"], erster["nachricht"], erster["dateien"]) == (
-        "kennung", "Pinnwand", "HAUS-1: Fenster gedichtet", ["backend/app/main.py"])
+    assert set(erster) == {"id", "hash", "karte", "board", "art", "geloest", "von", "am", "fassung"}
+    c = next(x for x in await an_karte(pw, "bert", erster["karte"]) if x["hash"] == erster["hash"])
+    assert (c["id"], c["art"], c["nachricht"], c["dateien"]) == (erster["id"], "kennung", "HAUS-1: Fenster gedichtet", ["backend/app/main.py"])
+    assert c["orte"] == [{"repo": "HalloWelt42/Pinnwand", "name": "Pinnwand", "quelle": "GitHub",
+                          "verweis": "https://github.com/HalloWelt42/Pinnwand/commit/" + "a" * 40}]
     # noch einmal dasselbe: nichts Neues, kein Doppel
     assert await einspielen(pw, commit("a", "HAUS-1: Fenster gedichtet")) == {"neu": 0, "verknuepft": 0}
     assert len(await bezuege(pw)) == 3
-    # ein anderer Verweis (Ziel des Repos geändert) zieht in die Bezüge nach; lokal: ohne Verweis
+    # ein anderer Verweis (Ziel des Repos geändert) zieht nach; lokal: ohne Verweis
     await einspielen(pw, commit("a", "HAUS-1: Fenster gedichtet"), repo={**REPO, "quelle": "lokal", "verweis": None})
-    erster = next(x for x in await bezuege(pw) if x["hash"].startswith("a"))
-    assert erster["quelle"] == "lokal" and "verweis" not in erster
+    c = next(x for x in await an_karte(pw, "anna", erster["karte"]) if x["hash"] == erster["hash"])
+    assert (c["orte"][0]["quelle"], c["orte"][0]["verweis"]) == ("lokal", None)
+
+
+async def test_arbeitskopien_zaehlen_einmal(pw: Pinnwand):
+    """Derselbe Commit aus Repo und Arbeitskopien hängt einmal an der Karte, mit allen Fundorten (der mit Verweis vorn)."""
+    b = await mit_bert(pw)
+    k = await pw.karte("anna", b, "Fenster")
+    lokal = {"kennung": "lokal/Pinnwand", "name": "Pinnwand", "quelle": "lokal"}
+    kopie = {"kennung": "lokal/Pinnwand-HAUS-1", "name": "Pinnwand-HAUS-1", "quelle": "lokal"}
+    assert await einspielen(pw, commit("a", "HAUS-1: Fenster"), repo=kopie) == {"neu": 1, "verknuepft": 1}
+    assert await einspielen(pw, commit("a", "HAUS-1: Fenster"), repo=lokal) == {"neu": 1, "verknuepft": 0}
+    assert await einspielen(pw, commit("a", "HAUS-1: Fenster")) == {"neu": 1, "verknuepft": 0}
+    assert len(await bezuege(pw)) == 1
+    [c] = await an_karte(pw, "bert", k["id"])
+    assert [o["repo"] for o in c["orte"]] == ["HalloWelt42/Pinnwand", "lokal/Pinnwand", "lokal/Pinnwand-HAUS-1"]
+    # die Suche nennt ihn einmal, mit dem ersten Fundort
+    r = await pw.get("anna", f"/karten/{k['id']}/commits/suche?text=fenster")
+    assert [x["id"] for x in r.json()] == ["HalloWelt42/Pinnwand@" + "a" * 40]
+    # gelöst ist er für alle Fundorte gelöst
+    bezug = (await bezuege(pw))[0]
+    await pw.c.delete(f"/api/v1/karten/{k['id']}/commits/{bezug['id']}", headers=pw.kopf["anna"])
+    await einspielen(pw, commit("a", "HAUS-1: Fenster"), repo={**kopie, "kennung": "lokal/Pinnwand-HAUS-2"})
+    assert await an_karte(pw, "anna", k["id"]) == []
+    # wer nicht im Board ist, bekommt die Commits der Karte nicht
+    await pw.board("anna", "Werkstatt", "WERK", einladungen=[{"kellerwolke": "cora", "rolle": "mitglied"}])
+    await pw.anmelden("cora")
+    r = await pw.get("cora", f"/karten/{k['id']}/commits")
+    assert (r.status_code, r.json()["detail"]) == (404, "Diese Karte gibt es nicht oder du siehst sie nicht")
 
 
 async def test_nur_der_besitzer_der_app_spielt_ein(pw: Pinnwand):
@@ -173,3 +211,45 @@ async def test_vorschlaege_aus_hash_und_arbeitszeit(pw: Pinnwand):
     assert arten == [(False, "vorschlag", True), (True, "hand", False)]
     await abgelehnt(pw, "bert", f"/karten/{k['id']}/commits/{vor[k['id']]['id']}/bestaetigen", None, 404,
                     "Diesen Vorschlag gibt es nicht (mehr)")
+
+
+async def test_alte_bezuege_legt_der_start_zusammen(pw: Pinnwand):
+    """Vor HELF-339 stand ein Commit je Repo an der Karte, mit Nachricht und Dateien. Der Start legt die Zeilen je Hash und
+    Karte zusammen (die stärkste gilt: von Hand vor Schlüssel vor Vorschlag, gelöst nur, wenn keine mehr gilt), schließt
+    das Rückgängig auf die alten Zeilen, und ein zweiter Lauf ändert nichts."""
+    from app.anwendung import commitbezuege
+    b = await mit_bert(pw)
+    k1 = await pw.karte("anna", b, "Fenster")
+    k2 = await pw.karte("anna", b, "Keller")
+    await einspielen(pw, commit("a", "HAUS-1: Fenster"), commit("b", "Keller"))
+    a = await ok(pw, "anna", f"/karten/{k2['id']}/commits", {"commit": "HalloWelt42/Pinnwand@" + "b" * 40})
+    ich = (await pw.stand("anna"))["ich"]
+
+    def alt(repo: str, h: str, karte: str, art: str, geloest: bool = False) -> dict:
+        kennung = f"{repo}@{h * 40}"
+        return {"id": f"cb-alt-{repo[-6:]}-{h}-{karte[-4:]}", "repo": repo, "reponame": repo.split("/")[-1], "quelle": "lokal",
+                "hash": h * 40, "autor": "HalloWelt42", "zeit": "2026-10-30T10:00:00", "nachricht": "lang", "dateien": ["x"],
+                "commit": kennung, "karte": karte, "board": b["id"], "art": art, "geloest": geloest, "von": ich,
+                "am": "2026-10-30T10:00:00"}
+    zeilen = [alt("lokal/Pinnwand", "a", k1["id"], "kennung"), alt("lokal/Pinnwand-HAUS-1", "a", k1["id"], "kennung"),
+              alt("lokal/Pinnwand-HAUS-2", "a", k1["id"], "kennung", geloest=True),
+              alt("lokal/Pinnwand", "b", k2["id"], "kennung", geloest=True), alt("lokal/Pinnwand-HAUS-1", "b", k2["id"], "hand")]
+
+    def zurueck_auf_alt(v):
+        v.execute("DELETE FROM commitbezuege")
+        for d in zeilen:
+            v.execute("INSERT INTO commitbezuege (id, fassung, daten, commitkennung, karte, board) VALUES (?, 1, ?, ?, ?, ?)",
+                      (d["id"], json.dumps(d), d["commit"], d["karte"], d["board"]))
+    db = pw.app.state.dienste.anwendung.v.db
+    await db.transaktion(zurueck_auf_alt)
+    assert await db.transaktion(commitbezuege.zusammenlegen) == 5
+    assert await db.transaktion(commitbezuege.zusammenlegen) == 0, "ein zweiter Lauf ändert nichts"
+    neu = {x["karte"]: x for x in await bezuege(pw)}
+    assert (neu[k1["id"]]["art"], neu[k1["id"]]["geloest"]) == ("kennung", False)
+    assert (neu[k2["id"]]["art"], neu[k2["id"]]["geloest"]) == ("hand", False)
+    assert all("nachricht" not in x and "commit" not in x for x in neu.values())
+    # das Einspielen findet die zusammengelegten wieder: kein Doppel
+    assert await einspielen(pw, commit("a", "HAUS-1: Fenster"), repo={**REPO, "kennung": "lokal/Pinnwand-HAUS-3"}) == {"neu": 1, "verknuepft": 0}
+    assert len(await bezuege(pw)) == 2
+    # das Verknüpfen von vorhin lässt sich nicht mehr zurücknehmen
+    await abgelehnt(pw, "anna", f"/rueckgaengig/{a['rueckgaengig']}", None, 404, "Das lässt sich nicht rückgängig machen")

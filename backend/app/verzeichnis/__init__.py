@@ -57,9 +57,11 @@ TABELLEN_DER_STUFEN: tuple[tuple[Tabelle, ...], ...] = ((
 ), (
     Tabelle("zaehler"),
 ), (
-    Tabelle("commits", ("repo", "zeit")),
-    # "commit" ist ein Wort von SQL: die Spalte heißt commitkennung
-    Tabelle("commitbezuege", ("commitkennung", "karte", "board"), felder={"commitkennung": "commit"}),
+    # hash: nachgetragen mit Stufe 6, damit ein Commit über all seine Repos und Arbeitskopien zu finden ist
+    Tabelle("commits", ("repo", "zeit", "hash"), nachgetragen=("hash",)),
+    # Die Spalte commitkennung hielt bis Stufe 6 die Kennung repo@hash ("commit" ist ein Wort von SQL); seitdem hängt ein
+    # Bezug am Hash allein, und die Spalte trägt ihn (der Name bleibt, eine ausgerollte Stufe ändert sich nicht mehr)
+    Tabelle("commitbezuege", ("commitkennung", "karte", "board"), felder={"commitkennung": "hash"}),
 ))
 TABELLEN: dict[str, Tabelle] = {t.name: t for stufe in TABELLEN_DER_STUFEN for t in stufe}
 
@@ -119,6 +121,13 @@ STUFEN: list[str] = [
     CREATE INDEX commitbezuege_commit ON commitbezuege(commitkennung);
     CREATE INDEX commitbezuege_karte ON commitbezuege(karte);
     CREATE INDEX commitbezuege_board ON commitbezuege(board);
+    """,
+    # Commit-Bezüge je Hash und Karte statt je Repo (HELF-339, Datenmenge): jeder Commit kennt seinen Hash als Spalte;
+    # die Bezüge legt der Start einmal zusammen (anwendung/commitbezuege.py)
+    """
+    ALTER TABLE commits ADD COLUMN hash TEXT;
+    UPDATE commits SET hash = json_extract(daten, '$.hash');
+    CREATE INDEX commits_hash ON commits(hash);
     """,
 ]
 

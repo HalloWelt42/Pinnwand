@@ -284,12 +284,15 @@
 
 /* ═══ Zeitachse eines Boards ══════════════════════════════════════════════════════════════════════════════ */
 
-/* eigene Fläche, rollt in beide Richtungen; Kopf oben und Namen links bleiben stehen */
-.pw-zeitachse-raum { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: var(--r3); background: var(--bereich); }
-/* Schmale Fenster: die Zeitachse wächst mit ihren Zeilen und rollt nur seitlich, senkrecht rollt die Seite; ein Rollfeld in
-   beide Richtungen wäre eine zweite Hauptfläche neben der Seite */
+/* Die Zeitachse wächst mit ihren Zeilen und rollt nur seitlich; die Namen links bleiben dabei stehen. Senkrecht rollt
+   ihr Hauptteil (die Steuerung oben bleibt stehen), im schmalen Fenster die Seite. Ein Rollfeld in beide Richtungen
+   wäre eine zweite Hauptfläche neben der Seite (HELF-339; vorher nur unter 1000 px so, mit vier Spalten rollte die
+   Zeitachse auch bei 1100 und 1280 px in beide Richtungen). */
+.pw-zeitachse-raum { flex: none; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; border-radius: var(--r3); background: var(--bereich); }
+.pw-zeitachse .pw-planung-haupt { overflow-y: auto; overscroll-behavior-y: contain; }
+.pw-zeitachse .pw-planung-steuer { position: sticky; top: 0; z-index: 6; background: var(--hg); }
 @media (max-width: 1000px) {
-  .pw-planung-raum.pw-zeitachse, .pw-zeitachse .pw-planung-haupt, .pw-zeitachse-raum { flex: none; }
+  .pw-planung-raum.pw-zeitachse, .pw-zeitachse .pw-planung-haupt { flex: none; }
 }
 .pw-zeitachse-flaeche { position: relative; min-height: 100%; }
 .pw-zeitachse-kopf { position: sticky; top: 0; z-index: 4; display: flex; background: var(--bereich); }

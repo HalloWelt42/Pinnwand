@@ -3,6 +3,8 @@ geht nicht ins Ist; ein App-Zugang führt sein Zeitkonto ohne Soll."""
 
 from __future__ import annotations
 
+import json
+
 from app.modell import Zeitkonto, Zeitkontoangabe
 from app.regeln.arbeitszeit import soll_am, zeitkonto_aus, zeitkonto_fehler
 from conftest import Pinnwand
@@ -57,3 +59,24 @@ async def test_app_zugang_nur_ohne_soll(pw: Pinnwand):
     b, _ = await mit_zeiten(pw)
     pw.kopf["helfer"] = HELFER
     await abgelehnt(pw, "helfer", "/zeitkonten", KONTO, 400, "Ein App-Zugang führt sein Zeitkonto ohne Soll")
+
+
+async def test_alte_fassung_bekommt_modell_und_plan(pw: Pinnwand):
+    """Zeitkonten aus der Zeit vor dem Arbeitszeitmodell (übernommene Daten) tragen beim Start Modell und Plan nach."""
+    from app.anwendung import arbeitszeitmodell
+    await mit_zeiten(pw)                              # anna und bert mit je einem Zeitkonto
+    db = pw.app.state.dienste.anwendung.v.db
+
+    def wie_frueher(v):
+        for z in v.execute("SELECT id, daten FROM zeitkonten").fetchall():
+            d = json.loads(z["daten"])
+            d.pop("modell"), d.pop("plan")
+            v.execute("UPDATE zeitkonten SET daten=? WHERE id=?", (json.dumps(d), z["id"]))
+
+    await db.transaktion(wie_frueher)
+    assert all("plan" not in k for k in (await pw.stand("anna"))["zeitkonten"])
+    assert await db.transaktion(arbeitszeitmodell.nachtragen) == 2
+    assert await db.transaktion(arbeitszeitmodell.nachtragen) == 0, "ein zweiter Lauf ändert nichts"
+    konten = (await pw.stand("anna"))["zeitkonten"]
+    assert len(konten) == 2
+    assert {(k["modell"], tuple(k["plan"]), k["wochenstunden"]) for k in konten} == {("wochenstunden", (), KONTO["wochenstunden"])}

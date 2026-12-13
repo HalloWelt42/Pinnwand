@@ -370,6 +370,8 @@ class Vertonung:
         if pfad == "/api/v1/stimmen":
             if request.url.params.get("bereich") == "privat":
                 return httpx.Response(403, json={"detail": "Private Stimmen sind dieser App nicht erlaubt"})
+            if request.url.params.get("bereich") == "fremd":                 # keine fremden Klonstimmen
+                return httpx.Response(200, json=[])
             return httpx.Response(200, json=[{"id": "katalog:stimme_a", "name": "stimme_a", "bereich": "katalog"}])
         if pfad == "/api/v1/sprechen/strom" and request.method == "POST":
             text = json.loads(request.content)["text"]

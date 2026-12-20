@@ -40,8 +40,7 @@ async def test_stand_traegt_zahlen_die_karte_ihre_commits(pw: Pinnwand):
     liste = (await pw.get("bert", f"/karten/{k['id']}/commits")).json()
     assert [x["nachricht"] for x in liste] == ["HAUS-1: danach", "HAUS-1: zuerst"]
     # gelöst: fällt aus Zahl und Liste heraus
-    await pw.app.state.dienste.anwendung.v.db.ausfuehren(
-        "UPDATE commitbezuege SET daten = json_set(daten, '$.geloest', json('true')) WHERE id = ?", (liste[0]["id"],))
+    assert (await pw.delete("anna", f"/karten/{k['id']}/commits/{liste[0]['id']}")).status_code == 200
     assert (await pw.stand("anna"))["commitzahlen"][0]["commits"] == 1
     assert len((await pw.get("anna", f"/karten/{k['id']}/commits")).json()) == 1
     # wer nicht Mitglied ist, bekommt nichts
@@ -196,3 +195,12 @@ async def test_vorschlaege_aus_hash_und_arbeitszeit(pw: Pinnwand):
     assert arten == [(False, "vorschlag", True), (True, "hand", False)]
     await abgelehnt(pw, "bert", f"/karten/{k['id']}/commits/{vor[k['id']]['id']}/bestaetigen", None, 404,
                     "Diesen Vorschlag gibt es nicht (mehr)")
+
+
+async def test_commitzahl_liest_nur_den_index(pw: Pinnwand):
+    """Die Zahl im Stand kommt allein aus dem Index commitbezuege_zahl: jeder Stand fragt sie, und die Zeilen mit ihren
+    Dateilisten zu lesen hielt im Betrieb die einzige Verbindung zur Datenbank dauerhaft besetzt (HELF-523)."""
+    plan = await pw.app.state.dienste.anwendung.v.db.zeilen(
+        "EXPLAIN QUERY PLAN SELECT karte, board, sum(art != 'vorschlag'), sum(art = 'vorschlag') FROM commitbezuege"
+        " INDEXED BY commitbezuege_zahl WHERE board IN (?) AND NOT coalesce(geloest, 0) GROUP BY karte, board", ("x",))
+    assert any("COVERING INDEX commitbezuege_zahl" in z["detail"] for z in plan)

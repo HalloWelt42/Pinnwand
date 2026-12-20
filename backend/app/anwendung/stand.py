@@ -153,14 +153,15 @@ class Abfragen:
         return timer, zeiteintraege
 
     async def _commitzahlen(self, ids: list[Kennung]) -> list[Commitzahl]:
-        """Je Karte der Boards die Zahl ihrer Commits und Vorschläge, ohne gelöste, gezählt in der Datenbank."""
+        """Je Karte der Boards die Zahl ihrer Commits und Vorschläge, ohne gelöste, gezählt allein im Index
+        `commitbezuege_zahl` (jeder Stand ruft das; die Zeilen mit ihren Dateilisten zu lesen legte die Pinnwand lahm)."""
         if not ids:
             return []
         frage = ",".join("?" * len(ids))
         zeilen = await self.a.v.db.zeilen(
-            "SELECT karte, board, sum(json_extract(daten, '$.art') != 'vorschlag') AS commits,"
-            " sum(json_extract(daten, '$.art') = 'vorschlag') AS vorschlaege FROM commitbezuege"
-            f" WHERE board IN ({frage}) AND NOT coalesce(json_extract(daten, '$.geloest'), 0) GROUP BY karte, board",
+            "SELECT karte, board, sum(art != 'vorschlag') AS commits, sum(art = 'vorschlag') AS vorschlaege"
+            " FROM commitbezuege INDEXED BY commitbezuege_zahl"
+            f" WHERE board IN ({frage}) AND NOT coalesce(geloest, 0) GROUP BY karte, board",
             tuple(ids))
         return [Commitzahl.model_validate(z) for z in zeilen]
 

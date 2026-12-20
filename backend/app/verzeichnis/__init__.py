@@ -59,13 +59,14 @@ TABELLEN_DER_STUFEN: tuple[tuple[Tabelle, ...], ...] = ((
 ), (
     Tabelle("commits", ("repo", "zeit")),
     # "commit" ist ein Wort von SQL: die Spalte heißt commitkennung
-    Tabelle("commitbezuege", ("commitkennung", "karte", "board"), felder={"commitkennung": "commit"}),
+    Tabelle("commitbezuege", ("commitkennung", "karte", "board", "art", "geloest"), felder={"commitkennung": "commit"},
+            nachgetragen=("art", "geloest")),
 ))
 TABELLEN: dict[str, Tabelle] = {t.name: t for stufe in TABELLEN_DER_STUFEN for t in stufe}
 
 
 #: Art der Spalten, die keine Texte sind
-SPALTENART = {"reihe": "REAL", "nummer": "INTEGER"}
+SPALTENART = {"reihe": "REAL", "nummer": "INTEGER", "geloest": "INTEGER"}
 
 
 def _tabelle_sql(t: Tabelle) -> str:
@@ -119,6 +120,14 @@ STUFEN: list[str] = [
     CREATE INDEX commitbezuege_commit ON commitbezuege(commitkennung);
     CREATE INDEX commitbezuege_karte ON commitbezuege(karte);
     CREATE INDEX commitbezuege_board ON commitbezuege(board);
+    """,
+    # Commitzahl je Karte aus dem Index (HELF-523): Art und Gelöst als Spalten, damit der Stand nicht bei jedem Abruf
+    # alle Bezüge mit ihren Dateilisten liest
+    """
+    ALTER TABLE commitbezuege ADD COLUMN art TEXT;
+    ALTER TABLE commitbezuege ADD COLUMN geloest INTEGER;
+    UPDATE commitbezuege SET art = json_extract(daten, '$.art'), geloest = json_extract(daten, '$.geloest');
+    CREATE INDEX commitbezuege_zahl ON commitbezuege(board, karte, art, geloest);
     """,
 ]
 

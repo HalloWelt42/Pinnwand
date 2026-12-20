@@ -23,7 +23,30 @@ async def einspielen(pw: Pinnwand, *commits: dict, wer: str = "anna", repo: dict
 
 
 async def bezuege(pw: Pinnwand, wer: str = "anna") -> list[dict]:
-    return (await pw.stand(wer))["commitbezuege"]
+    """Alle Bezüge in den Boards, die die Person sieht, auch gelöste (wie sie abgelegt sind; der Stand trägt nur Zahlen)."""
+    boards = {b["id"] for b in (await pw.stand(wer))["boards"]}
+    return [z for z in await pw.app.state.dienste.anwendung.v.alle("commitbezuege") if z["board"] in boards]
+
+
+async def test_stand_traegt_zahlen_die_karte_ihre_commits(pw: Pinnwand):
+    """Der Stand trägt je Karte nur die Zahl ihrer Commits und Vorschläge; die Commits holt die Karte selbst, neueste
+    zuerst, ohne gelöste, und nur für Mitglieder (sonst wuchs `/stand` mit jedem Commit, 86 MB im Betrieb)."""
+    b = await mit_bert(pw)
+    k = await pw.karte("anna", b, "Fenster")
+    await einspielen(pw, commit("a", "HAUS-1: zuerst", "2026-10-30T09:00:00"), commit("b", "HAUS-1: danach", "2026-10-30T11:00:00"))
+    s = await pw.stand("bert")
+    assert "commitbezuege" not in s
+    assert s["commitzahlen"] == [{"karte": k["id"], "board": b["id"], "commits": 2, "vorschlaege": 0}]
+    liste = (await pw.get("bert", f"/karten/{k['id']}/commits")).json()
+    assert [x["nachricht"] for x in liste] == ["HAUS-1: danach", "HAUS-1: zuerst"]
+    # gelöst: fällt aus Zahl und Liste heraus
+    await pw.app.state.dienste.anwendung.v.db.ausfuehren(
+        "UPDATE commitbezuege SET daten = json_set(daten, '$.geloest', json('true')) WHERE id = ?", (liste[0]["id"],))
+    assert (await pw.stand("anna"))["commitzahlen"][0]["commits"] == 1
+    assert len((await pw.get("anna", f"/karten/{k['id']}/commits")).json()) == 1
+    # wer nicht Mitglied ist, bekommt nichts
+    fremd = await pw.karte("anna", await pw.board("anna", name="Eigenes", kuerzel="EIG"), "Eigenes")
+    assert (await pw.get("bert", f"/karten/{fremd['id']}/commits")).status_code == 404
 
 
 def test_schluessel_in_nachrichten():

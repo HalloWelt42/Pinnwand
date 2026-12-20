@@ -290,6 +290,17 @@ class CommitBezug(Commit):
     am: str
 
 
+class Commitzahl(Modell):
+    """Wie viele Commits und Vorschläge an einer Karte hängen (ohne gelöste). Der Stand trägt nur diese Zahlen; die
+    Commits selbst holt die Karte, wenn sie sich öffnet (`GET /karten/{id}/commits`), sonst wüchse der Stand mit jedem
+    eingespielten Commit (HELF-35: 53.819 Bezüge machten 75 der 86 MB von `/stand` aus)."""
+
+    karte: Kennung
+    board: Kennung
+    commits: int
+    vorschlaege: int
+
+
 class Gruppe(Modell):
     """Verknüpfte Karten eines Boards: ziehen zusammen und teilen auf Wunsch ihre Zeit."""
 

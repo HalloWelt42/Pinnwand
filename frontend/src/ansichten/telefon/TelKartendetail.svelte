@@ -11,7 +11,7 @@
   import { ICH } from "../../daten/ich";
   import { alterTage, datum, dauer, faelligText, gesamtnummer, uhrzeit, wann } from "../../daten/format";
   import Kennungsknopf from "../../teile/Kennungsknopf.svelte";
-  import { betreff, commitsDer } from "../../daten/anwendung/commits.svelte";
+  import { betreff, commitsDer, commitsLaden, commitZahl } from "../../daten/anwendung/commits.svelte";
   import { karteText, kommentareText, liest, vorlesen, vorlesenDa } from "../../daten/anwendung/vorlesen.svelte";
   import { board, karte as holeKarte, konto, stand } from "../../daten/stand.svelte";
   import Person from "../../board/Person.svelte";
@@ -33,6 +33,8 @@
   const da = $derived(!!holeKarte(kartenId));
   $effect(() => { if (!da) gehe(telPfad("/boards"), true); });
   const k = $derived(holeKarte(kartenId)!);
+  // die Commits holt die Karte beim Öffnen, der Stand trägt nur ihre Zahl (HELF-35)
+  $effect(() => { if (k) void commitsLaden(k.id); });
   const b = $derived(board(k.board));
   const spalte = $derived(b.spalten.find((s) => s.id === k.spalte)!);
   const zurueck = $derived(von === "heute" ? telPfad("/heute") : von === "hinweise" ? telPfad("/hinweise") : telPfad(boardPfad(b.kuerzel)));
@@ -176,10 +178,10 @@
       </section>
     {/if}
 
-    {#if commitsDer(k.id).length}
+    {#if commitZahl(k.id)}
       <!-- Commits zum Lesen (HELF-35); verknüpfen und lösen am Rechner -->
       <section class="pw-tel-abschnitt" aria-label="Commits">
-        <div class="etikett">Commits<span class="zaehler">{commitsDer(k.id).length}</span></div>
+        <div class="etikett">Commits<span class="zaehler">{commitZahl(k.id)}</span></div>
         {#each commitsDer(k.id) as c (c.id)}
           {@const zeile = `${c.hash.slice(0, 7)} ${betreff(c)}`}
           <div class="pw-tel-commit">

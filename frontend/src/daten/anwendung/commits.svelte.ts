@@ -1,18 +1,29 @@
 // Commits an Karten über den Server (HELF-35): die Commits einer Karte, suchen, von Hand verknüpfen und lösen (mit
-// Rückgängig). Eingespielt werden sie vom Commitsammler, einem eigenen kleinen Programm; die Pinnwand hängt jeden Commit
+// Rückgängig). Der Stand trägt je Karte nur die Zahlen; die Commits holt die Karte, wenn sie sich öffnet (commitsLaden). Eingespielt werden sie vom Commitsammler, einem eigenen kleinen Programm; die Pinnwand hängt jeden Commit
 // an die Karte, deren Schlüssel in seiner Nachricht steht.
 
 import { hole } from "appkern-oberflaeche";
 import type { Board, Commit, CommitBezug, Kennung } from "../../modell";
-import { stand } from "../stand.svelte";
+import { commitsLaden, stand } from "../stand.svelte";
+
+export { commitsLaden };
 import { aendern, loeschenAn, senden } from "./meldung.svelte";
 
 function bezuegeDer(karteId: Kennung, vorschlag: boolean): CommitBezug[] {
-  return stand.commitbezuege.filter((c) => c.karte === karteId && !c.geloest && (c.art === "vorschlag") === vorschlag)
-    .sort((a, b) => b.zeit.localeCompare(a.zeit));
+  return (stand.commits[karteId] ?? []).filter((c) => (c.art === "vorschlag") === vorschlag);
 }
 
-/** Die Commits einer Karte, neueste zuerst (ohne gelöste und ohne Vorschläge) */
+/** Wie viele Commits an der Karte hängen, auch bevor sie geladen sind (für die Kachel im Board) */
+export function commitZahl(karteId: Kennung): number {
+  return stand.commitzahlen.find((z) => z.karte === karteId)?.commits ?? 0;
+}
+
+/** Wie viele Vorschläge auf die Karte warten */
+export function vorschlagZahl(karteId: Kennung): number {
+  return stand.commitzahlen.find((z) => z.karte === karteId)?.vorschlaege ?? 0;
+}
+
+/** Die Commits einer Karte, neueste zuerst (ohne gelöste und ohne Vorschläge); leer, bis commitsLaden sie geholt hat */
 export function commitsDer(karteId: Kennung): CommitBezug[] {
   return bezuegeDer(karteId, false);
 }
@@ -24,7 +35,7 @@ export function vorschlaegeDer(karteId: Kennung): CommitBezug[] {
 
 /** Gibt es in diesem Board Commits? Dann bietet jede Karte das Verknüpfen von Hand an */
 export function commitsImBoard(b: Board): boolean {
-  return stand.commitbezuege.some((c) => c.board === b.id);
+  return stand.commitzahlen.some((z) => z.board === b.id);
 }
 
 /** Die erste Zeile der Nachricht */

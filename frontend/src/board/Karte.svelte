@@ -18,7 +18,7 @@
   import { kette, ketteBeenden, ketteBewegen, ketteStarten } from "./kette.svelte";
   import Person from "./Person.svelte";
   import Kennungsknopf from "../teile/Kennungsknopf.svelte";
-  import { commitsDer } from "../daten/anwendung/commits.svelte";
+  import { commitZahl } from "../daten/anwendung/commits.svelte";
 
   let { karte, board, erledigt = false, art = "", oeffnen, aktionen = false }: {
     karte: Karte; board: Board; erledigt?: boolean;
@@ -32,7 +32,7 @@
   const labels = $derived(karte.labels.map((l) => board.labels.find((x) => x.id === l)).filter((l) => l !== undefined));
   const felder = $derived(board.felder.filter((f) => f.aufKarte && karte.felder[f.id]));
   const erledigtePunkte = $derived(karte.checkliste.filter((p) => p.erledigt).length);
-  const commits = $derived(commitsDer(karte.id).length);
+  const commits = $derived(commitZahl(karte.id));
   const vollstaendig = $derived(karte.checkliste.length > 0 && erledigtePunkte === karte.checkliste.length);
   const alter = $derived(alterTage(karte.bewegtAm));
   const alterKlasse = $derived(alterung(alter, board.einstellungen));

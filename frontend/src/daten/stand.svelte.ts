@@ -4,7 +4,7 @@
 
 import { abmelden, beiRueckkehr, ereignisse, hole } from "appkern-oberflaeche";
 import type {
-  Abwesenheit, Bericht, Board, CommitBezug, Entfernt, Geloescht, Gruppe, Hinweis, Karte, Kartenname, Konto, Laufnummer, Hinweiswege, Mitglied, ModulKennung, Ordner, PersonEinstellungen, Terminname,
+  Abwesenheit, Bericht, Board, CommitBezug, Commitzahl, Entfernt, Geloescht, Gruppe, Hinweis, Karte, Kartenname, Kennung, Konto, Laufnummer, Hinweiswege, Mitglied, ModulKennung, Ordner, PersonEinstellungen, Terminname,
   Serie, Termin, Timer, Verbindung, Vorlage, Zeiteintrag, Zeitkonto,
 } from "../modell";
 import { PINNWAND_KONTO } from "./konstanten";
@@ -47,8 +47,10 @@ export interface Zustand {
   terminnamen: Terminname[];
   vorlagen: Vorlage[];
   berichte: Bericht[];
-  /** Commits an den Karten deiner Boards (HELF-35) */
-  commitbezuege: CommitBezug[];
+  /** wie viele Commits und Vorschläge an den Karten deiner Boards hängen (HELF-35) */
+  commitzahlen: Commitzahl[];
+  /** die Commits der Karten, die geöffnet wurden, je Karte (ohne gelöste); geholt mit commitsLaden */
+  commits: Record<Kennung, CommitBezug[]>;
   /** Vorschläge der KI gehen (Leitstelle eingerichtet); sonst zeigt die Oberfläche keine */
   kiBereit: boolean;
   /** wo die Transkription liegt (leer: nicht eingerichtet, keine Transkripte und keine Spracheingabe) */
@@ -65,7 +67,7 @@ export interface Zustand {
 export const stand = $state<Zustand>({
   geladen: false, moduleDa: [], konten: [], boards: [], karten: [], gruppen: [], laufnummern: [], ordner: [], timer: [], zeiteintraege: [],
   zeitkonten: [], abwesenheiten: [], serien: [], termine: [], hinweise: [], hinweiswege: { da: ["pinnwand"], vorgabe: {} }, einstellungen: { hinweise: {} } as PersonEinstellungen, papierkorb: [],
-  entfernt: [], kartennamen: [], terminnamen: [], vorlagen: [], berichte: [], commitbezuege: [], kiBereit: false, transkriptionAdresse: "", vorlesenAdresse: "", appBesitzer: false, verbindung: "getrennt", meldung: null,
+  entfernt: [], kartennamen: [], terminnamen: [], vorlagen: [], berichte: [], commitzahlen: [], commits: {}, kiBereit: false, transkriptionAdresse: "", vorlesenAdresse: "", appBesitzer: false, verbindung: "getrennt", meldung: null,
 });
 
 /** Antwort von /stand: die Teile, die der Server schon kennt (die übrigen kommen mit ihren Stufen) */
@@ -92,7 +94,7 @@ interface Serverstand {
   kartennamen: Kartenname[];
   terminnamen: Terminname[];
   berichte: Bericht[];
-  commitbezuege: CommitBezug[];
+  commitzahlen: Commitzahl[];
   hinweiswege: Hinweiswege;
   kiBereit: boolean;
   transkriptionAdresse: string;
@@ -126,7 +128,7 @@ const TEILE = {
   konten: "konten", boards: "boards", karten: "karten", gruppen: "gruppen", laufnummern: "laufnummern", ordner: "ordner",
   timer: "timer", zeiteintraege: "zeiteintraege", zeitkonten: "zeitkonten", abwesenheiten: "abwesenheiten",
   serien: "serien", termine: "termine", hinweise: "hinweise", vorlagen: "vorlagen", papierkorb: "papierkorb", entfernt: "entfernt",
-  berichte: "berichte", commitbezuege: "commitbezuege",
+  berichte: "berichte",
 } as const satisfies Record<string, keyof Zustand>;
 
 type Zeile = { id: string; fassung?: number };
@@ -149,10 +151,12 @@ export async function laden(): Promise<void> {
   Object.assign(stand, {
     moduleDa: s.moduleDa, konten: s.konten, boards: s.boards, karten: s.karten, gruppen: s.gruppen, laufnummern: s.laufnummern, ordner: s.ordner,
     timer: s.timer, zeiteintraege: s.zeiteintraege, zeitkonten: s.zeitkonten, abwesenheiten: s.abwesenheiten,
-    serien: s.serien, termine: s.termine, hinweise: s.hinweise, vorlagen: s.vorlagen, papierkorb: s.papierkorb, entfernt: s.entfernt, kartennamen: s.kartennamen, terminnamen: s.terminnamen, berichte: s.berichte, commitbezuege: s.commitbezuege ?? [], hinweiswege: s.hinweiswege,
+    serien: s.serien, termine: s.termine, hinweise: s.hinweise, vorlagen: s.vorlagen, papierkorb: s.papierkorb, entfernt: s.entfernt, kartennamen: s.kartennamen, terminnamen: s.terminnamen, berichte: s.berichte, commitzahlen: s.commitzahlen ?? [], hinweiswege: s.hinweiswege,
     kiBereit: s.kiBereit, transkriptionAdresse: s.transkriptionAdresse, vorlesenAdresse: s.vorlesenAdresse, appBesitzer: s.appBesitzer,
     einstellungen: s.einstellungen, geladen: true,
   });
+  // geöffnete Karten holen ihre Commits neu: der Stand bringt nur die Zahlen
+  for (const karte of Object.keys(stand.commits)) void commitsLaden(karte);
   let nochmal = false;
   for (const g of danach) nochmal = einspielen(g) || nochmal;
   if (!eigenesKontoPruefen()) return;
@@ -175,6 +179,10 @@ function sichtGeaendert(alt: Board, neu: Board): boolean {
 function einspielen(g: Geaendert): boolean {
   if (g.tabelle === "person_einstellungen") {
     if (g.daten && fassung(g.daten) >= fassung(stand.einstellungen)) stand.einstellungen = g.daten as unknown as PersonEinstellungen;
+    return false;
+  }
+  if (g.tabelle === "commitbezuege") {
+    commitGeaendert(g);
     return false;
   }
   const teil = TEILE[g.tabelle as keyof typeof TEILE];
@@ -207,6 +215,59 @@ function einspielen(g: Geaendert): boolean {
   if (teil === "ordner") liste.sort((a, b) => reihe(a) - reihe(b));
   if (teil === "berichte") (liste as Bericht[]).sort((a, b) => b.erstellt.localeCompare(a.erstellt));
   return neuLaden;
+}
+
+/** Holt die Commits einer Karte (ohne gelöste, neueste zuerst) und gleicht ihre Zahl im Stand an. Gleichzeitige
+ *  Anfragen für dieselbe Karte laufen einmal. */
+const commitsUnterwegs = new Map<Kennung, Promise<void>>();
+export function commitsLaden(karte: Kennung): Promise<void> {
+  const laufend = commitsUnterwegs.get(karte);
+  if (laufend) return laufend;
+  const arbeit = hole<CommitBezug[]>(`/karten/${karte}/commits`)
+    .then((liste) => {
+      stand.commits[karte] = liste;
+      commitzahlSetzen(karte, liste);
+    })
+    .catch(() => {})
+    .finally(() => commitsUnterwegs.delete(karte));
+  commitsUnterwegs.set(karte, arbeit);
+  return arbeit;
+}
+
+/** Ein Commit einer Karte kam dazu, änderte sich oder fiel weg. Ist die Karte geöffnet, gleicht ihre Liste den Stand an,
+ *  sonst holt sie ihn neu, damit die Zahl stimmt. Ein Wegfall nennt nur die Kennung: dann zählt die Liste, die ihn hat. */
+function commitGeaendert(g: Geaendert): void {
+  const neu = g.daten as unknown as CommitBezug | undefined;
+  const karte = neu?.karte ?? Object.keys(stand.commits).find((k) => stand.commits[k]!.some((c) => c.id === g.id));
+  if (!karte) return;
+  const liste = stand.commits[karte];
+  if (!liste) {
+    void commitsLaden(karte);
+    return;
+  }
+  const i = liste.findIndex((c) => c.id === g.id);
+  if (!neu || neu.geloest) {
+    if (i >= 0) liste.splice(i, 1);
+  } else if (i < 0) {
+    liste.push(neu);
+    liste.sort((a, b) => b.zeit.localeCompare(a.zeit));
+  } else if (fassung(neu) > fassung(liste[i])) {
+    liste[i] = neu;
+  }
+  commitzahlSetzen(karte, liste);
+}
+
+function commitzahlSetzen(karte: Kennung, liste: CommitBezug[]): void {
+  const i = stand.commitzahlen.findIndex((z) => z.karte === karte);
+  const vorschlaege = liste.filter((c) => c.art === "vorschlag").length;
+  const zahl: Commitzahl = { karte, board: liste[0]?.board ?? stand.commitzahlen[i]?.board ?? "", commits: liste.length - vorschlaege, vorschlaege };
+  if (!liste.length) {
+    if (i >= 0) stand.commitzahlen.splice(i, 1);
+  } else if (i < 0) {
+    stand.commitzahlen.push(zahl);
+  } else {
+    stand.commitzahlen[i] = zahl;
+  }
 }
 
 function reihe(z: unknown): number {

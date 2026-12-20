@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable
 
-from ..modell import MODULE_DA, Board, Karte, Kartenname, Kennung, Konto, Modell, Terminname
+from ..modell import MODULE_DA, Board, Commitzahl, Karte, Kartenname, Kennung, Konto, Modell, Terminname
 from ..regeln.board import hat_recht, im_archiv
 from ..regeln.tage import ist_tag, tage_zwischen
 from .hinweise import ARTEN_DA, WEGE_DA, vorgabe
@@ -44,8 +44,8 @@ class Stand(Modell):
     termine: list[dict]
     terminnamen: list[Terminname]
     berichte: list[dict]
-    #: Commits an den Karten deiner Boards (HELF-35)
-    commitbezuege: list[dict] = []
+    #: wie viele Commits und Vorschläge an den Karten deiner Boards hängen (HELF-35); die Commits selbst je Karte
+    commitzahlen: list[Commitzahl] = []
     hinweiswege: Hinweiswege
     #: ob die Vorschläge der KI gehen (Leitstelle eingerichtet); sonst zeigt die Oberfläche keine
     ki_bereit: bool
@@ -133,7 +133,7 @@ class Abfragen:
             serien=serien,
             termine=termine,
             berichte=await self.a.v.alle("berichte", "konto=?", (konto.id,), "erstellt DESC"),
-            commitbezuege=await self.a.v.alle("commitbezuege", f"board IN ({frage})", tuple(ids)) if ids else [],
+            commitzahlen=await self._commitzahlen(ids),
             hinweiswege=Hinweiswege(da=list(WEGE_DA), vorgabe={a: {w: vorgabe(a, w) for w in WEGE_DA} for a in ARTEN_DA}),
             ki_bereit=self.ki_bereit(),
             app_besitzer=bool(self.besitzer()) and konto.kellerwolke_konto == self.besitzer(),
@@ -151,6 +151,18 @@ class Abfragen:
         timer = await self.a.v.alle("timer", f"konto=?{fremd}", (konto.id, *sehen))
         zeiteintraege = await self.a.v.alle("zeiteintraege", f"konto=?{fremd}", (konto.id, *sehen), "datum, id")
         return timer, zeiteintraege
+
+    async def _commitzahlen(self, ids: list[Kennung]) -> list[Commitzahl]:
+        """Je Karte der Boards die Zahl ihrer Commits und Vorschläge, ohne gelöste, gezählt in der Datenbank."""
+        if not ids:
+            return []
+        frage = ",".join("?" * len(ids))
+        zeilen = await self.a.v.db.zeilen(
+            "SELECT karte, board, sum(json_extract(daten, '$.art') != 'vorschlag') AS commits,"
+            " sum(json_extract(daten, '$.art') = 'vorschlag') AS vorschlaege FROM commitbezuege"
+            f" WHERE board IN ({frage}) AND NOT coalesce(json_extract(daten, '$.geloest'), 0) GROUP BY karte, board",
+            tuple(ids))
+        return [Commitzahl.model_validate(z) for z in zeilen]
 
     async def _von_personen(self, tabelle: str, personen: set[Kennung]) -> list[dict]:
         liste = sorted(personen)

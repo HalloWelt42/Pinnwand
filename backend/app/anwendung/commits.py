@@ -305,6 +305,16 @@ class Commits:
 
         return await self.a.aendern(konto, arbeit)
 
+    async def der_karte(self, konto: Konto, karte_id: Kennung) -> list[CommitBezug]:
+        """Die Commits und Vorschläge einer Karte, ohne gelöste, neueste zuerst; für Mitglieder ihres Boards. Der Stand
+        trägt davon nur die Zahlen (Commitzahl)."""
+        d = await self.a.v.lies("karten", karte_id)
+        b = await self.a.v.lies("boards", d["board"]) if d else None
+        if d is None or b is None or not any(m.get("konto") == konto.id for m in b.get("mitglieder", [])):
+            raise Abgelehnt("Diese Karte gibt es nicht oder du bist nicht Mitglied in ihrem Board", 404)
+        return sorted((CommitBezug.model_validate(z) for z in await self.a.v.alle("commitbezuege", "karte=?", (karte_id,))
+                       if not z.get("geloest")), key=lambda c: c.zeit, reverse=True)
+
     async def suchen(self, konto: Konto, karte_id: Kennung, text: str) -> list[Commit]:
         """Bekannte Commits zum Verknüpfen: Anfang des Hashs oder Wörter der Nachricht (alle müssen vorkommen), neueste
         zuerst. Nur der Besitzer der App (Nutzer 30.10.: "Nur Besitzer"; die Suche reicht über alle eingespielten Repos,

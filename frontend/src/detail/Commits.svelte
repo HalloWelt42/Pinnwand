@@ -6,7 +6,7 @@
   // Rückgängig). Andere sehen nur, was schon an der Karte hängt.
   // Vorschläge (unsichere Zuordnungen aus dem Nachtrag) stehen darunter mit ihrem Grund: übernehmen oder verwerfen.
   import { Hilfepunkt, Suchfeld } from "appkern-oberflaeche";
-  import { bestaetigen, betreff, commitsDer, loesen, suchen, verknuepfen, vorschlaegeDer } from "../daten/anwendung/commits.svelte";
+  import { bestaetigen, betreff, commitsDer, commitsLaden, loesen, suchen, verknuepfen, vorschlaegeDer } from "../daten/anwendung/commits.svelte";
   import { wann } from "../daten/format";
   import { stand } from "../daten/stand.svelte";
   import type { Commit, Karte } from "../modell";
@@ -14,6 +14,8 @@
 
   let { karte, schreiben }: { karte: Karte; schreiben: boolean } = $props();
 
+  // die Commits holt die Karte beim Öffnen, der Stand trägt nur ihre Zahl
+  $effect(() => { void commitsLaden(karte.id); });
   const liste = $derived(commitsDer(karte.id));
   const vorschlaege = $derived(vorschlaegeDer(karte.id));
   let offen = $state<string | null>(null);

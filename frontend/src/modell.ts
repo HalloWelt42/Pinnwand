@@ -235,6 +235,15 @@ export interface CommitBezug extends Commit {
   am: string;
 }
 
+/** Wie viele Commits und Vorschläge an einer Karte hängen (ohne gelöste); der Stand trägt nur diese Zahlen, die Commits
+ *  selbst holt die Karte beim Öffnen (HELF-35) */
+export interface Commitzahl {
+  karte: Kennung;
+  board: Kennung;
+  commits: number;
+  vorschlaege: number;
+}
+
 /** Eine Stelle der Transkription an einer Karte (ohne Sekunde: das ganze Transkript); Name, Sprecher und Text kommen
  *  beim Verknüpfen aus dem Transkript */
 export interface TranskriptMarke {

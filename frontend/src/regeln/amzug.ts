@@ -1,7 +1,10 @@
-// Am Zug (HELF-339): woran die Pinnwand erkennt, dass eine Karte auf eine Person wartet. Zwei Anlässe, beide nur, wenn
-// die Person zuständig ist und die Karte nicht erledigt ist:
-//   Prüfen: die Karte steht in einer Spalte, die auf Prüfung wartet (Schalter an der Spalte, Vorlage Projekt: Prüfung);
-//   Frage:  zuletzt hat einer ihrer eigenen App-Zugänge (etwa der Helfer) kommentiert und sie hat seither nicht geantwortet.
+// Am Zug (HELF-339, HELF-578): woran die Pinnwand erkennt, dass eine Karte auf eine Person wartet. Zwei Anlässe, beide
+// nur, solange die Karte nicht erledigt ist:
+//   Frage:  der letzte Kommentar ist ausdrücklich als Frage gestellt. Fragt ein App-Zugang (etwa der Helfer), wartet die
+//           Karte auf seinen Inhaber, auch wenn der Helfer zuständig bleibt; fragt ein Mensch, auf die Zuständigen.
+//           Jeder neuere Kommentar beendet das. Gewöhnliche Berichte des Helfers sind keine Frage.
+//   Prüfen: die Person ist zuständig und die Karte steht in einer Spalte, die auf Prüfung wartet (Schalter an der Spalte,
+//           vorgegeben aus).
 // Reine Regel ohne Stand: die Abfrage in daten/abfragen.ts sammelt die Karten und ordnet sie.
 import type { Kennung, Karte, Konto, Spalte } from "../modell";
 
@@ -15,10 +18,12 @@ export interface AmZug {
 
 /** Wartet die Karte auf diese Person? Ohne Ergebnis: nicht am Zug. `konto` liefert die Konten der Kommentierenden. */
 export function amZug(karte: Karte, spalte: Spalte | undefined, ich: Kennung, konto: (id: Kennung) => Konto | undefined): AmZug | null {
-  if (!spalte || spalte.erledigt || !karte.zustaendig.includes(ich)) return null;
-  if (spalte.pruefung) return { art: "pruefen", seit: karte.bewegtAm };
+  if (!spalte || spalte.erledigt) return null;
+  const zustaendig = karte.zustaendig.includes(ich);
   const letzter = karte.letzterKommentar;
-  const von = letzter && konto(letzter.von);
-  if (letzter && von?.app && von.inhaber === ich) return { art: "frage", seit: letzter.zeit };
-  return null;
+  if (letzter?.frage && letzter.von !== ich) {
+    const von = konto(letzter.von);
+    if (von?.app ? von.inhaber === ich : zustaendig) return { art: "frage", seit: letzter.zeit };
+  }
+  return spalte.pruefung && zustaendig ? { art: "pruefen", seit: karte.bewegtAm } : null;
 }

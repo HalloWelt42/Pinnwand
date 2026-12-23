@@ -104,6 +104,7 @@
     {#each kommentare as { c, i } (c.id)}
       <div class="pw-kommentar"><Person id={c.von} />
         <div class="blase"><div class="kopf-zeile"><b>{konto(c.von).name}</b><span>{wann(c.zeit)}</span>
+          {#if c.frage}<span class="pw-kommentar-frage"><i class="fa-solid fa-comment-dots"></i>Frage</span>{/if}
           {#if c.bearbeitet}<span title="Zuletzt bearbeitet; die alte Fassung steht im Verlauf">bearbeitet {wann(c.bearbeitet)}</span>{/if}
           <KommentarKopieren text={c.text} klasse="klein pw-kommentar-kopieren" />
           {#if c.von === ICH && darf(board, "kommentieren") && bearbeite !== c.id}

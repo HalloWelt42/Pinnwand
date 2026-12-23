@@ -217,6 +217,7 @@
         <div class="pw-tel-kommentar">
           <Person id={c.von} />
           <div class="blase"><div class="kopfzeile"><b>{konto(c.von).name}</b><span>{wann(c.zeit)}</span>
+            {#if c.frage}<span class="pw-kommentar-frage"><i class="fa-solid fa-comment-dots"></i>Frage</span>{/if}
             {#if c.bearbeitet}<span>bearbeitet {wann(c.bearbeitet)}</span>{/if}
             <span class="pw-tel-kommentar-knoepfe"><KommentarKopieren text={c.text} />
               {#if c.von === ICH && darf(b, "kommentieren") && bearbeite !== c.id}

@@ -191,6 +191,8 @@ export interface Kommentar {
   bilder?: string[];
   /** wann die Person ihren Kommentar zuletzt bearbeitet hat (HELF-94); die alte Fassung steht im Verlauf */
   bearbeitet?: string | null;
+  /** ausdrückliche Frage (HELF-578): bis ein neuerer Kommentar folgt, steht die Karte unter Am Zug */
+  frage?: boolean;
 }
 
 /** Eine Datei an einer Karte: hochgeladen in den Ordner des Boards in der Ablage der Pinnwand, oder aus der eigenen
@@ -305,8 +307,8 @@ export interface Karte {
   checkliste: Punkt[];
   /** Zahl der Kommentare; die Kommentare selbst trägt `KarteGanz` (HELF-339) */
   kommentarzahl: number;
-  /** wer zuletzt kommentierte und wann (Am Zug) */
-  letzterKommentar?: { von: Kennung; zeit: string };
+  /** wer zuletzt kommentierte, wann und ob als Frage (Am Zug) */
+  letzterKommentar?: { von: Kennung; zeit: string; frage?: boolean };
   cover?: Farbe;
   blockiert?: string;
   schaetzungMin?: number;

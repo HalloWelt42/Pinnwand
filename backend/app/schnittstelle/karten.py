@@ -89,6 +89,8 @@ class Kommentar(Modell):
     text: str
     #: Namen hochgeladener Bild-Anhänge der Karte, die der Kommentar zeigt (HELF-56)
     bilder: list[str] = []
+    #: ausdrückliche Frage: die Karte steht unter Am Zug, bis ein neuerer Kommentar folgt (HELF-578)
+    frage: bool = False
 
 
 def router(z: Zugriff) -> APIRouter:
@@ -157,7 +159,7 @@ def router(z: Zugriff) -> APIRouter:
 
     @r.post("/karten/{karte_id}/kommentieren", response_model=Antwort)
     async def kommentieren(karte_id: Kennung, e: Kommentar, konto: Konto = Depends(ich)) -> Antwort:
-        return await tun(d.inhalte.kommentieren(konto, karte_id, e.text, e.bilder))
+        return await tun(d.inhalte.kommentieren(konto, karte_id, e.text, e.bilder, e.frage))
 
     @r.post("/karten/{karte_id}/kommentare/{kommentar_id}/bearbeiten", response_model=Antwort)
     async def kommentar_bearbeiten(karte_id: Kennung, kommentar_id: Kennung, e: KommentarText, konto: Konto = Depends(ich)) -> Antwort:

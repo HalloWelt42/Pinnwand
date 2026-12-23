@@ -42,18 +42,19 @@ mit Person, Karte, Board und seit wann. Der Abschnitt steht nur da, wenn eine so
 
 ## Am Zug {#amzug}
 **Am Zug** sammelt, was auf dich wartet, damit nichts zwischen den Boards liegen bleibt. Der Abschnitt steht nur da,
-wenn etwas wartet. Eine Karte steht hier aus einem von zwei Gründen, und nur, wenn du zuständig bist:
+wenn etwas wartet. Eine Karte steht hier aus einem von zwei Gründen:
 
 | Art | Wann | Handlung |
 |---|---|---|
-| **Prüfen** | Die Karte steht in einer Spalte, die auf Prüfung wartet | **Abnehmen** schiebt sie in die Erledigt-Spalte ihres Boards |
-| **Frage** | Zuletzt hat einer deiner App-Zugänge (etwa der Helfer) an der Karte kommentiert, und du hast seither nicht geantwortet | **Antworten** öffnet die Karte |
+| **Frage** | Einer deiner App-Zugänge (etwa der Helfer) hat dich an der Karte ausdrücklich etwas gefragt, auch wenn er zuständig bleibt | **Antworten** öffnet die Karte |
+| **Prüfen** | Du bist zuständig, und die Karte steht in einer Spalte, die auf Prüfung wartet | **Abnehmen** schiebt sie in die Erledigt-Spalte ihres Boards |
 
+- Berichte des Helfers sind keine Frage und stehen hier nicht. Eine Frage verschwindet mit dem nächsten Kommentar.
 - Das Neueste steht oben, das Älteste unten; daneben steht, seit wann die Karte wartet.
 - Warten beide Arten, wählst du oben zwischen **Alle**, **Fragen** und **Prüfen**.
 - Eine Karte unter Am Zug steht in keinem anderen Abschnitt, auch wenn sie fällig ist.
 - Welche Spalte auf Prüfung wartet, stellt jedes Board ein: in seinen Einstellungen, Reiter **Spalten**, Schalter
-  **Wartet auf Prüfung**.
+  **Wartet auf Prüfung**. Vorgegeben ist er aus.
 
 ## Die Abschnitte {#abschnitte}
 | Abschnitt | Was darin steht |

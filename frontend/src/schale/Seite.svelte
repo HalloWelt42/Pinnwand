@@ -128,7 +128,7 @@
 {#each bereiche as [id, name, symbol, titel] (id)}
   <a class="navi" class:aktiv={aktiv === id} href="/{id}" title={titel}><i class="fa-solid {symbol}"></i>{name}
     {#if id === "hinweise" && zahl}<span class="zaehler pille gefahr">{zahl}</span>{/if}
-    {#if id === "heute" && amZug}<span class="zaehler pille pw-zug-zahl" title="{amZug} am Zug: Fragen und Karten zur Prüfung">{amZug}</span>{/if}</a>
+    {#if id === "heute" && amZug}<span class="zaehler pille pw-zug-zahl" title="{amZug} am Zug: das wartet auf dich">{amZug}</span>{/if}</a>
 {/each}
 <div class="etikett pw-boards-etikett">Boards<Hilfepunkt thema="uebersicht" abschnitt="ordner" titel="Hilfe zu Ordnern und Boards" /></div>
 <input name="boardsuche" class="eingabe pw-boardsuche" type="search" bind:value={suche} placeholder="Board suchen"

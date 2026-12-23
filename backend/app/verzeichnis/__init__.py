@@ -57,9 +57,9 @@ TABELLEN_DER_STUFEN: tuple[tuple[Tabelle, ...], ...] = ((
 ), (
     Tabelle("zaehler"),
 ), (
-    # hash: nachgetragen mit Stufe 6, damit ein Commit über all seine Repos und Arbeitskopien zu finden ist
+    # hash: nachgetragen mit Stufe 7, damit ein Commit über all seine Repos und Arbeitskopien zu finden ist
     Tabelle("commits", ("repo", "zeit", "hash"), nachgetragen=("hash",)),
-    # Die Spalte commitkennung hielt bis Stufe 6 die Kennung repo@hash ("commit" ist ein Wort von SQL); seitdem hängt ein
+    # Die Spalte commitkennung hielt bis Stufe 7 die Kennung repo@hash ("commit" ist ein Wort von SQL); seitdem hängt ein
     # Bezug am Hash allein, und die Spalte trägt ihn (der Name bleibt, eine ausgerollte Stufe ändert sich nicht mehr)
     Tabelle("commitbezuege", ("commitkennung", "karte", "board"), felder={"commitkennung": "hash"}),
 ))
@@ -122,12 +122,24 @@ STUFEN: list[str] = [
     CREATE INDEX commitbezuege_karte ON commitbezuege(karte);
     CREATE INDEX commitbezuege_board ON commitbezuege(board);
     """,
+    # Commitzahl je Karte aus dem Index (HELF-523): Art und Gelöst als Spalten, damit der Stand nicht bei jedem Abruf
+    # alle Bezüge mit ihren Dateilisten liest
+    """
+    ALTER TABLE commitbezuege ADD COLUMN art TEXT;
+    ALTER TABLE commitbezuege ADD COLUMN geloest INTEGER;
+    UPDATE commitbezuege SET art = json_extract(daten, '$.art'), geloest = json_extract(daten, '$.geloest');
+    CREATE INDEX commitbezuege_zahl ON commitbezuege(board, karte, art, geloest);
+    """,
     # Commit-Bezüge je Hash und Karte statt je Repo (HELF-339, Datenmenge): jeder Commit kennt seinen Hash als Spalte;
-    # die Bezüge legt der Start einmal zusammen (anwendung/commitbezuege.py)
+    # die Bezüge legt der Start einmal zusammen (anwendung/commitbezuege.py). Damit sind sie schlank genug für den Stand,
+    # der Zählindex der vorigen Stufe und seine Spalten entfallen.
     """
     ALTER TABLE commits ADD COLUMN hash TEXT;
     UPDATE commits SET hash = json_extract(daten, '$.hash');
     CREATE INDEX commits_hash ON commits(hash);
+    DROP INDEX commitbezuege_zahl;
+    ALTER TABLE commitbezuege DROP COLUMN art;
+    ALTER TABLE commitbezuege DROP COLUMN geloest;
     """,
 ]
 

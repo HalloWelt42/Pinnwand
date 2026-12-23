@@ -67,6 +67,24 @@ def pruefspalte(basis: str, kopf: dict[str, str]) -> None:
     httpx.post(f"{basis}/karten/{kid}/bearbeiten", headers=kopf, json={"felder": {"zustaendig": [ich]}}).raise_for_status()
 
 
+#: Kopf des Helfers von anna (App-Zugang der nachgestellten Kellerwolke)
+HELFER = {"Authorization": "Bearer kw_app_helfer_anna"}
+
+
+def frage(basis: str, kopf: dict[str, str]) -> None:
+    """Der Helfer von anna fragt an der ersten Karte ausdrücklich etwas (HELF-578), solange dort noch niemand schrieb: so
+    zeigt Heute unter Am Zug auch eine Frage."""
+    stand = httpx.get(f"{basis}/stand", headers=kopf).json()
+    board = stand["boards"][0]
+    karte = next(k for k in stand["karten"] if k["titel"] == BEISPIELKARTEN[0][0])
+    if karte["kommentarzahl"]:
+        return
+    if not any(m["kellerwolke"] == "anna/Helfer" for m in board["mitglieder"]):
+        httpx.post(f"{basis}/boards/{board['id']}/mitglieder", headers=kopf, json={"kellerwolke": "anna/Helfer"}).raise_for_status()
+    httpx.post(f"{basis}/karten/{karte['id']}/kommentieren", headers=HELFER,
+               json={"text": "Soll die Aufgabe noch dieses Jahr fertig werden?", "frage": True}).raise_for_status()
+
+
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument("--daten", type=Path, required=True)
@@ -86,6 +104,7 @@ def main() -> None:
                         json={"werte": LEITSTELLE_EINRICHTUNG | TRANSKRIPTION_EINRICHTUNG | VORLESEN_EINRICHTUNG}).raise_for_status()
             beispielboard(basis, {"X-Kellerwolke-Sitzung": token})
             pruefspalte(basis, {"X-Kellerwolke-Sitzung": token})
+            frage(basis, {"X-Kellerwolke-Sitzung": token})
             break
         except httpx.HTTPError:
             time.sleep(0.1)

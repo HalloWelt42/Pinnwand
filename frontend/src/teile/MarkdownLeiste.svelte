@@ -56,10 +56,12 @@
 </script>
 
 <div class="pw-mdleiste" class:gross role="toolbar" aria-label="Markdown-Hilfe">
-  {#each KNOEPFE as k (k.symbol)}
-    <button type="button" class="knopf ohne symbol klein" title={k.titel} aria-label={k.titel}
-            onpointerdown={(e) => e.preventDefault()} onclick={k.tun}><i class="fa-solid {k.symbol}"></i></button>
-  {/each}
+  <div class="pw-mdleiste-symbole" style:--anzahl={KNOEPFE.length}>
+    {#each KNOEPFE as k (k.symbol)}
+      <button type="button" class="knopf ohne symbol klein" title={k.titel} aria-label={k.titel}
+              onpointerdown={(e) => e.preventDefault()} onclick={k.tun}><i class="fa-solid {k.symbol}"></i></button>
+    {/each}
+  </div>
   <button type="button" class="knopf ohne klein pw-mdleiste-vorschau" aria-pressed={vorschau} disabled={!text.trim() && !vorschau}
           title={vorschau ? "Vorschau ausblenden" : "Unter dem Feld zeigen, wie der Text nach dem Senden erscheint"} onclick={() => (vorschau = !vorschau)}>
     <i class="fa-solid {vorschau ? 'fa-eye-slash' : 'fa-eye'}"></i>Vorschau</button>

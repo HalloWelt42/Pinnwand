@@ -136,7 +136,7 @@ def spalte_aendern(s: Spalte, neu: dict[str, Any]) -> list[str]:
             s.nur_abgehakt = wert
             teile.append("nur mit abgehakter Checkliste" if wert else "auch mit offener Checkliste")
     if neu.get("pruefung") is not None:
-        wert = bool(neu["pruefung"])            # auch aus wird gespeichert: dann trägt der Start nichts nach (pruefspalte)
+        wert = bool(neu["pruefung"])
         if wert and s.erledigt:
             raise Abgelehnt("In der Erledigt-Spalte wartet nichts auf Prüfung")
         if wert != bool(s.pruefung) or s.pruefung is None:

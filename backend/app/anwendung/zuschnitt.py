@@ -22,7 +22,7 @@ def karte_fuer_listen(d: dict) -> dict:
     schmal["verlaufzahl"] = len(verlauf)
     if kommentare:
         letzter = kommentare[-1]
-        schmal["letzterKommentar"] = {"von": letzter.get("von"), "zeit": letzter.get("zeit")}
+        schmal["letzterKommentar"] = {"von": letzter.get("von"), "zeit": letzter.get("zeit"), "frage": bool(letzter.get("frage"))}
     if verlauf:
         schmal["zuletzt"] = verlauf[-1]
     angelegt = next((e.get("von") for e in verlauf if e.get("text") == ANGELEGT), None)

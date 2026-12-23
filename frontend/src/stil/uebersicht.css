@@ -204,6 +204,9 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
   color: var(--text); background: color-mix(in srgb, var(--flieder) 30%, transparent);
 }
 .pw-amzug-art.frage { background: color-mix(in srgb, var(--himmel) 30%, transparent); }
+/* dieselbe Marke am Kommentar, der fragt (HELF-578) */
+.pw-kommentar-frage { display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--a2); border-radius: var(--r1); font-weight: 600;
+  color: var(--text); background: color-mix(in srgb, var(--himmel) 30%, transparent); }
 /* Filter der Hinweise als Raster gleich breiter Felder (HELF-369): bricht die Reihe um, stehen die Felder in Spalten
    untereinander, die Zahl rechts in jedem Feld */
 .pw-uebersicht-filter { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }

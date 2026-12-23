@@ -20,7 +20,7 @@ from .aufbau import Aufbau
 from .berichte import Berichte
 from .boards import Boards, Zugang
 from .commits import Commits
-from . import altbestand, arbeitszeitmodell, checklistensperre, commitbezuege, gesamtnummer, kommentarkennung, pruefspalte, spaltenmessung
+from . import altbestand, arbeitszeitmodell, checklistensperre, commitbezuege, gesamtnummer, kommentarkennung, spaltenmessung
 from .ereignisse import Ereignisse
 from .hinweise import Hinweise
 from .inhalt import Inhalte
@@ -102,7 +102,6 @@ class Start(Begleiter):
         await self.db.transaktion(kommentarkennung.nachtragen)
         await self.db.transaktion(spaltenmessung.nachtragen)
         await self.db.transaktion(checklistensperre.nachtragen)
-        await self.db.transaktion(pruefspalte.nachtragen)
         await self.db.transaktion(commitbezuege.zusammenlegen)
         await self.db.transaktion(arbeitszeitmodell.nachtragen)
         for v in MITGELIEFERT:

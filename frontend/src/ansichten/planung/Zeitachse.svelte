@@ -313,7 +313,7 @@
                     <span class="ausserhalb" class:rechts={l.s >= tage.length} title="Außerhalb des gezeigten Zeitraums">
                       <i class="fa-solid {l.s >= tage.length ? 'fa-angles-right' : 'fa-angles-left'}"></i>{balkenText(z, l)}</span>
                   {:else}
-                    <div class="pw-zeitachse-balken" class:nur-faellig={!z.k.start} class:erledigt class:ueberfaellig class:gezogen={zug?.id === z.k.id}
+                    <div class="pw-zeitachse-balken" class:schmal={px < BESCHRIFTUNG_INNEN} class:nur-faellig={!z.k.start} class:erledigt class:ueberfaellig class:gezogen={zug?.id === z.k.id}
                          class:abgeschnitten-links={l.s < 0} class:abgeschnitten-rechts={l.e >= tage.length} class:gesperrt={!darf}
                          data-farbe={farbeDerSpalte(board, z.k)} style="left: {vs * breite + 2}px; width: {px}px"
                          role="button" tabindex="0" aria-label="{z.k.schluessel} {z.k.titel}, {balkenText(z, l)}"

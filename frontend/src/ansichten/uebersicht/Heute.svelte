@@ -117,7 +117,7 @@
                 {/each}
               </div>
             {/if}
-            <span class="pw-amzug-satz">Was auf dich wartet: Fragen deiner Helfer und Karten zur Prüfung, das Älteste unten.</span>
+            <span class="pw-amzug-satz">Was auf dich wartet, das Älteste unten.</span>
           </div>
           {#each zug as e (e.karte.id)}<AmZugZeile eintrag={e} gesperrt={getrennt} />{/each}
         </section>

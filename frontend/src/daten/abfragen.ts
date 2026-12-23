@@ -417,14 +417,16 @@ export function meinTag(kontoId = ICH): MeinTag {
   const tag: MeinTag = { amZug: [], ueberfaellig: [], heute: [], serien: [], woche: [], ohneDatum: [], liegengeblieben: [], blockiert: [], erledigt: [],
                          termine: { heute: [], woche: [] } };
   const boards = stand.boards.filter((b) => b.mitglieder.some((m) => m.konto === kontoId));
+  // eine Frage wartet auch dann auf dich, wenn der fragende Helfer zuständig bleibt (regeln/amzug.ts)
   const meine = stand.karten.flatMap((karte) => {
+    if (!karte.zustaendig.includes(kontoId) && !karte.letzterKommentar?.frage) return [];
     const b = boards.find((x) => x.id === karte.board);
-    return b && karte.zustaendig.includes(kontoId) ? [{ karte, board: b }] : [];
+    return b ? [{ karte, board: b }] : [];
   }).sort(ordnung);
   for (const e of meine) {
     const spalte = e.board.spalten.find((s) => s.id === e.karte.spalte);
     if (spalte?.erledigt) {
-      if (e.karte.abgeschlossen === uhr.heute) tag.erledigt.push(e);
+      if (e.karte.abgeschlossen === uhr.heute && e.karte.zustaendig.includes(kontoId)) tag.erledigt.push(e);
       continue;
     }
     const zug = amZug(e.karte, spalte, kontoId, (id) => stand.konten.find((k) => k.id === id));
@@ -432,6 +434,7 @@ export function meinTag(kontoId = ICH): MeinTag {
       tag.amZug.push({ ...e, zug });
       continue;
     }
+    if (!e.karte.zustaendig.includes(kontoId)) continue;
     const t = e.karte.faellig ? tageZwischen(uhr.heute, e.karte.faellig) : null;
     if (t !== null && t < 0) tag.ueberfaellig.push(e);
     else if (t === 0) (e.karte.serie ? tag.serien : tag.heute).push(e);

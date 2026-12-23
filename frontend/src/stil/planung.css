@@ -363,6 +363,8 @@
                                     background: var(--f, var(--stahl)); opacity: 0; transition: opacity var(--schnell); }
 .pw-zeitachse-balken:hover .rand::after, .pw-zeitachse-balken:focus-visible .rand::after { opacity: 1; }
 .pw-zeitachse-flaeche.monat .pw-zeitachse-balken { padding: 0 6px; }
+/* ohne Schrift im Balken stehen nur Zeichen darin: mittig, ohne Innenabstand, sonst ragen sie bei einem Tag hinaus */
+.pw-zeitachse-flaeche .pw-zeitachse-balken.schmal { justify-content: center; gap: 1px; padding: 0; }
 @media (max-width: 1240px) {
   .pw-zeitachse-zeile > .name .pw-personen { display: none; }
 }

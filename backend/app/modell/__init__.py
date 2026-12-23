@@ -171,6 +171,8 @@ class Kommentar(Modell):
     bilder: list[str] = Field(default_factory=list)
     #: wann die Person ihren Kommentar zuletzt bearbeitet hat (HELF-94); die alte Fassung steht im Verlauf der Karte
     bearbeitet: str | None = None
+    #: eine ausdrückliche Frage (HELF-578): solange kein neuerer Kommentar folgt, wartet die Karte auf eine Antwort (Am Zug)
+    frage: bool = False
 
 
 AnhangArt = Literal["pdf", "bild", "tabelle", "text", "ton"]

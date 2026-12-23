@@ -253,3 +253,31 @@ async def test_alte_bezuege_legt_der_start_zusammen(pw: Pinnwand):
     assert len(await bezuege(pw)) == 2
     # das Verknüpfen von vorhin lässt sich nicht mehr zurücknehmen
     await abgelehnt(pw, "anna", f"/rueckgaengig/{a['rueckgaengig']}", None, 404, "Das lässt sich nicht rückgängig machen")
+
+
+async def test_datenbank_aus_dem_betrieb_wird_nachgezogen(tmp_path):
+    """Der Betrieb stand bis HELF-578 auf der Stufe mit dem Zählindex (HELF-523). Von dort kommt jede spätere Stufe dazu:
+    der Hash an den Commits, ohne die Spalten des Zählindex, und der Start legt die alten Zeilen zusammen."""
+    import sqlite3
+
+    from app.anwendung import commitbezuege
+    from app.verzeichnis import STUFEN
+    v = sqlite3.connect(tmp_path / "betrieb.sqlite")
+    v.row_factory = sqlite3.Row
+    betrieb = next(i for i, s in enumerate(STUFEN) if "commitbezuege_zahl ON" in s) + 1
+    assert betrieb < len(STUFEN), "die Stufe des Betriebs behält ihren Platz, neue kommen dahinter"
+    for s in STUFEN[:betrieb]:
+        v.executescript(s)
+    h = "a" * 40
+    for repo in ("lokal/Pinnwand", "lokal/Pinnwand-HAUS-1"):
+        v.execute("INSERT INTO commits (id, daten, repo, zeit) VALUES (?, ?, ?, ?)",
+                  (f"{repo}@{h}", json.dumps({"id": f"{repo}@{h}", "hash": h, "repo": repo}), repo, "2026-10-30T10:00:00"))
+        d = {"id": f"cb-{repo}", "hash": h, "commit": f"{repo}@{h}", "karte": "c-1", "board": "b-1", "art": "kennung", "von": "x", "am": "2026"}
+        v.execute("INSERT INTO commitbezuege (id, daten, commitkennung, karte, board, art, geloest) VALUES (?, ?, ?, ?, ?, ?, 0)",
+                  (d["id"], json.dumps(d), d["commit"], "c-1", "b-1", "kennung"))
+    for s in STUFEN[betrieb:]:
+        v.executescript(s)
+    assert {z["hash"] for z in v.execute("SELECT hash FROM commits")} == {h}
+    assert not {"art", "geloest"} & {z["name"] for z in v.execute("PRAGMA table_info(commitbezuege)")}
+    assert commitbezuege.zusammenlegen(v) == 2
+    assert [z["commitkennung"] for z in v.execute("SELECT commitkennung FROM commitbezuege")] == [h]

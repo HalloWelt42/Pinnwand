@@ -15,7 +15,7 @@ async def test_karte_im_stand_ohne_texte(pw: Pinnwand):
     # die Antwort der Änderung: zugeschnitten
     neu = next(g["daten"] for g in a["geaendert"] if g["tabelle"] == "karten")
     assert "kommentare" not in neu and "verlauf" not in neu
-    assert (neu["kommentarzahl"], neu["letzterKommentar"], neu["verlaufzahl"]) == (1, {"von": "2", "zeit": "2026-10-27T11:00:00"}, 2)
+    assert (neu["kommentarzahl"], neu["letzterKommentar"], neu["verlaufzahl"]) == (1, {"von": "2", "zeit": "2026-10-27T11:00:00", "frage": False}, 2)
     # der Stand ebenso
     c = next(x for x in (await pw.stand("anna"))["karten"] if x["id"] == k["id"])
     assert {x: c.get(x) for x in ("kommentarzahl", "verlaufzahl", "angelegtVon")} == {"kommentarzahl": 1, "verlaufzahl": 2, "angelegtVon": "1"}

@@ -204,9 +204,10 @@ class Inhalte:
 
         return await self.a.aendern(konto, arbeit)
 
-    async def kommentieren(self, konto: Konto, karte_id: Kennung, text: str, bilder: list[str] | None = None) -> Antwort:
+    async def kommentieren(self, konto: Konto, karte_id: Kennung, text: str, bilder: list[str] | None = None, frage: bool = False) -> Antwort:
         """Ein Kommentar, auf Wunsch mit Bildern (HELF-56): Namen von Bild-Anhängen der Karte, die hochgeladen sind (sie
-        liegen in der Kellerwolke und jedes Mitglied darf sie öffnen; verknüpfte aus einer fremden Kellerwolke nicht)."""
+        liegen in der Kellerwolke und jedes Mitglied darf sie öffnen; verknüpfte aus einer fremden Kellerwolke nicht).
+        `frage`: er fragt ausdrücklich, die Karte steht dann unter Am Zug, bis jemand darauf kommentiert (HELF-578)."""
         t = text.strip()
         namen = list(dict.fromkeys(bilder or []))
 
@@ -224,11 +225,11 @@ class Inhalte:
                 a = vorhanden.get(n)
                 if a is None or a.art != "bild" or a.verknuepft:
                     raise Abgelehnt(f"{n} ist kein hochgeladenes Bild an {c.schluessel}")
-            c.kommentare.append(Kommentar(von=konto.id, zeit=k.jetzt, text=t, bilder=namen))
-            vermerken(k, c, "hat kommentiert")
+            c.kommentare.append(Kommentar(von=konto.id, zeit=k.jetzt, text=t, bilder=namen, frage=frage))
+            vermerken(k, c, "hat eine Frage gestellt" if frage else "hat kommentiert")
             speichern(k, c)
             hinweise.nach_kommentar(k, b, c, t)
-            return f"Kommentar an {c.schluessel} gespeichert"
+            return f"{'Frage' if frage else 'Kommentar'} an {c.schluessel} gespeichert"
 
         return await self.a.aendern(konto, arbeit)
 

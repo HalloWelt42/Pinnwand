@@ -166,6 +166,8 @@
 .pw-boardsuche-leer { padding: var(--a2) var(--a3); font-size: var(--klein); color: var(--text-3); }
 /* Zahl unter Am Zug neben Heute: Tönung in Warnfarbe, Ziffer in der Schrift der Leiste (lesbar auf jedem Grund) */
 .navi .zaehler.pw-zug-zahl { background: color-mix(in srgb, var(--warn) 35%, transparent); color: var(--text); }
+/* die Hinweise daneben ebenso: Rot auf Rot war im hellen Modus auf der dunklen Leiste kaum zu lesen (2,3 zu 1) */
+.navi .zaehler.gefahr { background: color-mix(in srgb, var(--gefahr) 45%, transparent); color: var(--text); }
 /* Name und Zahl offener Karten eines Boards */
 .navi.pw-boardnavi .pw-boardname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .pw-boardzahl { flex: none; font-family: var(--schrift-zahl); font-size: var(--marke); font-weight: 600; color: var(--text-3); letter-spacing: 0; }
@@ -330,7 +332,10 @@ button.navi { width: 100%; border: 0; background: none; font: inherit; text-alig
 /* Schreibhilfe für Markdown (HELF-92): kleine Knöpfe über dem Feld, die Vorschau darunter */
 .pw-mdleiste { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .pw-mdleiste .pw-mdleiste-vorschau { margin-left: auto; }
-.pw-mdleiste.gross .knopf.symbol { width: var(--pw-h-gross); height: var(--pw-h-gross); }
+.pw-mdleiste-symbole { display: flex; gap: 2px; min-width: 0; }
+/* am Telefon bleiben die Symbole eine Zeile: sie teilen sich die Breite (höchstens 44 px), die Vorschau rückt darunter */
+.pw-mdleiste.gross .pw-mdleiste-symbole { flex: 0 1 calc(var(--anzahl) * var(--pw-h-gross) + (var(--anzahl) - 1) * 2px); }
+.pw-mdleiste.gross .knopf.symbol { flex: 1 1 0; width: auto; min-width: 0; max-width: var(--pw-h-gross); height: var(--pw-h-gross); }
 .pw-mdleiste.gross .pw-mdleiste-vorschau { height: var(--pw-h-gross); }
 .pw-mdleiste-ansicht { padding: var(--a2) var(--a3); border-radius: var(--r2); background: var(--karte-2); overflow-wrap: anywhere; }
 

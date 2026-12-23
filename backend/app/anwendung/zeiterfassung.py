@@ -236,6 +236,19 @@ def sitzung_uebernehmen(k: Kontext, t: Timer) -> None:
     k.s.schreib("timer", t.json_daten())
 
 
+def ohne_sitzung_pruefen(k: Kontext, t: Timer, still: int) -> None:
+    """Eine Uhr ohne Sitzung (gestartet, bevor es Sitzungen gab, oder von einem Zugang, der keine nennt) hat niemanden,
+    der sie als beendet meldet, und lief deshalb wochenlang weiter (HELF-578). Für sie zählt die letzte Spur ihres Kontos
+    an der Karte: Kommentar oder Verlauf seit dem Start, sonst der Start selbst (dann wird nichts gebucht)."""
+    d = k.s.lies("karten", t.karte) or {}
+    spuren = [x["zeit"][:19] for x in [*d.get("kommentare", []), *d.get("verlauf", [])] if x.get("von") == t.konto]
+    bis = verwaist_bis(archiviert=False, fehlt=False, aktiv=max([t.seit[:19], *spuren]), jetzt=k.jetzt, still_sek=still,
+                       seit=t.seit, zone=ortszone())
+    if bis != t.verwaist:
+        t.verwaist = bis
+        k.s.schreib("timer", t.json_daten())
+
+
 class Sitzungsbericht(Modell):
     """Was die Sitzungen eines App-Zugangs über sich melden (ticket.py liest es auf dem Rechner, auf dem sie laufen):
     Titel, archiviert, nicht mehr da, letzte Aktivität als Ortszeit."""
@@ -363,7 +376,8 @@ class Zeiterfassung:
 
     async def sitzungen_melden(self, konto: Konto, berichte: list[Sitzungsbericht]) -> list[str]:
         """Ein App-Zugang meldet, wie es seinen Sitzungen geht. Uhren beendeter Sitzungen werden als verwaist markiert
-        (bis zur letzten Aktivität), Uhren wieder tätiger Sitzungen nicht mehr; Titel ziehen nach. Ergebnis: die
+        (bis zur letzten Aktivität), Uhren wieder tätiger Sitzungen nicht mehr; Titel ziehen nach. Bei Uhren ohne Sitzung
+        zählt die letzte Spur an der Karte. Ergebnis: die
         Sitzungen, nach denen die Pinnwand beim nächsten Mal fragt (die seiner laufenden Uhren)."""
         if not konto.app:
             raise Abgelehnt("Nur App-Zugänge melden Sitzungen", 403)
@@ -373,8 +387,13 @@ class Zeiterfassung:
         def arbeit(k: Kontext) -> str | None:
             for d in k.s.alle("timer", "konto=?", (k.konto.id,)):
                 t = Timer.model_validate(d)
-                b = je_id.get(t.sitzung.id) if t.sitzung else None
-                if b is None or not t.seit:
+                if not t.seit:
+                    continue
+                if t.sitzung is None:
+                    ohne_sitzung_pruefen(k, t, still)
+                    continue
+                b = je_id.get(t.sitzung.id)
+                if b is None:
                     continue
                 bis = verwaist_bis(archiviert=b.archiviert, fehlt=b.fehlt, aktiv=b.aktiv, jetzt=k.jetzt, still_sek=still,
                                    seit=t.seit, zone=ortszone())

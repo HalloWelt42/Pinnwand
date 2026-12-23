@@ -81,3 +81,27 @@ async def test_nur_app_zugaenge_melden(pw: Pinnwand):
     await abgelehnt(pw, "anna", "/sitzungen/melden", {"sitzungen": []}, 403, "Nur App-Zugänge melden Sitzungen")
     [t] = await uhren(pw)
     await abgelehnt(pw, "anna", f"/timer/{t['id']}/verwaist-buchen", {}, 409, "Diese Uhr ist nicht verwaist: ihre Sitzung arbeitet noch")
+
+
+async def test_uhr_ohne_sitzung_endet_mit_der_letzten_spur(pw: Pinnwand):
+    """Uhren aus der Zeit vor den Sitzungen: ist die Karte länger still als die Frist, sind sie verwaist und werden bis
+    zur letzten Spur ihres Kontos gebucht, statt ewig weiterzulaufen (HELF-578)."""
+    b, helfer = await _helferboard(pw)
+    k = await pw.karte("anna", b, "Ticket")
+    await _zustaendig(pw, k, [helfer])
+    als(pw, {})
+    await ok(pw, "helfer", f"/karten/{k['id']}/verschieben", {"nach": spalte(b, "In Arbeit")})
+    [t] = await uhren(pw)
+    assert "sitzung" not in t
+    vor(pw, 30)
+    await ok(pw, "helfer", f"/karten/{k['id']}/kommentieren", {"text": "Zwischenstand"})
+    vor(pw, 60)
+    await ok(pw, "helfer", "/sitzungen/melden", {"sitzungen": []})
+    assert "verwaist" not in (await uhren(pw))[0], "erst eine Stunde still"
+    vor(pw, 48 * 60)
+    await ok(pw, "anna", f"/karten/{k['id']}/kommentieren", {"text": "Wie steht es?"})     # fremde Spuren zählen nicht
+    await ok(pw, "helfer", "/sitzungen/melden", {"sitzungen": []})
+    assert (await uhren(pw))[0]["verwaist"]
+    await ok(pw, "anna", f"/timer/{t['id']}/verwaist-buchen")
+    assert await uhren(pw) == []
+    assert [e["sekunden"] for e in await eintraege(pw, "anna", k) if e["konto"] == helfer] == [30 * 60]

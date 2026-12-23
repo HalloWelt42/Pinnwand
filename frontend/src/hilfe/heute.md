@@ -34,7 +34,8 @@ mit Person, Karte, Board und seit wann. Der Abschnitt steht nur da, wenn eine so
 - Rechts steht, wie lange die Uhr schon läuft.
 - Eine Uhr heißt **verwaist**, wenn ihre Sitzung beendet ist: archiviert, nicht mehr vorhanden oder länger still als die
   Frist aus den Einstellungen (**Sitzung gilt als beendet nach**, Gruppe Zeiterfassung, drei Stunden vorgegeben). Den
-  Zustand meldet der Helfer selbst bei jedem Aufruf. Verwaiste Uhren stehen zuerst und sind getönt.
+  Zustand meldet der Helfer selbst bei jedem Aufruf. Bei einer Uhr ohne Sitzung zählt die letzte Spur an der Karte
+  (Kommentar oder Verlauf). Verwaiste Uhren stehen zuerst und sind getönt.
 - Bei einer verwaisten Uhr steht der Knopf **Bis 10:25 buchen** mit der Uhrzeit der letzten Aktivität der Sitzung. Ein
   Klick bucht die Zeit bis dahin an der Karte und beendet die Uhr; die Meldung bietet **Rückgängig** an. Den Knopf hat,
   wem die Uhr gehört oder wer die Zeiten anderer bearbeiten darf. Wird die Sitzung wieder tätig, ist die Uhr nicht

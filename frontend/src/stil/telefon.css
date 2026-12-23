@@ -362,6 +362,8 @@ button.pw-tel-ziel:active { background: var(--karte-2); }
 .pw-tel-hinweis.neu .zeichen { background: color-mix(in srgb, var(--info) var(--toenung), transparent); color: var(--info); }
 .pw-tel-hinweis .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pw-tel-hinweis .kopfzeile { display: flex; align-items: center; gap: var(--a2); font-size: var(--klein); }
+/* fest nach der längsten Art (Zugewiesen, Verschoben): die Zeiten stehen untereinander in einer Flucht */
+.pw-tel-hinweis .kopfzeile b { flex: none; min-width: 5.8em; }
 .pw-tel-hinweis .kopfzeile .zeit { min-width: 0; font-size: var(--marke); }
 .pw-tel-hinweis .kopfzeile .zaehler { margin-left: auto; }
 .pw-tel-hinweis .was { overflow-wrap: anywhere; line-height: 1.35; }

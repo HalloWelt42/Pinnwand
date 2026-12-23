@@ -101,9 +101,10 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 .pw-uebersicht-hinweis .text { color: var(--text); font-weight: 700; overflow-wrap: break-word; }
 .pw-uebersicht-hinweis .text:hover { color: var(--akzent); }
 .pw-uebersicht-hinweis .angaben { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--a3); font-size: var(--klein); color: var(--text-2); }
-.pw-uebersicht-hinweis .wer { display: inline-flex; align-items: center; gap: var(--a2); }
+/* Absender und Zeit in festen Breiten: Zeiten und Boards stehen untereinander in einer Flucht */
+.pw-uebersicht-hinweis .wer { display: inline-flex; align-items: center; gap: var(--a2); min-width: 9em; }
 .pw-uebersicht-hinweis .wer .pw-person i { font-size: 12px; }
-.pw-uebersicht-hinweis .zeit { font-family: var(--schrift-zahl); color: var(--text-2); min-width: 0; font-weight: 500; }
+.pw-uebersicht-hinweis .zeit { font-family: var(--schrift-zahl); color: var(--text-2); min-width: 8em; font-weight: 500; }
 @media (max-width: 1100px) {
   .pw-uebersicht-hinweis { grid-template-columns: minmax(0, 1fr) auto auto; }
   .pw-uebersicht-hinweis .art { grid-column: 1 / -1; }

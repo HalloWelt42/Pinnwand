@@ -22,12 +22,14 @@
   import { klickBearbeitet } from "../../teile/klickBearbeitet";
   import MarkdownLeiste from "../../teile/MarkdownLeiste.svelte";
   import { boardPfad, gehe, wert } from "../../weg.svelte";
+  import Kartenvorschlag from "../../detail/Kartenvorschlag.svelte";
+  import Standfeld from "../../detail/Standfeld.svelte";
   import TelefonSchale from "./TelefonSchale.svelte";
   import Verschieben from "./Verschieben.svelte";
   import { telPfad } from "./weg";
 
   let { kartenId }: { kartenId: string } = $props();
-  /** woher man kam (Heute, Hinweise), sonst führt Zurück ins Board */
+  /** woher man kam (Heute, Hinweise, Vorschläge, eine Kennzahl der Boards), sonst führt Zurück ins Board */
   const von = $derived(wert("von"));
 
   // fehlt die Karte (in den Papierkorb gelegt, Anlegen rückgängig gemacht), führt die Ansicht zu den Boards zurück
@@ -40,7 +42,10 @@
   const kommentareNeu = $derived([...(geladen.ganz?.kommentare ?? [])].reverse());
   const b = $derived(board(k.board));
   const spalte = $derived(b.spalten.find((s) => s.id === k.spalte)!);
-  const zurueck = $derived(von === "heute" ? telPfad("/heute") : von === "hinweise" ? telPfad("/hinweise") : telPfad(boardPfad(b.kuerzel)));
+  const ZURUECK: Record<string, string> = {
+    heute: "/heute", hinweise: "/hinweise", vorschlaege: "/vorschlaege", arbeit: "/uebersicht/arbeit", haengt: "/uebersicht/haengt",
+  };
+  const zurueck = $derived(telPfad(ZURUECK[von] ?? boardPfad(b.kuerzel)));
   const labels = $derived(k.labels.map((l) => b.labels.find((x) => x.id === l)).filter((l) => l !== undefined));
   const felder = $derived(b.felder.filter((f) => k.felder[f.id]));
   const faellig = $derived(k.faellig && !spalte.erledigt ? faelligText(k.faellig) : null);
@@ -82,6 +87,8 @@
       <Kennungsknopf wert={gesamtnummer(k.nummer)} klasse="pw-gesamtnummer pw-tel-gesamtnummer" />
       <h2 class="pw-tel-kartentitel">{k.titel}</h2>
       {#if k.art === "idee"}<span class="pw-angabe pw-tel-idee"><i class="fa-solid fa-lightbulb"></i>Idee</span>{/if}
+      {#if k.vorschlag || k.art === "vorschlag"}<Kartenvorschlag karte={k} board={b} telefon />{/if}
+      {#if k.art !== "vorschlag"}<Standfeld karte={k} schreiben={darf(b, "karten.bearbeiten")} />{/if}
       {#if k.blockiert}<div class="hinweis gefahr"><i class="fa-solid fa-ban"></i><div><b>Blockiert:</b> {k.blockiert}</div></div>{/if}
       {#if vorlesenDa(b)}
         <!-- die ganze Karte vorlesen (HELF-34): Titel, Beschreibung, offene Punkte; ein zweites Tippen hält an -->
@@ -94,6 +101,7 @@
       {/if}
     </section>
 
+    {#if k.art !== "vorschlag"}
     <section class="pw-tel-abschnitt" aria-label="Status">
       <div class="etikett">Status</div>
       <div class="pw-tel-status">
@@ -106,6 +114,7 @@
       </div>
       <button class="knopf haupt pw-tel-breit" onclick={() => (blattOffen = true)}><i class="fa-solid fa-arrow-right-arrow-left"></i>Verschieben nach</button>
     </section>
+    {/if}
 
     <section class="pw-tel-abschnitt" aria-label="Angaben">
       <div class="etikett">Angaben</div>

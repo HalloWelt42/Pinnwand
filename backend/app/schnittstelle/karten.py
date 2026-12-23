@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends
 from ..anwendung.inhalt import Kartenfelder
 from ..anwendung.karten import Kartenentwurf
 from ..anwendung.rahmen import Antwort
+from ..anwendung.vorschlaege import Entscheiden, NeuerVorschlag, Vorschlagsaenderung
 from ..modell import Kennung, Konto, Modell, Prioritaet
 from .zugriff import Zugriff
 
@@ -93,6 +94,12 @@ class Kommentar(Modell):
     frage: bool = False
 
 
+class Standtext(Modell):
+    """Stand einer Karte (HELF-582): was fertig ist, was fehlt; beide leer nimmt ihn weg."""
+    fertig: str | None = None
+    fehlt: str | None = None
+
+
 def router(z: Zugriff) -> APIRouter:
     r = APIRouter()
     d, ich, tun = z.d, z.ich, z.tun
@@ -152,6 +159,22 @@ def router(z: Zugriff) -> APIRouter:
     @r.post("/karten/{karte_id}/bearbeiten", response_model=Antwort)
     async def bearbeiten(karte_id: Kennung, e: Bearbeiten, konto: Konto = Depends(ich)) -> Antwort:
         return await tun(d.inhalte.bearbeiten(konto, karte_id, e.felder, e.vorher, e.text))
+
+    @r.post("/karten/{karte_id}/stand", response_model=Antwort)
+    async def stand_schreiben(karte_id: Kennung, e: Standtext, konto: Konto = Depends(ich)) -> Antwort:
+        return await tun(d.inhalte.stand_schreiben(konto, karte_id, e.fertig, e.fehlt))
+
+    @r.post("/boards/{board_id}/vorschlaege", response_model=Antwort)
+    async def vorschlagen(board_id: Kennung, e: NeuerVorschlag, konto: Konto = Depends(ich)) -> Antwort:
+        return await tun(d.vorschlaege.anlegen(konto, board_id, e))
+
+    @r.post("/karten/{karte_id}/vorschlag", response_model=Antwort)
+    async def vorschlag_beschreiben(karte_id: Kennung, e: Vorschlagsaenderung, konto: Konto = Depends(ich)) -> Antwort:
+        return await tun(d.vorschlaege.beschreiben(konto, karte_id, e))
+
+    @r.post("/karten/{karte_id}/vorschlag/entscheiden", response_model=Antwort)
+    async def vorschlag_entscheiden(karte_id: Kennung, e: Entscheiden, konto: Konto = Depends(ich)) -> Antwort:
+        return await tun(d.vorschlaege.entscheiden(konto, karte_id, e.entscheidung))
 
     @r.post("/karten/{karte_id}/art", response_model=Antwort)
     async def art(karte_id: Kennung, e: Art, konto: Konto = Depends(ich)) -> Antwort:

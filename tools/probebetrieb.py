@@ -85,6 +85,28 @@ def frage(basis: str, kopf: dict[str, str]) -> None:
                json={"text": "Soll die Aufgabe noch dieses Jahr fertig werden?", "frage": True}).raise_for_status()
 
 
+def vorschlaege(basis: str, kopf: dict[str, str]) -> None:
+    """Drei Vorschläge des Helfers (offen, später, verworfen) und ein Stand auf der Karte in Arbeit (HELF-582), solange
+    das Beispielboard keine Vorschläge hat: so sehen die Ansichtsprüfungen Vorschläge, Übersicht und den Stand."""
+    stand = httpx.get(f"{basis}/stand", headers=kopf).json()
+    if any(k["art"] == "vorschlag" for k in stand["karten"]):
+        return
+    board = stand["boards"][0]
+    for titel, nutzen, aufwand, wie in [
+        ("Rechnungen nach Monat ablegen", "Eine Rechnung findet sich mit zwei Klicks statt mit Suchen.", "klein", "offen"),
+        ("Alle Fotos des Jahres in ein gemeinsames Album übernehmen, sortiert nach Anlass", "Die Familie sieht alles an einem Ort.", "gross", "spaeter"),
+        ("Erinnerung an die Mülltonnen", "Keiner vergisst sie mehr.", "mittel", "verworfen"),
+    ]:
+        httpx.post(f"{basis}/boards/{board['id']}/vorschlaege", headers=HELFER,
+                   json={"titel": titel, "nutzen": nutzen, "aufwand": aufwand, "heute": "Es liegt verstreut in drei Ordnern.",
+                         "danach": "Ein Ordner, der sich von selbst füllt.", "aus": f"{board['kuerzel']}-1"}).raise_for_status()
+        karte = next(k for k in httpx.get(f"{basis}/stand", headers=kopf).json()["karten"] if k["titel"] == titel)
+        httpx.post(f"{basis}/karten/{karte['id']}/vorschlag/entscheiden", headers=kopf, json={"entscheidung": wie}).raise_for_status()
+    laeuft = next(k for k in stand["karten"] if k["titel"] == BEISPIELKARTEN[2][0])
+    httpx.post(f"{basis}/karten/{laeuft['id']}/stand", headers=HELFER,
+               json={"fertig": "Alle Teile liegen bereit.", "fehlt": "Zusammenbauen und ausprobieren."}).raise_for_status()
+
+
 def main() -> None:
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument("--daten", type=Path, required=True)
@@ -105,6 +127,7 @@ def main() -> None:
             beispielboard(basis, {"X-Kellerwolke-Sitzung": token})
             pruefspalte(basis, {"X-Kellerwolke-Sitzung": token})
             frage(basis, {"X-Kellerwolke-Sitzung": token})
+            vorschlaege(basis, {"X-Kellerwolke-Sitzung": token})
             break
         except httpx.HTTPError:
             time.sleep(0.1)

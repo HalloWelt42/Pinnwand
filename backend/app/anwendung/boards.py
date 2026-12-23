@@ -154,6 +154,7 @@ class Einstellungsteil(Modell):
     alterung_gefahr: int | None = None
     ladeschritt: int | None = None
     archiv_tage: int | None = None
+    haengt_tage: int | None = None
     #: Zeiten zählen als Freizeit (HELF-339)
     freizeit: bool | None = None
 

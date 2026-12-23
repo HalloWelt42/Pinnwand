@@ -5,7 +5,7 @@
   // stehen in der Sortierung der Spalte (HELF-50, wie im Board an diesem Gerät, umstellbar über das Symbol) und laden
   // seitenweise nach dem Ladeschritt des Boards, beim Rollen ans Ende die nächsten.
   import { untrack } from "svelte";
-  import { sichtbareKarten, spaltenOrdnung } from "../../daten/abfragen";
+  import { sichtbareKarten, spaltenOrdnung, vorschlaege } from "../../daten/abfragen";
   import { ansichtEinrichten, ansichtVon, sortierungSetzen, sortierungVon } from "../../board/ansicht.svelte";
   import SortierWahl from "../../board/SortierWahl.svelte";
   import { nachladen } from "../../teile/nachladen";
@@ -36,6 +36,7 @@
     if (gezeigt.length < karten.length) geladen = { fuer: ladeSchluessel, seiten: seiten + 1 };
   }
   const ordner = $derived(ordnerVon(b.id)?.name ?? "");
+  const offeneVorschlaege = $derived(vorschlaege("offen", b.id).length);
   const zahl = (s: Spalte): number => (s.erledigt ? sichtbareKarten(b, s) : kartenDerSpalte(s.id)).length;
   const ueber = (s: Spalte): boolean => !s.erledigt && s.grenze !== undefined && zahl(s) > s.grenze;
 
@@ -75,6 +76,7 @@
         <div>{aktiv.name} ist über der Grenze: <span class="zahl">{zahl(aktiv)}</span> offene Karten, Grenze <span class="zahl">{aktiv.grenze}</span>.</div></div>
     {/if}
     <div class="pw-tel-fenster schwach">
+      {#if offeneVorschlaege}<a class="pw-tel-vorschlagsweg" href={telPfad("/vorschlaege", { board: b.kuerzel.toLowerCase() })}><i class="fa-solid fa-lightbulb"></i>{offeneVorschlaege} {offeneVorschlaege === 1 ? "Vorschlag" : "Vorschläge"}</a>{/if}
       {#if aktiv.erledigt}<i class="fa-solid fa-circle-check"></i>Zeitfenster: {ZEITFENSTER[aktiv.zeitfenster ?? "woche"]}{/if}
       <span class="rechts"><SortierWahl spalte={aktiv} {art} mitName setzen={(neu) => sortierungSetzen(b.id, aktiv, neu)} /></span>
     </div>

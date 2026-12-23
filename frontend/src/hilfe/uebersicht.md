@@ -14,7 +14,8 @@ Grundbegriffe kennen, findest dich in Kopf, Seitenleiste und Fußleiste zurecht 
   Grenze haben: so viele offene Karten sollen höchstens darin stehen. Jedes Board hat eine **Erledigt-Spalte**; wer eine
   Karte dorthin bringt, schließt sie ab, und nach einer Frist wandert sie ins Archiv des Boards.
 - **Karte**: eine Aufgabe. Sie heißt nach Kürzel und Nummer, etwa PROJ-12, und behält diesen Schlüssel. Eine Karte ist
-  **Arbeit** oder **Idee**; Zeit buchen lässt sich nur auf Arbeit.
+  **Arbeit** oder **Idee**; Zeit buchen lässt sich nur auf Arbeit. Ein **Vorschlag** wartet auf deine Entscheidung und
+  steht bis dahin nicht im Board (siehe [Vorschläge](hilfe:vorschlaege)).
 - **Ordner**: ordnen die Boards in deiner Seitenleiste. Sie gehören nur dir, tragen keine Rechte, und die anderen
   Mitglieder sortieren für sich.
 - **Module**: Zusätze, die man je Board einschaltet, in den Einstellungen des Boards im Reiter **Module**. Hat eines
@@ -61,8 +62,9 @@ oder die Taste **Escape** leeren die Suche.
 ## Die Seitenleiste {#seitenleiste}
 Die Seitenleiste links führt zu allen Bereichen und Boards.
 
-- Oben die Bereiche über alle Boards: **Heute** (deine Karten aus allen Boards, siehe [Heute](hilfe:heute)) und
-  **Hinweise** mit der Zahl der ungelesenen (siehe [Hinweise und Mitteilungen](hilfe:hinweise)). Darunter **Zeiten**,
+- Oben die Bereiche über alle Boards: **Heute** (deine Karten aus allen Boards, siehe [Heute](hilfe:heute)),
+  **Übersicht** (was in welchem Board läuft und hängt, siehe [Übersicht über alle Boards](hilfe:alleboards)),
+  **Vorschläge** mit der Zahl der offenen (siehe [Vorschläge](hilfe:vorschlaege)) und **Hinweise** mit der Zahl der ungelesenen (siehe [Hinweise und Mitteilungen](hilfe:hinweise)). Darunter **Zeiten**,
   **Arbeitszeit**, **Serien und Termine** und **Berichte**, jeweils sobald eines deiner Boards das passende Modul an hat.
 - Unter **Boards** stehen deine Boards, geordnet nach deinen Ordnern in deren Reihenfolge. Boards ohne Ordner stehen
   zuletzt unter **Ohne Ordner**, nach dem Alphabet. Jedes Board zeigt Farbpunkt, Kürzel und Namen; ein Klick öffnet es.

@@ -4,7 +4,7 @@ können."""
 
 from __future__ import annotations
 
-from ..modell import Auslass, Ereignis, Karte, Kennung, Serie
+from ..modell import Auslass, Board, Ereignis, Karte, Kennung, Serie, Vorschlag
 from .rahmen import Abgelehnt, Kontext
 
 #: Grenzen der Eingaben an einer Karte (Zeichen, Anzahl), für alle Wege, die Karten schreiben
@@ -27,6 +27,11 @@ def karten_der_spalte(k: Kontext, spalte_id: Kennung) -> list[Karte]:
     return [Karte.model_validate(d) for d in k.s.alle("karten", "spalte=?", (spalte_id,), "reihe")]
 
 
+def karten_im_board(k: Kontext, spalte_id: Kennung) -> list[Karte]:
+    """Was das Board in der Spalte zeigt: ohne Vorschläge (HELF-582), sie warten auf ihrer eigenen Seite."""
+    return [c for c in karten_der_spalte(k, spalte_id) if c.art != "vorschlag"]
+
+
 def vermerken(k: Kontext, karte: Karte, text: str, vorher: str | None = None) -> None:
     """Eine Zeile im Verlauf der Karte (M-64); `vorher`: die ersetzte Fassung eines Textes (HELF-94)."""
     karte.verlauf.append(Ereignis(zeit=k.jetzt, von=k.konto.id, text=text, vorher=vorher))
@@ -34,6 +39,24 @@ def vermerken(k: Kontext, karte: Karte, text: str, vorher: str | None = None) ->
 
 def speichern(k: Kontext, karte: Karte) -> Karte:
     return Karte.model_validate(k.s.schreib("karten", karte.json_daten()))
+
+
+def vorschlag_annehmen(k: Kontext, c: Karte) -> None:
+    """Aus dem Vorschlag wird Arbeit (HELF-582): ab jetzt zählt ihr Alter, die Angaben bleiben an der Karte."""
+    c.art = "arbeit"
+    c.vorschlag = (c.vorschlag or Vorschlag()).model_copy(update={"entscheidung": "angenommen"})
+    c.bewegt_am = k.jetzt
+    vermerken(k, c, "hat den Vorschlag angenommen")
+
+
+def vorschlaege_umhaengen(k: Kontext, b: Board, spalte_id: Kennung) -> None:
+    """Vorschläge stehen nicht im Board, zeigen aber auf eine offene Spalte (HELF-582). Geht ihre Spalte oder wird sie zur
+    Erledigt-Spalte, zeigen sie auf die erste andere offene und bleiben Vorschläge: keiner geht mit unter."""
+    ziel = next((s for s in b.spalten if s.id != spalte_id and not s.erledigt), None)
+    for c in karten_der_spalte(k, spalte_id):
+        if ziel and c.art == "vorschlag":
+            c.spalte = ziel.id
+            speichern(k, c)
 
 
 def gruppen_aufraeumen(k: Kontext, board_id: Kennung, gruppen: set[Kennung]) -> None:

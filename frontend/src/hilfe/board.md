@@ -22,7 +22,7 @@ Das Kürzel (etwa PROD) ist der feste Kurzname des Boards. Es steht vor jeder Ka
 **Board anlegen** unten legt es an, **Abbrechen** verwirft alles. Wer ein Board anlegt, ist sein Besitzer.
 
 ## Der Kopf des Boards {#kopf}
-Oben steht der Name des Boards mit seiner Farbe. Daneben die Reiter **Board**, **Liste**, **Kalender** und **Zeitachse** (siehe [Liste, Kalender und Zeitachse](hilfe:ansichten)). Rechts siehst du die Mitglieder als Kürzel im Kreis (der volle Name erscheint beim Überfahren), den Knopf **Einladen** (nur mit dem Recht Mitglieder und Rollen verwalten) und den Knopf **Einstellungen**, der zu den [Einstellungen des Boards](hilfe:boardeinstellungen) führt. Die Zeile darunter nennt Ordner, Kürzel, die Zahl der Mitglieder und deine Rolle.
+Oben steht der Name des Boards mit seiner Farbe. Daneben die Reiter **Board**, **Liste**, **Kalender** und **Zeitachse** (siehe [Liste, Kalender und Zeitachse](hilfe:ansichten)) und **Vorschläge** mit der Zahl der offenen (siehe [Vorschläge](hilfe:vorschlaege)). Rechts siehst du die Mitglieder als Kürzel im Kreis (der volle Name erscheint beim Überfahren), den Knopf **Einladen** (nur mit dem Recht Mitglieder und Rollen verwalten) und den Knopf **Einstellungen**, der zu den [Einstellungen des Boards](hilfe:boardeinstellungen) führt. Die Zeile darunter nennt Ordner, Kürzel, die Zahl der Mitglieder und deine Rolle.
 
 Darunter liegt die Werkzeugleiste: links Suche, **Filter** und Personen (siehe [Suchen und Filtern](hilfe:filter)), rechts die Knöpfe **Archiv** und **Papierkorb**. Wie die Karten einer Spalte geordnet sind, stellt jede Spalte selbst ein (siehe [Sortierung einer Spalte](hilfe:board/sortierung)).
 
@@ -123,7 +123,7 @@ Eine Karte im Board zeigt alles, was du ohne Öffnen wissen musst. Von oben nach
 - ein farbiger Streifen, wenn die Karte ein **Cover** hat;
 - ihre **Labels**;
 - **Blockiert** mit dem Grund, wenn die Karte wartet;
-- der **Titel** und ein Auszug der Beschreibung;
+- der **Titel** und darunter der **Stand**: was fertig ist und was fehlt (siehe [Stand](hilfe:kartendetail/stand)). Ohne Stand steht dort ein Auszug der Beschreibung;
 - eigene Felder, die auf der Karte stehen sollen;
 - ein Balken für den Fortschritt der Checkliste.
 

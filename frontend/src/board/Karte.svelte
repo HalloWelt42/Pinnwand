@@ -18,6 +18,7 @@
   import { kette, ketteBeenden, ketteBewegen, ketteStarten } from "./kette.svelte";
   import Person from "./Person.svelte";
   import Kennungsknopf from "../teile/Kennungsknopf.svelte";
+  import Standzeilen from "../teile/Standzeilen.svelte";
   import { commitsDer } from "../daten/anwendung/commits.svelte";
 
   let { karte, board, erledigt = false, art = "", oeffnen, aktionen = false }: {
@@ -111,7 +112,8 @@
   {#if karte.blockiert}<div class="blockiert"><i class="fa-solid fa-ban"></i><span>{karte.blockiert}</span></div>{/if}
   <Kennungsknopf wert={gesamtnummer(karte.nummer)} klasse="pw-gesamtnummer" />
   <div class="titel">{karte.titel}</div>
-  {#if auszug}<p class="pw-karte-auszug">{auszug}</p>{/if}
+  <!-- der Stand sagt mehr als der Anfang der Beschreibung (HELF-582); erledigt zählt wieder, worum es ging -->
+  {#if karte.stand && !erledigt}<Standzeilen stand={karte.stand} />{:else if auszug}<p class="pw-karte-auszug">{auszug}</p>{/if}
   {#if felder.length}
     <div class="felder">{#each felder as f (f.id)}<span><b>{f.name}</b> {karte.felder[f.id]}</span>{/each}</div>
   {/if}

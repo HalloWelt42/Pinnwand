@@ -15,7 +15,10 @@ from ..regeln.board import abschluss, hat_recht, spalte_von
 from . import zeiterfassung
 from .inhalt import anzahl, gleiche_karten
 from .karten import einreihen, hinein
-from .kartenbasis import gruppen_aufraeumen, karten_der_spalte, serientag_auslassen, serientag_zurueck, speichern, vermerken
+from .kartenbasis import (
+    gruppen_aufraeumen, karten_der_spalte, karten_im_board, serientag_auslassen, serientag_zurueck, speichern, vermerken,
+    vorschlaege_umhaengen,
+)
 from .rahmen import NAMEN_DER_RECHTE, Abgelehnt, Antwort, Anwendung, Kontext, neue_kennung
 
 
@@ -76,7 +79,8 @@ def karten_ablegen(k: Kontext, b: Board, karten: list[Karte]) -> tuple[list[Gelo
     eintraege = []
     for c in karten:
         serientag_auslassen(k, c)
-        platz = [x.id for x in karten_der_spalte(k, c.spalte)].index(c.id)
+        # ein Vorschlag hat keinen Platz im Board
+        platz = next((i for i, x in enumerate(karten_im_board(k, c.spalte)) if x.id == c.id), 0)
         k.s.loesch("karten", c.id)
         vermerken(k, c, "hat sie in den Papierkorb gelegt")
         eintraege.append(ablegen(k, b.id, "karte", [c], Stelle(spalte=c.spalte, platz=platz)))
@@ -253,7 +257,8 @@ class Papierkorb:
             ziel = spalte_von(b, nach) if nach else None
             if nach and (ziel is None or ziel.id == s.id):
                 raise Abgelehnt("Die Karten können nur in eine andere Spalte dieses Boards")
-            wandern = [c.id for c in karten_der_spalte(k, s.id)]
+            wandern = [c.id for c in karten_im_board(k, s.id)]
+            vorschlaege_umhaengen(k, b, s.id)
             verschoben = hinein(k, b, wandern, ziel, None) if ziel and wandern else ""
             karten = karten_der_spalte(k, s.id)
             gebucht = zeiterfassung.timer_beenden(k, karten)

@@ -4,6 +4,7 @@
 import type { Component } from "svelte";
 import type { Kartenfilter } from "../daten/abfragen";
 import type { Board } from "../modell";
+import Boardvorschlaege from "../ansichten/uebersicht/Boardvorschlaege.svelte";
 import Liste from "../ansichten/uebersicht/Liste.svelte";
 import Kalender from "../ansichten/planung/Kalender.svelte";
 import Zeitachse from "../ansichten/planung/Zeitachse.svelte";
@@ -18,4 +19,4 @@ export interface BoardAnsichtWerte {
   ziehenGesperrt: boolean;
 }
 
-export const BOARDANSICHTEN: Record<string, Component<any>> = { liste: Liste, kalender: Kalender, zeitachse: Zeitachse };
+export const BOARDANSICHTEN: Record<string, Component<any>> = { liste: Liste, kalender: Kalender, zeitachse: Zeitachse, vorschlaege: Boardvorschlaege };

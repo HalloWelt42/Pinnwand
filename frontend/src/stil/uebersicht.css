@@ -219,3 +219,100 @@ a.pw-uebersicht-boardverweis:hover { color: var(--text); }
 .pw-laeuft-zeile.verwaist { background: color-mix(in srgb, var(--warn) 12%, var(--karte)); }
 .pw-laeuft-sitzung { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
 .pw-laeuft-dauer { font-family: var(--schrift-zahl); font-weight: 600; }
+
+/* ═══ Vorschläge (HELF-582) ══════════════════════════════════════════════════════════════════════════════════ */
+
+.pw-vorschlag-filter { display: flex; flex-wrap: wrap; gap: var(--a2); }
+.pw-vorschlag-filter.kopf-filter { padding: var(--a2); background: var(--bereich); border-radius: var(--r3); }
+.pw-vorschlag-filter .chip { white-space: nowrap; }
+.pw-boardvorschlaege { padding: 0 var(--rahmen-rand) var(--a4); }
+/* Spalten in em, damit sie mit der Schriftgröße wachsen; Aufwand und Knöpfe stehen in jeder Zeile an derselben Stelle */
+.pw-vorschlagszeile {
+  display: grid; grid-template-columns: 5.4em minmax(0, 1fr) 5.6em auto; gap: 0 var(--a4); align-items: center;
+  padding: var(--a3) var(--a3) var(--a3) var(--a4); background: var(--karte); border-radius: var(--r2);
+}
+.pw-vorschlagszeile .was { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: var(--text); cursor: pointer; overflow-wrap: anywhere; }
+.pw-vorschlagszeile .titel { font-weight: 600; line-height: 1.3; }
+.pw-vorschlagszeile .nutzen { font-size: var(--klein); line-height: 1.4; color: var(--text-2); }
+.pw-vorschlagszeile .mehr { grid-column: 2 / 4; margin-top: var(--a3); }
+.pw-uebersicht-seite .rollfeld, .pw-boardvorschlaege { container-type: inline-size; }
+@container (max-width: 860px) {
+  .pw-vorschlagszeile { grid-template-columns: 5.4em minmax(0, 1fr) 5.6em; }
+  .pw-vorschlagszeile .pw-vorschlag-entscheiden { grid-column: 2 / 4; margin-top: var(--a3); justify-content: start; }
+}
+
+.pw-aufwand { display: inline-flex; align-items: center; gap: 7px; font-size: var(--klein); color: var(--text-2); white-space: nowrap; }
+.pw-aufwand .stufen { display: inline-flex; align-items: flex-end; gap: 3px; }
+.pw-aufwand .stufen i { width: 5px; border-radius: 1px; background: var(--rand-stark); }
+.pw-aufwand .stufen i:nth-child(1) { height: 6px; }
+.pw-aufwand .stufen i:nth-child(2) { height: 10px; }
+.pw-aufwand .stufen i:nth-child(3) { height: 14px; }
+.pw-aufwand .stufen i.an { background: var(--text-2); }
+
+.pw-vorschlag-angaben { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 6px var(--a3); font-size: var(--klein); line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.pw-vorschlag-angaben b { font-weight: 600; color: var(--text-3); }
+.pw-vorschlag-angaben .pw-md b, .pw-vorschlag-angaben .pw-md strong { color: inherit; }
+.pw-vorschlag-angaben a { color: var(--akzent); }
+
+.pw-vorschlag-entscheiden { display: grid; grid-template-columns: 9.4em 6.2em 7.4em; gap: var(--a2); }
+.pw-vorschlag-entscheiden .knopf { justify-content: center; padding: 0 var(--a2); }
+.pw-vorschlag-entscheiden.telefon { grid-template-columns: minmax(0, 1fr) 48px 48px; }
+.pw-vorschlag-entscheiden.telefon .knopf { min-height: 46px; width: auto; }
+
+/* ═══ Übersicht über alle Boards (HELF-582) ══════════════════════════════════════════════════════════════════ */
+
+.pw-kennzahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--a3); }
+.pw-kennzahlen a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--a3); align-items: center; padding: var(--a3) var(--a4); background: var(--bereich); border-radius: var(--r3); color: var(--text); }
+.pw-kennzahlen a:hover { background: var(--karte); }
+.pw-kennzahlen a.aktiv { background: var(--wahl); }
+.pw-kennzahlen .zahl { grid-row: 1 / 3; min-width: 2.2em; font: 700 var(--kennzahl)/1 var(--schrift-zahl); font-variant-numeric: tabular-nums; }
+.pw-kennzahlen .warnt .zahl { color: var(--warn); }
+.pw-kennzahlen .name { align-self: end; font-weight: 600; }
+.pw-kennzahlen .unter { align-self: start; font-size: var(--klein); color: var(--text-3); }
+
+.pw-lage-kopf, .pw-lage-zeile { display: grid; grid-template-columns: 11.5em minmax(0, 1.25fr) 3.4em 3.4em 5.4em 118px minmax(0, 1fr); gap: 0 var(--a4); align-items: center; padding: 0 var(--a4); }
+/* dieselbe Schriftgröße wie die Zeilen, damit die em-Spalten fluchten; klein ist nur die Schrift darin */
+.pw-lage-kopf > span { font-size: var(--marke); font-weight: 600; color: var(--text-3); }
+.pw-lage .zahlspalte { text-align: right; }
+.pw-lage-zeile { position: relative; min-height: 54px; padding-top: 6px; padding-bottom: 6px; background: var(--karte); border-radius: var(--r2); }
+.pw-lage-zeile:hover, .pw-lage-karte:hover, .pw-lage-ruht a:hover { background: var(--karte-2); }
+.pw-lage-zeile > * { min-width: 0; }
+.pw-lage-zeile .board { display: flex; align-items: center; gap: var(--a2); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+/* die ganze Zeile öffnet das Board, Karten und Zahlen liegen darüber */
+.pw-lage-zeile .board::after { content: ""; position: absolute; inset: 0; }
+.pw-lage-zeile .kartentitel, .pw-lage-zeile .zahlspalte a { position: relative; z-index: 1; color: inherit; }
+.pw-lage-zeile .kartentitel { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.pw-lage-zeile .kartentitel:hover, .pw-lage-zeile .zahlspalte a:hover { color: var(--akzent); }
+.pw-lage-zeile .laeuft { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 0 10px; font-size: var(--klein); line-height: 1.35; color: var(--text); }
+.pw-lage-zeile .laeuft .punkt { margin-top: 0.4em; }
+.pw-lage-zeile small { font-size: var(--marke); color: var(--text-3); }
+.pw-lage-zeile .zuletzt { font-size: var(--klein); line-height: 1.35; color: var(--text-2); }
+.pw-lage-zeile .zuletzt i { display: none; }
+.pw-lage-zeile .zahlspalte { font-family: var(--schrift-zahl); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); }
+.pw-lage-zeile .zahlspalte.haengt { color: var(--warn); }
+.pw-lage-zeile .zahlspalte.null { font-weight: 400; color: var(--text-3); }
+.pw-lage-zeile .woche { display: grid; grid-template-columns: 34px repeat(7, 7px); gap: 4px; align-items: end; height: 26px; }
+.pw-lage-zeile .woche b { align-self: center; padding-right: 4px; text-align: right; line-height: 1; font-family: var(--schrift-zahl); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); }
+.pw-lage-zeile .woche i { background: var(--gut); border-radius: 1px; }
+.pw-lage-zeile .woche i.null { background: var(--rand); }
+/* schmal: was läuft und was fertig wurde rücken unter Name und Zahlen */
+@container (max-width: 1000px) {
+  .pw-lage-kopf, .pw-lage-zeile { grid-template-columns: minmax(0, 1fr) 3.4em 3.4em 5.4em 118px; }
+  .pw-lage-zeile { row-gap: 6px; }
+  .pw-lage-kopf > :nth-child(2), .pw-lage-kopf > :nth-child(7) { display: none; }
+  .pw-lage-zeile .laeuft { order: 1; grid-column: 1 / -1; }
+  .pw-lage-zeile .zuletzt { order: 2; grid-column: 1 / -1; display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 0 10px; }
+  .pw-lage-zeile .zuletzt i { display: block; margin-top: 0.25em; font-size: 11px; color: var(--gut); }
+  .pw-lage-zeile .laeuft:empty, .pw-lage-zeile .zuletzt:empty { display: none; }
+}
+
+.pw-lage-ruht { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17em), 1fr)); gap: var(--a2); }
+.pw-lage-ruht a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--a2); align-items: center; padding: 9px var(--a3); background: var(--karte); border-radius: var(--r2); color: var(--text); }
+.pw-lage-ruht .name { font-size: var(--klein); font-weight: 600; overflow-wrap: anywhere; }
+.pw-lage-ruht small { font-size: var(--marke); color: var(--text-3); }
+.pw-lage-ruht .haengt { color: var(--warn); }
+
+.pw-lage-karte { display: grid; grid-template-columns: 5.4em minmax(0, 1fr) 5em 5.6em; gap: 0 var(--a4); align-items: center; padding: 9px var(--a4); background: var(--karte); border-radius: var(--r2); color: var(--text); }
+.pw-lage-karte .titel { overflow-wrap: anywhere; }
+.pw-lage-karte .prio { font-size: var(--klein); color: var(--text-2); }
+.pw-lage-karte .wann { font-size: var(--klein); color: var(--text-3); text-align: right; font-variant-numeric: tabular-nums; }

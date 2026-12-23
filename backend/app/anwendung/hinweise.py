@@ -270,7 +270,7 @@ class Hinweise:
             n = 0
             for d in k.s.alle("karten", "json_extract(daten, '$.faellig') <= ?", (k.heute,), "schluessel"):
                 c = Karte.model_validate(d)
-                if c.serie:                                   # Serientage stehen in Heute unter Serien
+                if c.serie or c.art == "vorschlag":           # Serientage stehen in Heute unter Serien
                     continue
                 b = boards.get(c.board)
                 spalte = spalte_von(b, c.spalte) if b else None

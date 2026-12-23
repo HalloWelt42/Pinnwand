@@ -37,6 +37,7 @@ from .serien import Serien
 from .stand import Abfragen
 from .termine import Termine
 from .transkripte import KeineTranskription, Transkription, Transkripte
+from .vorschlaege import Vorschlaege
 from .vorlesen import KeineSprachausgabe, Sprachausgabe, Vorlesen
 from .zeiterfassung import STILL_SEK, Zeiterfassung
 
@@ -50,6 +51,7 @@ class Dienste:
     abfragen: Abfragen
     boards: Boards
     karten: Karten
+    vorschlaege: Vorschlaege
     inhalte: Inhalte
     hinweise: Hinweise
     papierkorb: Papierkorb
@@ -80,7 +82,7 @@ class Dienste:
         ki = Ki(a, sprachmodell or KeinModell(), transkription)
         return cls(anwendung=a, ereignisse=ereignisse, konten=konten, personen=Personenverwaltung(a, zugang, konten.besitzer_der_app), abfragen=Abfragen(a, ki.bereit, transkription.adresse, sprachausgabe.adresse, zugang.besitzer),
                    boards=Boards(a, zugang),
-                   karten=Karten(a), inhalte=Inhalte(a), hinweise=Hinweise(a), papierkorb=Papierkorb(a), aufbau=Aufbau(a),
+                   karten=Karten(a), vorschlaege=Vorschlaege(a), inhalte=Inhalte(a), hinweise=Hinweise(a), papierkorb=Papierkorb(a), aufbau=Aufbau(a),
                    mitglieder=Mitglieder(a), persoenlich=Persoenliches(a), anhaenge=Anhaenge(a, ablage),
                    zeiterfassung=Zeiterfassung(a, sitzung_still_sek or (lambda: STILL_SEK)), arbeitszeit=Arbeitszeit(a), serien=Serien(a), termine=Termine(a),
                    berichte=Berichte(a, ablage), mitteilungen=Mitteilungen(a, push), ki=ki,

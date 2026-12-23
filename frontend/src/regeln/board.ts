@@ -47,6 +47,11 @@ export function liegengeblieben(tage: number, e: BoardEinstellungen): boolean {
   return alterung(tage, e) === "gefahr";
 }
 
+/** Hängt eine offene Karte (HELF-582)? Wichtig (Hoch oder Dringend) und so lange nicht bewegt, wie das Board es sagt */
+export function haengt(k: Karte, e: BoardEinstellungen, heute: string): boolean {
+  return e.haengtTage > 0 && (k.prioritaet === "hoch" || k.prioritaet === "dringend") && tageZwischen(k.bewegtAm.slice(0, 10), heute) >= e.haengtTage;
+}
+
 /** Erster Tag eines Zeitfensters (einschließlich), gezählt von heute; "alle": ohne Grenze */
 export function fensterAb(f: Zeitfenster, heute: string): string {
   switch (f) {
@@ -100,5 +105,6 @@ export const EINSTELLUNG_GRENZEN = {
   alterung: [0, 365],
   ladeschritt: [1, 500],
   archivTage: [1, 100000],
+  haengtTage: [0, 365],
   grenze: [1, 999],
 } as const;

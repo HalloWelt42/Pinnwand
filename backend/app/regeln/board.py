@@ -137,6 +137,7 @@ EINSTELLUNG_GRENZEN: dict[str, tuple[int, int]] = {
     "alterung": (0, 365),
     "ladeschritt": (1, 500),
     "archiv_tage": (1, 100_000),
+    "haengt_tage": (0, 365),
     "grenze": (1, 999),
 }
 #: Welche Grenze für welche Einstellung gilt, und wie sie in der Oberfläche heißt
@@ -145,6 +146,7 @@ EINSTELLUNGEN: dict[str, tuple[str, str]] = {
     "alterung_gefahr": ("alterung", "Gefahr ab"),
     "ladeschritt": ("ladeschritt", "Karten je Ladeschritt"),
     "archiv_tage": ("archiv_tage", "Archiv ab"),
+    "haengt_tage": ("haengt_tage", "Hängt ab"),
 }
 
 

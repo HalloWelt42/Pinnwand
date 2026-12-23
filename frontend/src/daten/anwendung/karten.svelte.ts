@@ -2,7 +2,7 @@
 // in ein anderes Board ziehen, anlegen (auch mehrere auf einmal), duplizieren, bearbeiten, kommentieren, verknüpfen, Sammelaktionen. Die Regeln (Alter, Abschluss, Mitziehen,
 // Grenze, Verlauf) rechnet der Server; die Oberfläche zeigt beim Ziehen vorab, wohin die Karte kommt.
 
-import type { Karte, Kartenentwurf, Kennung, Prioritaet, Spalte } from "../../modell";
+import type { Entscheidung, Karte, Kartenentwurf, Kennung, Prioritaet, Spalte } from "../../modell";
 import { sperrgrund } from "../../regeln/board";
 import { bewegteKarte, reihenFuer } from "../../regeln/reihe";
 import { darf } from "../abfragen";
@@ -132,13 +132,24 @@ export async function duplizieren(id: Kennung): Promise<Karte | undefined> {
   return neueKarte(await aendern(() => senden(`/karten/${id}/duplizieren`)));
 }
 
-/** Arbeit oder Idee: eine Idee hat keine Zeiterfassung */
 /** Karte in ein anderes Board (ans Ende der Spalte, ohne: der ersten offenen); Ergebnis: die Karte mit ihrem neuen
  *  Schlüssel. Nummer, Kartenart, Labels und Felder gleicht der Server an. */
 export async function umziehen(id: Kennung, boardId: Kennung, spalteId?: Kennung): Promise<Karte | undefined> {
   return neueKarte(await aendern(() => senden(`/karten/${id}/umziehen`, { board: boardId, spalte: spalteId })));
 }
 
+/** Vorschlag annehmen (wird Arbeit, oben in der ersten offenen Spalte), auf Später legen, verwerfen oder wieder öffnen
+ *  (HELF-582); gelöscht wird nichts, die Meldung bietet Rückgängig */
+export function entscheiden(id: Kennung, entscheidung: Entscheidung): void {
+  void aendern(() => senden(`/karten/${id}/vorschlag/entscheiden`, { entscheidung }));
+}
+
+/** Stand der Arbeit: was fertig ist, was fehlt (HELF-582); beide leer nimmt ihn weg. Ergebnis: ob es wirkte */
+export async function standSchreiben(id: Kennung, fertig: string, fehlt: string): Promise<boolean> {
+  return (await aendern(() => senden(`/karten/${id}/stand`, { fertig, fehlt }))) !== null;
+}
+
+/** Arbeit oder Idee: eine Idee hat keine Zeiterfassung */
 export function artSetzen(id: Kennung, art: "arbeit" | "idee"): void {
   if (karte(id)?.art !== art) void aendern(() => senden(`/karten/${id}/art`, { art }));
 }

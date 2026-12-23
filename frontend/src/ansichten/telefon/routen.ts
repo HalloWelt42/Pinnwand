@@ -7,15 +7,27 @@ import Boards from "./Boards.svelte";
 import Erfassen from "./Erfassen.svelte";
 import Heute from "./Heute.svelte";
 import Hinweise from "./Hinweise.svelte";
+import Kartenliste from "./Kartenliste.svelte";
 import TelBoard from "./TelBoard.svelte";
 import TelKarteBearbeiten from "./TelKarteBearbeiten.svelte";
 import TelKartendetail from "./TelKartendetail.svelte";
 import TelKarteHolen from "./TelKarteHolen.svelte";
+import Vorschlaege from "./Vorschlaege.svelte";
 import Zeiten from "./Zeiten.svelte";
 
 export const ROUTEN: Route[] = [
   { geraet: "telefon", muster: /^\/heute$/, ansicht: () => ({ navi: "heute", komponente: Heute, werte: {} }) },
   { geraet: "telefon", muster: /^\/boards$/, ansicht: () => ({ navi: "boards", komponente: Boards, werte: {} }) },
+  {
+    geraet: "telefon",
+    muster: /^\/uebersicht\/(arbeit|haengt)$/,
+    ansicht: (m) => ({ navi: "boards", komponente: Kartenliste, werte: { teil: m[1] } }),
+  },
+  {
+    geraet: "telefon",
+    muster: /^\/vorschlaege(?:\/(spaeter|verworfen))?$/,
+    ansicht: (m) => ({ navi: "boards", komponente: Vorschlaege, werte: { teil: m[1] ?? "offen" } }),
+  },
   {
     geraet: "telefon",
     muster: /^\/board\/([a-z0-9]+)$/,

@@ -26,9 +26,9 @@ export function boardVon(id: Kennung): Board | undefined {
   return stand.boards.find((b) => b.id === id);
 }
 
-/** Karten eines Boards, bei Suche und Filter nur die passenden (dieselbe Abfrage wie Board und Liste) */
+/** Karten eines Boards ohne Vorschläge, bei Suche und Filter nur die passenden (dieselbe Abfrage wie Board und Liste) */
 export function kartenDesBoards(b: Board, filter: Kartenfilter = leererFilter()): Karte[] {
-  return stand.karten.filter((k) => k.board === b.id && kartePasst(k, b, filter));
+  return stand.karten.filter((k) => k.board === b.id && k.art !== "vorschlag" && kartePasst(k, b, filter));
 }
 
 export function istErledigt(b: Board, k: Karte): boolean {

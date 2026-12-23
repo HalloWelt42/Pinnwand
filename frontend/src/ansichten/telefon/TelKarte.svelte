@@ -12,6 +12,7 @@
   import type { Karte } from "../../modell";
   import { alterung } from "../../regeln/board";
   import { boardPfad } from "../../weg.svelte";
+  import Standzeilen from "../../teile/Standzeilen.svelte";
   import HaltKnopf from "./HaltKnopf.svelte";
   import { telPfad } from "./weg";
 
@@ -60,6 +61,7 @@
     {/if}
     <span class="pw-gesamtnummer">{gesamtnummer(k.nummer)}</span>
     <span class="titel">{k.titel}</span>
+    {#if k.stand && !erledigt}<Standzeilen stand={k.stand} />{/if}
     {#if fortschritt > 0}
       <span class="haltetext"><i class="fa-solid fa-hand-pointer"></i>Weiter halten: erledigt, wenn der Ring voll ist</span>
     {:else if hinweis}

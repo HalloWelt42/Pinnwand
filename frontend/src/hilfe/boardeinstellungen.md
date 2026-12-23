@@ -32,6 +32,7 @@ Fehlt dir das Recht für einen Reiter, siehst du ihn nur an; oben steht dann zum
 Unter **Alterung der Karten**:
 
 - **Warnung ab** und **Gefahr ab**: nach so vielen Tagen seit dem letzten Wechsel der Spalte wird die Sanduhr auf der Karte bernsteinfarben (Warnung) oder rot (Gefahr). Erlaubt ist eine ganze Zahl von 0 bis 365; 0 schaltet die Stufe aus, die beiden Stufen sind unabhängig voneinander. Neue Boards beginnen mit 4 und 8 Tagen.
+- **Hängt ab**: nach so vielen Tagen ohne Wechsel der Spalte steht eine Karte mit Priorität Hoch oder Dringend in der [Übersicht](hilfe:alleboards/still) unter **Hängt**. Erlaubt ist 0 bis 365; 0 schaltet es für dieses Board aus. Neue Boards beginnen mit 14 Tagen.
 - **So sieht es aus** zeigt Beispiele der Sanduhr mit diesen Stufen. Kommt Gefahr vor der Warnung, sagt es ein Hinweis; die Karte zeigt dann gleich Gefahr.
 
 Die Stufen gelten auch für **Im Status** im Kartendetail und für **Liegengeblieben** in [Heute](hilfe:heute). Mehr unter [Alterung](hilfe:board/alterung).

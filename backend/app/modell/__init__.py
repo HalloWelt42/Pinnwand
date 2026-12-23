@@ -28,6 +28,12 @@ MODULE: tuple[str, ...] = ("zeiterfassung", "arbeitszeit", "serien", "berichte",
 #: Module, die diese Fassung der Pinnwand anbietet; die übrigen lassen sich in keinem Board einschalten
 MODULE_DA: tuple[str, ...] = ("zeiterfassung", "arbeitszeit", "serien", "berichte", "transkripte", "vorlesen", "ki")
 Kartenart = Literal["arbeit", "idee"]
+#: Art einer Karte: dazu "vorschlag" (HELF-582), solange niemand ihn angenommen hat. Er steht auf der Seite Vorschläge,
+#: nicht im Board, und zählt nirgends als offene Karte; neue Karten eines Boards sind nie von selbst Vorschläge
+ArtDerKarte = Literal["arbeit", "idee", "vorschlag"]
+#: Entscheidung über einen Vorschlag; angenommen: die Karte ist jetzt Arbeit, die Angaben bleiben an ihr
+Entscheidung = Literal["offen", "spaeter", "verworfen", "angenommen"]
+Aufwand = Literal["klein", "mittel", "gross"]
 
 
 class Modell(BaseModel):
@@ -133,6 +139,9 @@ class BoardEinstellungen(Modell):
     alterung_gefahr: int = 8
     ladeschritt: int = 50
     archiv_tage: int = 365
+    #: eine wichtige Karte (hoch oder dringend), die so viele Tage in ihrer Spalte liegt, hängt (Übersicht, HELF-582);
+    #: 0: nie
+    haengt_tage: int = 14
     #: Zeiten auf Karten dieses Boards zählen als Freizeit, nicht als Arbeit (HELF-339): sie stehen im Stundenzettel,
     #: gehen aber nicht ins Ist des Zeitkontos ein (etwa ein Board für Haushalt oder Garten)
     freizeit: bool = False
@@ -219,6 +228,32 @@ class Ereignis(Modell):
     vorher: str | None = None
 
 
+class Vorschlagsangaben(Modell):
+    """Was ein Vorschlag sagt (HELF-582), damit man ohne Öffnen der Karte entscheiden kann."""
+
+    #: was es bringt, in einem Satz
+    nutzen: str | None = None
+    aufwand: Aufwand | None = None
+    #: wie es heute ist und wie es danach wäre
+    heute: str | None = None
+    danach: str | None = None
+    #: Schlüssel der Karte, bei der es auffiel
+    aus: str | None = None
+
+
+class Vorschlag(Vorschlagsangaben):
+    entscheidung: Entscheidung = "offen"
+
+
+class Kartenstand(Modell):
+    """Stand einer Arbeit (HELF-582): was fertig ist und was fehlt, je ein Satz; wer ihn wann schrieb, setzt der Server."""
+
+    fertig: str | None = None
+    fehlt: str | None = None
+    von: Kennung
+    zeit: str
+
+
 class Karte(Modell):
     id: Kennung
     board: Kennung
@@ -228,7 +263,10 @@ class Karte(Modell):
     nummer: int
     spalte: Kennung
     titel: str
-    art: Kartenart = "arbeit"
+    art: ArtDerKarte = "arbeit"
+    #: Angaben und Entscheidung, wenn die Karte ein Vorschlag ist oder war
+    vorschlag: Vorschlag | None = None
+    stand: Kartenstand | None = None
     beschreibung: str | None = None
     notizen: str | None = None
     zustaendig: list[Kennung] = Field(default_factory=list)

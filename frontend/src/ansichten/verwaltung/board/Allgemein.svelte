@@ -126,6 +126,13 @@
                                     max={GRENZEN.alterung[1]} name="Gefahr ab Tagen" einheit="Tagen" /></div>
       </div>
       <div class="einstellung">
+        <div><div class="name"><i class="fa-solid fa-triangle-exclamation"></i>Hängt ab</div>
+          <div class="erklaerung">Karten mit Priorität Hoch oder Dringend, die so lange nicht bewegt wurden, stehen in der Übersicht
+            unter Hängt. 0 schaltet es für dieses Board aus.</div></div>
+        <div class="wert"><Zahlfeld wert={e.haengtTage} setzen={(n) => setzen({ haengtTage: n ?? 0 })} min={GRENZEN.haengtTage[0]}
+                                    max={GRENZEN.haengtTage[1]} name="Hängt ab Tagen" einheit="Tagen" /></div>
+      </div>
+      <div class="einstellung">
         <div><div class="name">So sieht es aus</div>
           {#if e.alterungWarnung > 0 && e.alterungGefahr > 0 && e.alterungGefahr <= e.alterungWarnung}
             <div class="erklaerung pw-verwaltung-warnung">Gefahr kommt hier vor der Warnung; die Karte zeigt dann gleich Gefahr.</div>

@@ -68,7 +68,7 @@ def fehlt(b: Board, recht: str) -> Abgelehnt:
 def buchen_pruefen(b: Board, c: Karte, konto: Kennung) -> None:
     """Zeit auf eine Karte buchen: Arbeit, Zeiterfassung an, Recht "Eigene Zeit buchen"."""
     if c.art != "arbeit":
-        raise Abgelehnt("Eine Idee hat keine Zeiterfassung")
+        raise Abgelehnt("Eine Idee hat keine Zeiterfassung" if c.art == "idee" else "Ein Vorschlag hat keine Zeiterfassung")
     if not modul_an(b, "zeiterfassung"):
         raise Abgelehnt(f"Im Board {b.name} ist die Zeiterfassung aus")
     if not hat_recht(b, "zeit.buchen", konto):

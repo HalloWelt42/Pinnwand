@@ -14,7 +14,7 @@ Ein Klick auf eine Karte öffnet ihr Detail als Leiste rechts über dem Board. D
 - Der Knopf mit den Pfeilen nach außen (**Vollbild**) macht das Detail breit, derselbe Knopf (**Als Leiste**) wieder schmal.
 
 ## Der Kopf {#kopf}
-Links stehen der Schlüssel (ein Klick kopiert ihn, siehe [Nummern einer Karte](hilfe:karten/kennung)), die Spalte, in der die Karte liegt, und der Umschalter **Arbeit** und **Idee** (siehe [Arbeit oder Idee](hilfe:karten/art)). Rechts die Knöpfe, jeweils nur mit dem passenden Modul oder Recht:
+Links stehen der Schlüssel (ein Klick kopiert ihn, siehe [Nummern einer Karte](hilfe:karten/kennung)), die Spalte, in der die Karte liegt, und der Umschalter **Arbeit** und **Idee** (siehe [Arbeit oder Idee](hilfe:karten/art)). Bei einem Vorschlag steht statt Spalte und Umschalter **Vorschlag**; entscheiden kannst du gleich unter dem Titel (siehe [Vorschläge](hilfe:vorschlaege)). Rechts die Knöpfe, jeweils nur mit dem passenden Modul oder Recht:
 
 | Knopf | was er tut |
 | - | - |
@@ -29,12 +29,19 @@ Links stehen der Schlüssel (ein Klick kopiert ihn, siehe [Nummern einer Karte](
 Unten im Detail steht **In den Papierkorb** (mit dem Recht Karten löschen) und der Satz **Jedes Feld speichert für sich; jede Änderung lässt sich in der Meldung rückgängig machen.**
 
 ## Titel, Beschreibung und Notizen {#texte}
-- **Titel**: das große Feld oben. Ändern, dann Enter oder das Feld verlassen speichert; Escape stellt den bisherigen Titel wieder her. Ein leerer Titel wird nicht übernommen.
+- **Titel**: das große Feld oben; ein langer Titel bricht um und steht immer ganz da. Ändern, dann Enter oder das Feld verlassen speichert; Escape stellt den bisherigen Titel wieder her. Ein leerer Titel wird nicht übernommen.
 - **Beschreibung**: ein Klick auf den Text oder auf den Stift (**Bearbeiten**) öffnet ein Eingabefeld an Ort und Stelle. **Fertig** oder Strg und Enter speichert, **Verwerfen** oder Escape stellt den Stand vom Öffnen wieder her. Daneben steht **Nicht gespeichert**, solange du etwas geändert hast, sonst **Unverändert**.
 - **Notizen**: Platz für längere Texte; sie öffnen sich zum Bearbeiten immer im Vollbild.
 - Der Knopf mit den Pfeilen nach außen am Abschnitt (**Im Vollbild bearbeiten, mit Vorschau**) zeigt links das Eingabefeld und rechts, wie der Text aussehen wird.
 
 Geschrieben wird in Markdown, einer einfachen Schreibweise für Text: zwei Sternchen vor und nach einem Wort machen es fett, ein Sternchen kursiv, ein Bindestrich am Zeilenanfang einen Listenpunkt, eine Raute am Zeilenanfang eine Überschrift; Tabellen und Verweise gehen auch. Verweise im Text sind anklickbar. Schließt du das Detail oder wechselst die Karte, während ein Textfeld offen ist, wird dein Text gespeichert.
+
+## Stand {#stand}
+Unter dem Titel steht, wie weit die Arbeit ist: **Fertig** und **Fehlt**, je ein Satz bis 300 Zeichen, dazu der Fortschritt der Checkliste und wer den Stand wann geschrieben hat. Im Board steht er auf der Karte, solange sie nicht erledigt ist.
+
+- Der Stift (**Stand ändern**) oder **Stand schreiben** öffnet beide Felder. **Speichern** oder Strg und Enter übernimmt, **Abbrechen** oder Escape verwirft.
+- Leerst du beide Felder, verschwindet der Stand. Der bisherige Text bleibt im Verlauf.
+- Ändern kann ihn, wer Karten bearbeiten darf, auch dein Helfer.
 
 ## Angaben {#angaben}
 Unter den Texten stehen die Angaben der Karte:

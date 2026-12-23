@@ -27,7 +27,7 @@
   /** an wen der Besitz gehen kann: wer schon angemeldet war, außer dir */
   const nachfolger = $derived(board.mitglieder.filter((m) => m.konto && m.konto !== ICH));
   const zeiten = $derived(modulAn(board, "zeiterfassung", stand.moduleDa));
-  const offeneKarten = (k: string) => stand.karten.filter((x) => x.board === board.id && x.zustaendig.includes(k)
+  const offeneKarten = (k: string) => stand.karten.filter((x) => x.board === board.id && x.art !== "vorschlag" && x.zustaendig.includes(k)
     && !board.spalten.find((s) => s.id === x.spalte)?.erledigt);
   const timer = (k: string) => stand.karten.filter((x) => x.board === board.id && laufendAuf(x.id).some((t) => t.konto === k));
 

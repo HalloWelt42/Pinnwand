@@ -4,7 +4,7 @@ untertitel: Dieselben Karten als Tabelle, nach Tagen und als Balken
 bereich: Boards
 symbol: fa-table-list
 ---
-Neben den Spalten zeigt jedes Board seine Karten auf drei weitere Arten. Du wechselst oben im Kopf des Boards über die Reiter **Board**, **Liste**, **Kalender** und **Zeitachse**. Suche und Filter der Werkzeugleiste gelten in allen vier Ansichten gleich (siehe [Suchen und Filtern](hilfe:filter)).
+Neben den Spalten zeigt jedes Board seine Karten auf drei weitere Arten. Du wechselst oben im Kopf des Boards über die Reiter **Board**, **Liste**, **Kalender** und **Zeitachse**; der Reiter **Vorschläge** daneben zeigt, was noch auf deine Entscheidung wartet (siehe [Vorschläge](hilfe:vorschlaege)). Suche und Filter der Werkzeugleiste gelten in allen vier Ansichten gleich (siehe [Suchen und Filtern](hilfe:filter)).
 
 ## Wozu welche Ansicht {#wozu}
 | Ansicht | taugt für |

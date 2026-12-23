@@ -14,7 +14,7 @@ from ..modell import (Board, Farbe, Feld, FeldArt, Karte, Kennung, Konto, Label,
 from ..regeln.board import abschluss, offene_punkte, spalte_von, zahl_fehler
 from .boards import ZEITFENSTER_VORGABE, am_board, anzahl, name_pruefen, neue_reihenfolge, vergeben
 from . import zeiterfassung
-from .kartenbasis import speichern
+from .kartenbasis import speichern, vorschlaege_umhaengen
 from .rahmen import Abgelehnt, Antwort, Anwendung, Kontext, neue_kennung
 
 
@@ -212,6 +212,7 @@ class Aufbau:
                     c.abgeschlossen = None
                     c.bewegt_am = k.jetzt
                     speichern(k, c)
+            vorschlaege_umhaengen(k, b, neu.id)
             neu.erledigt = True
             neu.zeitfenster = neu.zeitfenster or ZEITFENSTER_VORGABE
             neu.grenze = None

@@ -8,13 +8,14 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from ..modell import Board, Ereignis, Gruppe, Karte, Kartenart, Kennung, Konto, Modell, Punkt, Spalte
+from ..modell import ArtDerKarte, Board, Ereignis, Gruppe, Karte, Kartenart, Kennung, Konto, Modell, Punkt, Spalte
 from ..regeln.board import abschluss, nimmt_nicht, rueckweg, spalte_von, uebertragen
 from ..regeln.tage import ist_tag
 from . import checklistensperre, hinweise, zeiterfassung
 from .commits import bezuege_umziehen
 from .kartenbasis import (
-    KURZ_LAENGE, PUNKTE_HOECHSTENS, TEXT_LAENGE, TITEL_LAENGE, gruppen_aufraeumen, karte_lesen, karten_der_spalte, serientag_auslassen, speichern, vermerken,
+    KURZ_LAENGE, PUNKTE_HOECHSTENS, TEXT_LAENGE, TITEL_LAENGE, gruppen_aufraeumen, karte_lesen, karten_im_board, serientag_auslassen, speichern,
+    vermerken, vorschlag_annehmen,
 )
 from .rahmen import Abgelehnt, Antwort, Anwendung, Kontext, neue_kennung
 
@@ -38,7 +39,7 @@ def verknuepfbar(a: Karte, b: Karte) -> bool:
 
 
 def ueber_grenze(k: Kontext, ziel: Spalte) -> str:
-    offen = len(karten_der_spalte(k, ziel.id))
+    offen = len(karten_im_board(k, ziel.id))
     if not ziel.erledigt and ziel.grenze is not None and offen > ziel.grenze:
         return f"{ziel.name} über der Grenze ({offen}/{ziel.grenze})"
     return ""
@@ -48,7 +49,7 @@ def einreihen(k: Kontext, ziel: Spalte, karten: list[Karte], platz: int | None) 
     """Gibt den Karten Plätze in der Zielspalte: ab `platz` (ohne: oben, das Neueste steht oben, HELF-50) in dieser
     Reihenfolge; die übrigen Karten der Spalte behalten ihre Reihe. Wird der Raum zu eng, nummeriert die Spalte neu."""
     bewegt = {c.id for c in karten}
-    andere = [c for c in karten_der_spalte(k, ziel.id) if c.id not in bewegt]
+    andere = [c for c in karten_im_board(k, ziel.id) if c.id not in bewegt]
     p = 0 if platz is None else max(0, min(platz, len(andere)))
     vorher = andere[p - 1].reihe if p > 0 else None
     nachher = andere[p].reihe if p < len(andere) else None
@@ -82,7 +83,8 @@ def wechseln(k: Kontext, karte: Karte, ziel: Spalte, b: Board, mitgezogen: bool)
 
 def hinein(k: Kontext, b: Board, ids: list[Kennung], ziel: Spalte, platz: int | None) -> str:
     """Karten in eine Spalte bringen: an den Platz (ohne: oben), verknüpfte desselben Boards ziehen mit direkt darunter
-    (M-76); Mitglieder auf anderen Boards bleiben stehen. Ergebnis: der Text der Meldung."""
+    (M-76); Mitglieder auf anderen Boards bleiben stehen. Ein Vorschlag, der in eine Spalte kommt, ist damit angenommen
+    (HELF-582). Ergebnis: der Text der Meldung."""
     karten = [karte_lesen(k, i) for i in ids]
     for c in karten:
         if c.board != b.id:
@@ -93,19 +95,27 @@ def hinein(k: Kontext, b: Board, ids: list[Kennung], ziel: Spalte, platz: int | 
     mit = list({c.id: c for c in mit}.values())
     wechselnde = {c.id for c in karten if c.spalte != ziel.id}
     checklistensperre.pruefen(ziel, [c for c in karten if c.id in wechselnde] + mit)   # HELF-255
+    angenommen = [c for c in karten if c.art == "vorschlag"]
+    for c in angenommen:
+        vorschlag_annehmen(k, c)
     einreihen(k, ziel, karten + mit, platz)
     gebucht = 0
     for c in karten:
         if c.id in wechselnde:
             gebucht += wechseln(k, c, ziel, b, False)
             hinweise.verschoben(k, b, c, ziel)
+        elif c in angenommen:
+            zeiterfassung.dran_abgleichen(k, c, b)
         speichern(k, c)
     for c in mit:
         gebucht += wechseln(k, c, ziel, b, True)
         hinweise.verschoben(k, b, c, ziel, mit=next(x for x in karten if x.gruppe == c.gruppe))
         speichern(k, c)
     erste = karten[0]
-    if not wechselnde:
+    if angenommen:
+        wer = erste.schluessel if len(karten) == 1 else f"{len(karten)} Karten"
+        teile = [f"{wer} angenommen, jetzt in {ziel.name}"]
+    elif not wechselnde:
         teile = [f"{ziel.name} neu geordnet"]
     elif len(karten) == 1:
         teile = [f"{erste.schluessel} erledigt" if ziel.erledigt else f"{erste.schluessel} nach {ziel.name}"]
@@ -152,7 +162,7 @@ def zielspalte(b: Board, spalte: Kennung | None) -> Spalte:
     return ziel
 
 
-def neue_karte(k: Kontext, b: Board, ziel: Spalte, e: Kartenentwurf, art: Kartenart, faellig: str | None = None) -> Karte:
+def neue_karte(k: Kontext, b: Board, ziel: Spalte, e: Kartenentwurf, art: ArtDerKarte, faellig: str | None = None) -> Karte:
     """Eine neue Karte für die Zielspalte mit der nächsten Nummer des Boards; zuständig ist, wer sie anlegt. Der Entwurf
     ist geprüft; eingereiht und gespeichert wird mit `in_spalte_legen`."""
     schluessel, nummer = k.neue_nummern(b.id)
@@ -282,7 +292,10 @@ class Karten:
             serientag_auslassen(k, c)                       # ein Serientag zieht als einfache Karte um
             alt, gruppe = c.schluessel, c.gruppe
             entfallen = uebertragen(quelle, b, c)
-            c.board, c.gruppe, c.serie, c.art = b.id, None, None, b.kartenart
+            if c.art == "vorschlag" and ziel.erledigt:
+                ziel = zielspalte(b, None)
+            c.board, c.gruppe, c.serie = b.id, None, None
+            c.art = c.art if c.art == "vorschlag" else b.kartenart        # ein Vorschlag bleibt einer (HELF-582)
             c.schluessel = f"{b.kuerzel}-{k.naechste_nummer(b.id)}"
             c.frueher = [*c.frueher, alt]
             c.spalte, c.bewegt_am = ziel.id, k.jetzt
@@ -388,9 +401,9 @@ class Karten:
             ziel = spalte_von(b, nach)
             if ziel is None:
                 raise Abgelehnt("Diese Spalte gibt es in diesem Board nicht", 400)
-            if karte.spalte == nach and platz is None:
+            if karte.art != "vorschlag" and karte.spalte == nach and platz is None:
                 return None
-            if ziel.erledigt and karte.spalte == nach:
+            if karte.art != "vorschlag" and ziel.erledigt and karte.spalte == nach:
                 return None                                   # in Erledigt steht die Ordnung fest (neueste zuerst)
             return hinein(k, b, [karte_id], ziel, platz)
 
@@ -405,7 +418,7 @@ class Karten:
             ziel = spalte_von(b, nach)
             if ziel is None:
                 raise Abgelehnt("Diese Spalte gibt es in diesem Board nicht", 400)
-            weg = [i for i in ids if karte_lesen(k, i).spalte != nach]
+            weg = [c.id for c in [karte_lesen(k, i) for i in ids] if c.spalte != nach or c.art == "vorschlag"]
             return hinein(k, b, weg, ziel, None) if weg else None
 
         return await self.a.aendern(konto, arbeit)

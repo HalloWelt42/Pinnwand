@@ -184,16 +184,32 @@
 
 /* ═══ Boards und Board ══════════════════════════════════════════════════════════════════════════════════════ */
 
-.pw-tel-boardzeile { display: flex; align-items: center; gap: var(--a3); min-height: 68px; padding: var(--a2) var(--a3); background: var(--karte); border-radius: var(--r3); color: var(--text); }
-.pw-tel-boardzeile .kuerzel {
-  min-width: 52px; height: 36px; padding: 0 6px; display: grid; place-items: center; border-radius: var(--r2); flex: none;
-  font-family: var(--schrift-zahl); font-size: var(--marke); font-weight: 700; letter-spacing: 0.02em;
-  background: color-mix(in srgb, var(--f, var(--stahl)) var(--toenung), transparent); color: var(--f, var(--stahl));
-}
-.pw-tel-boardzeile .text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.pw-tel-boardzeile .text b { font-weight: 600; overflow-wrap: anywhere; }
-.pw-tel-boardzeile .angaben { font-size: var(--klein); color: var(--text-3); }
-.pw-tel-boardzeile > i, .pw-tel-hinweis > i { color: var(--text-3); }
+/* Kennzahlen über den Boards; jede öffnet ihre Karten */
+.pw-tel-kennzahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pw-tel-kennzahlen a { background: var(--karte); border-radius: var(--r2); padding: 10px 2px 8px; text-align: center; color: var(--text-2); font-size: var(--marke); overflow-wrap: anywhere; hyphens: auto; }
+.pw-tel-kennzahlen b { display: block; font-size: var(--titel); line-height: 1.15; color: var(--text); }
+.pw-tel-kennzahlen .warnt b { color: var(--warn); }
+.pw-tel-kennzahlen a:active, .pw-tel-lage:active { background: var(--karte-2); }
+/* Board mit Lage: Name, was hängt und offen ist, darunter was läuft */
+.pw-tel-lage { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px var(--a3); align-items: center; min-height: 48px; padding: var(--a3); background: var(--karte); border-radius: var(--r3); color: var(--text); }
+.pw-tel-lage .board { display: flex; gap: var(--a2); align-items: center; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.pw-tel-lage .zahlen { display: flex; gap: var(--a3); font-size: var(--klein); color: var(--text-2); }
+.pw-tel-lage .haengt { color: var(--warn); }
+.pw-tel-lage .laeuft { grid-column: 1 / -1; display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 0 var(--a2); font-size: var(--klein); line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; }
+.pw-tel-lage .laeuft .punkt { margin-top: 0.45em; }
+
+/* Vorschläge: Reiter unter dem Kopf, Boardfilter in einer Reihe, je Vorschlag die Entscheidung */
+.pw-tel-lagen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: var(--a2) var(--rahmen-rand); }
+.pw-tel-lagen a { min-height: 44px; display: grid; place-items: center; border-radius: var(--r2); color: var(--text-2); font-weight: 600; }
+.pw-tel-lagen a.aktiv { background: var(--karte-2); color: var(--text); }
+.pw-tel-boardfilter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pw-tel-boardfilter .chip { min-width: 0; min-height: 44px; justify-content: center; padding: 0 4px; gap: 5px; }
+.pw-tel-vorschlag { background: var(--karte); border-radius: var(--r3); padding: var(--a3); display: flex; flex-direction: column; gap: var(--a3); }
+.pw-tel-vorschlag > a { display: flex; flex-direction: column; gap: var(--a1); color: var(--text); overflow-wrap: anywhere; }
+.pw-tel-vorschlag .ort { display: flex; align-items: center; justify-content: space-between; gap: var(--a2); }
+.pw-tel-vorschlag .titel { font-weight: 600; line-height: 1.3; }
+.pw-tel-vorschlag .nutzen { font-size: var(--klein); color: var(--text-2); line-height: 1.4; }
+.pw-tel-vorschlagsweg { display: inline-flex; align-items: center; gap: var(--a2); min-height: 44px; color: var(--text-2); font-weight: 600; }
 
 /* Spalten als Reiter: eigenes waagerechtes Rollfeld, die Seite rollt nie seitlich */
 /* Spalten brechen um statt seitlich zu rollen (schmale Telefone, viele Spalten) */

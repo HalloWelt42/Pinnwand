@@ -20,6 +20,27 @@
                    padding: 2px var(--a2); margin: 0 calc(-1 * var(--a2)); background: transparent; border: 1px solid transparent; border-radius: var(--r1); outline: 0; }
 .pw-detail-titel:hover:not(:disabled) { border-color: var(--rand); }
 .pw-detail-titel:focus { border-color: transparent; background: var(--karte); }
+/* der Titel ganz und umbrochen: Feld und unsichtbare Kopie liegen übereinander, die Kopie gibt die Höhe */
+.pw-detail-titelfeld { display: grid; margin: 0 calc(-1 * var(--a2)); }
+.pw-detail-titelfeld > * { grid-area: 1 / 1; margin: 0; overflow-wrap: anywhere; }
+.pw-detail-titelfeld > textarea { height: 100%; resize: none; overflow: hidden; }
+.pw-detail-titelfeld > span { visibility: hidden; white-space: pre-wrap; }
+/* Stand der Arbeit und Vorschlag oben im Detail (HELF-582), am Telefon dieselben Flächen */
+.pw-stand, .pw-kartenvorschlag { align-self: stretch; display: flex; flex-direction: column; gap: var(--a2); padding: var(--a3) var(--a4); background: var(--karte); border-radius: var(--r2); }
+.pw-stand .standzeile { display: grid; grid-template-columns: 18px 3.6em minmax(0, 1fr); gap: 0 var(--a2); align-items: baseline; line-height: 1.45; overflow-wrap: anywhere; }
+.pw-stand .standzeile b { font-weight: 600; }
+.pw-stand .standzeile textarea { resize: vertical; min-height: 3.4em; background: var(--hg); }
+.pw-stand .fusszeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--a1) var(--a3); min-height: var(--pw-h-klein); font-size: var(--marke); color: var(--text-3); }
+.pw-stand .fusszeile .pw-fortschritt { width: 110px; }
+.pw-stand .fusszeile .knopf { margin-left: auto; }
+.pw-stand .knoepfe { display: flex; gap: var(--a2); }
+.pw-stand .fertig, .pw-standzeilen .fertig { color: var(--gut); }
+.pw-stand .fehlt, .pw-standzeilen .fehlt { color: var(--warn); }
+.pw-stand-neu { align-self: flex-start; margin: calc(-1 * var(--a3)) 0; padding-left: 0; }
+.pw-kartenvorschlag .etikett { display: flex; align-items: center; gap: var(--a2); }
+.pw-kartenvorschlag .etikett .pw-aufwand { margin-left: auto; }
+.pw-kartenvorschlag .nutzen { line-height: 1.45; }
+.pw-kartenvorschlag .pw-vorschlag-entscheiden { margin-top: var(--a1); justify-content: start; }
 .pw-detail-schluessel { font-size: var(--klein); }
 .pw-detail-personen { align-items: flex-start; }
 .pw-detail-personen .pw-personenwahl { flex: 1 1 240px; }

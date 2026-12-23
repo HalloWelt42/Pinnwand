@@ -66,8 +66,9 @@ Rechts an einer Karte steht der Knopf des Timers, wenn auf ihr einer laufen darf
 Dreieck ihn fort. Läuft dort der Timer einer anderen Person, steht ihr Kürzel da.
 
 ## Boards am Telefon {#boards}
-Der Reiter **Boards** zeigt deine Boards nach deinen Ordnern, Boards ohne Ordner zuletzt. Jedes Board nennt, wie viele
-offene Karten es hat, wie viele davon deine sind und wie viele Spalten.
+Oben im Reiter **Boards** stehen vier Zahlen: **In Arbeit**, **Fragen**, **Hängt** und **Vorschläge**. Ein Tippen zeigt,
+was dahinter steht. Darunter kommen deine Boards in drei Gruppen: **In Arbeit**, **Diese Woche bewegt** und **Ruht**
+(siehe [Übersicht über alle Boards](hilfe:alleboards)). Jedes Board nennt seine offenen und hängenden Karten.
 
 Ein Tippen öffnet das Board **spaltenweise**:
 
@@ -81,13 +82,21 @@ Ein Tippen öffnet das Board **spaltenweise**:
   Sortierung, nur für dich auf diesem Gerät (siehe [Sortierung einer Spalte](hilfe:board/sortierung)). Oben steht das
   Neueste.
 - Lange Spalten zeigen zuerst 50 Karten (Ladeschritt des Boards); rollst du ans Ende, kommen die nächsten.
+- Hat das Board offene Vorschläge, führt die Zeile mit der Glühbirne dorthin.
 - Unten legt **Karte in ...** eine neue Karte direkt in dieser Spalte an.
+
+## Vorschläge am Telefon {#vorschlaege}
+Je Vorschlag stehen Titel, Nutzen und Aufwand da. **Annehmen** bringt ihn ins Board, die Uhr legt ihn auf **Später**, das
+Kreuz verwirft ihn. Oben wechselst du zwischen **Offen**, **Später** und **Verworfen** und wählst ein Board. Mehr unter
+[Vorschläge](hilfe:vorschlaege).
 
 ## Eine Karte ansehen {#karte}
 Ein Tippen auf eine Karte öffnet sie. Von oben nach unten:
 
 - Oben im Kopf der **Schlüssel** der Karte: ein Tippen darauf kopiert ihn, etwa um ihn jemandem zu schicken.
 - **Labels**, die **Gesamtnummer** wie # 101 (ein Tippen kopiert sie), der **Titel**, das Zeichen **Idee** und, wenn die Karte blockiert ist, der Grund.
+- Der **Stand**: was fertig ist und was fehlt; der Stift ändert ihn (siehe [Stand](hilfe:kartendetail/stand)). Bei einem
+  Vorschlag stehen dort Nutzen, Aufwand und die Knöpfe zum Entscheiden.
 - **Bearbeiten**, wenn du im Board das Recht **Karten bearbeiten** hast (siehe
   [Karte bearbeiten](hilfe:telefon/bearbeiten)).
 - **Status**: die Spalte und seit wann die Karte dort steht, darunter **Verschieben nach** (siehe

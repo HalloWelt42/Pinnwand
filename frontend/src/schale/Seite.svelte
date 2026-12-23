@@ -7,11 +7,11 @@
   // eigenes Rollfeld zwischen den Bereichen oben und den Knöpfen darunter (HELF-82): bei vielen Boards rollt nur die
   // Liste, "Board anlegen", "Ordner anlegen" und der Fuß bleiben stehen, nichts schiebt sich übereinander.
   // HELF-339: Heute zählt, was auf dich wartet (Am Zug); jedes Board zählt seine offenen Karten. Über den Ordnern stehen
-  // die zuletzt geöffneten Boards; die Suche über der Liste findet Boards nach Name oder Kürzel und zeigt dann nur die
+  // die zuletzt geöffneten Boards (Vorschläge zählen für sich, HELF-582); die Suche über der Liste findet Boards nach Name oder Kürzel und zeigt dann nur die
   // Treffer. Ordner klappen per Klick auf ihren Namen ein und zeigen dann die Zahl ihrer Boards; beides merkt sich das Gerät.
   import { hilfe, Hilfepunkt, seitenleiste, seitenleisteUmschalten } from "appkern-oberflaeche";
   import { dndzone, TRIGGERS, type DndEvent } from "svelte-dnd-action";
-  import { boardGruppen, boardsSuchen, meinTag, modulIrgendwo, offeneKarten, ungelesen } from "../daten/abfragen";
+  import { boardGruppen, boardsSuchen, meinTag, modulIrgendwo, offeneKarten, ungelesen, vorschlaege } from "../daten/abfragen";
   import { stand } from "../daten/stand.svelte";
   import { ICH } from "../daten/ich";
   import { boardGeoeffnet, leiste, ordnerUmklappen, ZULETZT_ANZAHL, ZULETZT_AB } from "./leiste.svelte";
@@ -23,6 +23,8 @@
   let { aktiv }: { aktiv: string } = $props();
   const NAVI: [string, string, string, string, ModulKennung | null][] = [
     ["heute", "Heute", "fa-calendar-day", "Deine Karten aus allen Boards", null],
+    ["uebersicht", "Übersicht", "fa-table-cells-large", "Alle Boards auf einen Blick: läuft, hängt, fertig", null],
+    ["vorschlaege", "Vorschläge", "fa-lightbulb", "Annehmen, später, verwerfen", null],
     ["hinweise", "Hinweise", "fa-bell", "Zugewiesen, fällig, erwähnt, kommentiert, verschoben", null],
     ["zeiten", "Zeiten", "fa-clock", "Dein Stundenzettel der Woche", "zeiterfassung"],
     ["arbeitszeit", "Arbeitszeit", "fa-calendar-check", "Zeitkonto, Urlaub und Jahreskalender", "arbeitszeit"],
@@ -35,6 +37,7 @@
   const ordner = $derived(gruppen.flatMap((g) => (g.ordner ? [g.ordner] : [])));
   const zahl = $derived(ungelesen());
   const amZug = $derived(meinTag().amZug.length);
+  const offeneVorschlaege = $derived(vorschlaege().length);
 
   // Zuletzt: was hier zuletzt offen war, solange du noch Mitglied bist; erst ab ZULETZT_AB Boards, sonst stünde fast
   // jedes Board doppelt da
@@ -128,6 +131,7 @@
 {#each bereiche as [id, name, symbol, titel] (id)}
   <a class="navi" class:aktiv={aktiv === id} href="/{id}" title={titel}><i class="fa-solid {symbol}"></i>{name}
     {#if id === "hinweise" && zahl}<span class="zaehler pille gefahr">{zahl}</span>{/if}
+    {#if id === "vorschlaege" && offeneVorschlaege}<span class="zaehler pille" title="{offeneVorschlaege} offene Vorschläge">{offeneVorschlaege}</span>{/if}
     {#if id === "heute" && amZug}<span class="zaehler pille pw-zug-zahl" title="{amZug} am Zug: das wartet auf dich">{amZug}</span>{/if}</a>
 {/each}
 <div class="etikett pw-boards-etikett">Boards<Hilfepunkt thema="uebersicht" abschnitt="ordner" titel="Hilfe zu Ordnern und Boards" /></div>

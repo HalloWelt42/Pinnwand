@@ -145,6 +145,8 @@ export interface BoardEinstellungen {
   ladeschritt: number;
   /** erledigte Karten mit älterem Abschluss stehen nur im Archiv */
   archivTage: number;
+  /** eine Karte mit Priorität Hoch oder Dringend hängt ab so vielen Tagen in ihrer Spalte (Übersicht), 0: nie */
+  haengtTage: number;
   /** Zeiten auf Karten dieses Boards zählen als Freizeit, nicht als Arbeit (HELF-339): im Stundenzettel ja, im Ist des
    *  Zeitkontos nein */
   freizeit: boolean;
@@ -288,6 +290,31 @@ export interface Ereignis {
   vorher?: string | null;
 }
 
+export type Entscheidung = "offen" | "spaeter" | "verworfen" | "angenommen";
+export type Aufwand = "klein" | "mittel" | "gross";
+
+/** Vorschlag (HELF-582): was eine Karte bringt, damit man ohne Öffnen entscheiden kann; angenommen ist sie Arbeit, die
+ *  Angaben bleiben an ihr */
+export interface Kartenvorschlag {
+  entscheidung: Entscheidung;
+  /** was es bringt, in einem Satz */
+  nutzen?: string;
+  aufwand?: Aufwand;
+  /** wie es heute ist, wie es danach wäre */
+  heute?: string;
+  danach?: string;
+  /** Schlüssel der Karte, bei der es auffiel */
+  aus?: string;
+}
+
+/** Stand einer Arbeit (HELF-582): was fertig ist und was fehlt, wer ihn wann schrieb */
+export interface Kartenstand {
+  fertig?: string;
+  fehlt?: string;
+  von: Kennung;
+  zeit: string;
+}
+
 export interface Karte {
   id: Kennung;
   board: Kennung;
@@ -296,7 +323,10 @@ export interface Karte {
   nummer: number;
   spalte: Kennung;
   titel: string;
-  art: "arbeit" | "idee";
+  /** ein Vorschlag steht nicht im Board und zählt nicht als offene Karte, bis ihn jemand annimmt */
+  art: "arbeit" | "idee" | "vorschlag";
+  vorschlag?: Kartenvorschlag;
+  stand?: Kartenstand;
   beschreibung?: string;
   notizen?: string;
   zustaendig: Kennung[];

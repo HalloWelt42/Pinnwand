@@ -33,6 +33,13 @@ Die Hilfe öffnet sich über "Hilfe" in der Seitenleiste oder das Fragezeichen i
 Fenster; die kleinen i-Knöpfe an Bedienelementen springen zum passenden Abschnitt. Die Seitenleiste klappt unten ein und
 aus (je Gerät gemerkt); Ordner werden dort angelegt, umbenannt und gelöscht, Boards per Ziehen einsortiert.
 
+Vorschläge sind eine eigene Kartenart: sie stehen auf der Seite "Vorschläge" (und je Board in einem Reiter) mit Nutzen
+und Aufwand, zählen nicht als offene Karten und werden mit "Annehmen" zu Arbeit in der ersten offenen Spalte; "Später" und
+"Verwerfen" legen sie zur Seite, gelöscht wird nichts. Die Seite "Übersicht" zeigt alle Boards: was in Arbeit ist, was
+hängt (Priorität Hoch oder Dringend und 14 Tage nicht bewegt, je Board einstellbar) und was in sieben Tagen fertig wurde.
+Jede Karte trägt ihren Stand in zwei Sätzen, Fertig und Fehlt; im Board steht er unter dem Titel. Für Apps:
+POST /boards/{id}/vorschlaege, POST /karten/{id}/vorschlag und POST /karten/{id}/stand.
+
 Zeiterfassung (Timer je Person; ein Helfer-Zugang je Karte, der in Spalten mit "Zeit läuft hier" von selbst läuft; Stundenzettel), Arbeitszeit (Zeitkonto, Urlaub, Team), Serien und Termine, Berichte
 (PDF, Tabelle, Markdown in der Kellerwolke) und KI an der Karte sind Module, die man je Board in seinen Einstellungen
 unter Module einschaltet (Knopf "Einstellungen" im Kopf des Boards; unter Einstellungen in der Seitenleiste steht je

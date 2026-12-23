@@ -30,7 +30,7 @@ export { boardAusKuerzel };
 const BOARD: Route[] = [
   {
     geraet: "rechner",
-    muster: /^\/board\/([a-z0-9]+)(?:\/(\d+|liste|kalender|zeitachse))?$/,
+    muster: /^\/board\/([a-z0-9]+)(?:\/(\d+|liste|kalender|zeitachse|vorschlaege))?$/,
     ansicht: (m) => {
       const b = boardAusKuerzel(m[1]);
       if (!b) return null;

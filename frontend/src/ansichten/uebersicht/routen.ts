@@ -5,9 +5,21 @@ import Archiv from "./Archiv.svelte";
 import Heute from "./Heute.svelte";
 import Hinweise from "./Hinweise.svelte";
 import Papierkorb from "./Papierkorb.svelte";
+import Uebersicht from "./Uebersicht.svelte";
+import Vorschlaege from "./Vorschlaege.svelte";
 
 export const ROUTEN: Route[] = [
   { geraet: "rechner", muster: /^\/heute$/, ansicht: () => ({ navi: "heute", komponente: Heute, werte: {} }) },
+  {
+    geraet: "rechner",
+    muster: /^\/uebersicht(?:\/(haengt|fertig))?$/,
+    ansicht: (m) => ({ navi: "uebersicht", komponente: Uebersicht, werte: { teil: m[1] ?? "" } }),
+  },
+  {
+    geraet: "rechner",
+    muster: /^\/vorschlaege(?:\/(spaeter|verworfen))?$/,
+    ansicht: (m) => ({ navi: "vorschlaege", komponente: Vorschlaege, werte: { teil: m[1] ?? "offen" } }),
+  },
   { geraet: "rechner", muster: /^\/hinweise$/, ansicht: () => ({ navi: "hinweise", komponente: Hinweise, werte: {} }) },
   {
     geraet: "rechner",

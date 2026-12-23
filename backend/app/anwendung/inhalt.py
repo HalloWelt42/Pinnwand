@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from ..modell import Board, Farbe, Karte, Kennung, Kommentar, Konto, Modell, Prioritaet, Punkt
+from ..modell import Board, Farbe, Karte, Kartenstand, Kennung, Kommentar, Konto, Modell, Prioritaet, Punkt
 from ..regeln.board import rueckweg, spalte_von, wieder_offen
 from ..regeln.tage import datum_text, ist_tag
 from . import hinweise
@@ -18,11 +18,15 @@ from . import zeiterfassung
 from .karten import einreihen, wechseln
 from .kartenbasis import (
     FELD_LAENGE, KOMMENTAR_LAENGE, KURZ_LAENGE, PUNKTE_HOECHSTENS, TEXT_LAENGE, TITEL_LAENGE, karte_lesen, speichern, vermerken,
+    vorschlag_annehmen,
 )
 from .rahmen import Abgelehnt, Antwort, Anwendung, Kontext
 
 #: so viele Bilder hat ein Kommentar höchstens (HELF-56)
 BILDER_JE_KOMMENTAR = 10
+
+#: so lang sind Fertig und Fehlt im Stand einer Karte höchstens (HELF-582): er wird im Vorbeigehen gelesen
+STAND_LAENGE = 300
 
 PRIORITAETEN = {"keine": "Keine", "niedrig": "Niedrig", "mittel": "Mittel", "hoch": "Hoch", "dringend": "Dringend"}
 SCHAETZUNG_HOECHSTENS = 100_000
@@ -196,11 +200,33 @@ class Inhalte:
             k.board_mit_recht(c.board, "karten.bearbeiten")
             if c.art == art:
                 return None
+            if c.art == "vorschlag":
+                vorschlag_annehmen(k, c)
             c.art = art
             vermerken(k, c, "hat sie zur Idee gemacht" if art == "idee" else "hat sie zur Arbeit gemacht")
             gebucht = zeiterfassung.timer_beenden(k, [c]) if art == "idee" else 0
             speichern(k, c)
             return f"{c.schluessel} ist jetzt {'eine Idee' if art == 'idee' else 'Arbeit'}" + zeiterfassung.gestoppt(gebucht)
+
+        return await self.a.aendern(konto, arbeit)
+
+    async def stand_schreiben(self, konto: Konto, karte_id: Kennung, fertig: str | None, fehlt: str | None) -> Antwort:
+        """Stand der Arbeit oben auf der Karte (HELF-582): was fertig ist und was fehlt, je ein kurzer Satz; beide leer
+        nimmt ihn weg. Wer ihn wann schrieb, steht dabei, die vorige Fassung im Verlauf."""
+        fertig, fehlt = (fertig or "").strip() or None, (fehlt or "").strip() or None
+
+        def arbeit(k: Kontext) -> str | None:
+            c = karte_lesen(k, karte_id)
+            k.board_mit_recht(c.board, "karten.bearbeiten")
+            if max(len(fertig or ""), len(fehlt or "")) > STAND_LAENGE:
+                raise Abgelehnt(f"Fertig und Fehlt haben je höchstens {STAND_LAENGE} Zeichen; mehr gehört in einen Kommentar")
+            alt = c.stand
+            if (fertig, fehlt) == ((alt.fertig, alt.fehlt) if alt else (None, None)):
+                return None
+            c.stand = Kartenstand(fertig=fertig, fehlt=fehlt, von=konto.id, zeit=k.jetzt) if fertig or fehlt else None
+            vermerken(k, c, "hat den Stand geschrieben" if c.stand else "hat den Stand entfernt", vorher=_standtext(alt))
+            speichern(k, c)
+            return f"{c.schluessel}: Stand {'gespeichert' if c.stand else 'entfernt'}"
 
         return await self.a.aendern(konto, arbeit)
 
@@ -324,6 +350,13 @@ def _zurueck_wenn_offen(k: Kontext, b: Board, alt: Karte, c: Karte) -> str:
     gebucht = wechseln(k, c, ziel, b, False)
     hinweise.verschoben(k, b, c, ziel)
     return f"; Checkliste wieder offen, zurück nach {ziel.name}" + zeiterfassung.gestoppt(gebucht)
+
+
+def _standtext(s: Kartenstand | None) -> str | None:
+    """Ein Stand als Text für den Verlauf."""
+    if s is None:
+        return None
+    return "\n".join(f"{name}: {text}" for name, text in (("Fertig", s.fertig), ("Fehlt", s.fehlt)) if text)
 
 
 def _roh(w: Any) -> Any:

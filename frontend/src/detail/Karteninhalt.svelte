@@ -32,6 +32,8 @@
   import Anhaenge from "./Anhaenge.svelte";
   import { commitsDer, commitsImBoard, vorschlaegeDer } from "../daten/anwendung/commits.svelte";
   import Checkliste from "./Checkliste.svelte";
+  import Kartenvorschlag from "./Kartenvorschlag.svelte";
+  import Standfeld from "./Standfeld.svelte";
   import Textfeld from "./Textfeld.svelte";
   import Transkripte from "./Transkripte.svelte";
   import Umziehen from "./Umziehen.svelte";
@@ -50,6 +52,8 @@
   const erstellt = $derived(k.angelegtVon);
   const schreiben = $derived(darf(board, "karten.bearbeiten"));
   let zuweisen = $state("");
+  /** Titel beim Tippen (nur für die Höhe des Felds) */
+  let titelEntwurf = $state<string | null>(null);
 
   /** Mitglieder des Boards als Kandidaten fürs Zuweisen */
   const mitglieder = $derived(mitKonto(board).map((m) => ({ kennung: konto(m.konto).kellerwolke, name: konto(m.konto).name, konto: m.konto })));
@@ -66,15 +70,15 @@
   }
 
   /** kurzes Feld (Titel, Blockiert, eigene Felder) beim Verlassen: nur Geändertes speichern */
-  function feldText(e: Event & { currentTarget: HTMLInputElement }): string {
-    return e.currentTarget.value.trim();
+  function feldText(e: Event & { currentTarget: HTMLInputElement | HTMLTextAreaElement }): string {
+    return e.currentTarget.value.replace(/\s+/g, " ").trim();
   }
 
-  function enterVerlaesst(e: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
+  function enterVerlaesst(e: KeyboardEvent & { currentTarget: HTMLInputElement | HTMLTextAreaElement }): void {
     if (enter(e)) verlassen(e.currentTarget);
   }
 
-  function titelAendern(e: Event & { currentTarget: HTMLInputElement }): void {
+  function titelAendern(e: Event & { currentTarget: HTMLTextAreaElement }): void {
     const t = feldText(e);
     // ein leerer Titel wird abgewiesen (die alte App speicherte ihn)
     if (!t) { e.currentTarget.value = k.titel; return; }
@@ -164,12 +168,16 @@
 
 <div class="pw-detail-kopf">
   <Kennungsknopf wert={k.schluessel} klasse="pw-detail-schluessel" />
+  {#if k.art === "vorschlag"}
+    <span class="zustand"><i class="fa-solid fa-lightbulb"></i>Vorschlag</span>
+  {:else}
   <span class="zustand" data-farbe={spalte.farbe}><span class="pw-farbpunkt"></span>{spalte.name}</span>
   <span class="pw-umschalter" title={board.module.zeiterfassung ? "Arbeit hat Zeiterfassung, eine Idee nicht; Umschalten hält laufende Timer an und bucht"
                                                                 : "Arbeit oder Idee; nur Arbeit lässt sich mit anderen Karten verknüpfen"}>
     <button class:an={k.art === "arbeit"} disabled={!schreiben} onclick={() => artSetzen(k.id, "arbeit")}><i class="fa-solid fa-briefcase"></i>Arbeit</button>
     <button class="idee" class:an={k.art === "idee"} disabled={!schreiben} onclick={() => artSetzen(k.id, "idee")}><i class="fa-solid fa-lightbulb"></i>Idee</button>
   </span>
+  {/if}
   <span class="rechts">
     {#if ki}
       <button class="knopf ohne symbol klein" title="Zusammenfassen: Vorschlag aus Beschreibung, Notizen, Checkliste und Kommentaren"
@@ -212,7 +220,12 @@
     </div>
   {/if}
   <Kennungsknopf wert={gesamtnummer(k.nummer)} klasse="pw-gesamtnummer" />
-  <input name="titel" class="pw-detail-titel" value={k.titel} disabled={!schreiben} aria-label="Titel" use:verwerfbar onchange={titelAendern} onkeydown={enterVerlaesst} />
+  <!-- der Titel steht ganz da, umbrochen (HELF-582): die Kopie darunter gibt dem Feld seine Höhe -->
+  <div class="pw-detail-titelfeld"><textarea name="titel" class="pw-detail-titel" rows="1" value={k.titel} disabled={!schreiben} aria-label="Titel" use:verwerfbar
+      oninput={(e) => (titelEntwurf = e.currentTarget.value)} onblur={() => (titelEntwurf = null)} onchange={titelAendern} onkeydown={enterVerlaesst}></textarea>
+    <span class="pw-detail-titel" aria-hidden="true">{titelEntwurf ?? k.titel}</span></div>
+  {#if k.vorschlag || k.art === "vorschlag"}<Kartenvorschlag karte={k} {board} />{/if}
+  {#if k.art !== "vorschlag"}<Standfeld karte={k} {schreiben} />{/if}
 
   <Textfeld name="Beschreibung" text={k.beschreibung} leer="Keine Beschreibung." {schreiben} vorlesen={vorlesenDa(board) ? () => vorlesen(`beschreibung-${k.id}`, markdownText(k.beschreibung ?? ""), board.id) : undefined}
             liest={liest(`beschreibung-${k.id}`)} {optionen}
@@ -225,9 +238,11 @@
   <section class="pw-abschnitt">
     <div class="etikett">Angaben<Hilfepunkt thema="kartendetail" abschnitt="angaben" /></div>
     <div class="pw-felder">
+      {#if k.art !== "vorschlag"}
       <span class="name"><i class="fa-solid fa-table-columns"></i>Status</span>
       <span class="wert"><Stufenwahl wert={k.spalte} optionen={statusStufen(board.spalten)} beschriftung="Status" anzeige="gewaehlt"
                                      gesperrt={!darf(board, "karten.verschieben")} onwahl={(s) => verschieben(k.id, s)} /></span>
+      {/if}
       <span class="name"><i class="fa-solid fa-flag"></i>Priorität</span>
       <span class="wert"><Stufenwahl wert={k.prioritaet} optionen={prioritaetsStufen()} beschriftung="Priorität" anzeige="gewaehlt"
                                      gesperrt={!schreiben} onwahl={(p) => setzen({ prioritaet: p }, `Priorität ${prioritaet(p).name}`)} /></span>

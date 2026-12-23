@@ -5,7 +5,7 @@
 import { hole } from "appkern-oberflaeche";
 import { ZEITFENSTER_VORGABE } from "../anzeige";
 import type {
-  Board, Karte, KellerwolkeOrdner, KellerwolkePerson, Kennung, ModulKennung, Ordner, Prioritaet, Serie, Spalte, Spaltensortierung, Termin, Timer, Zeitfenster,
+  Board, Entscheidung, Karte, KellerwolkeOrdner, KellerwolkePerson, Kennung, ModulKennung, Ordner, Prioritaet, Serie, Spalte, Spaltensortierung, Termin, Timer, Zeitfenster,
 } from "../modell";
 import { abwesenheitAm, artName, fassungAm, istFreizeit, sollAm, urlaubstage, type TagSoll } from "../regeln/arbeitszeit";
 import { feiertag } from "../regeln/feiertage";
@@ -215,10 +215,28 @@ export function boardGruppen(): { ordner: Ordner | null; boards: Board[] }[] {
   return ohne.length ? [...gruppen, { ordner: null, boards: ohne }] : gruppen;
 }
 
-/** Offene Karten eines Boards (nicht in seiner Erledigt-Spalte), wie die Seitenleiste sie neben dem Namen zählt */
+/** Offene Karten eines Boards (nicht in seiner Erledigt-Spalte, ohne Vorschläge), wie die Seitenleiste sie zählt */
 export function offeneKarten(b: Board): number {
   const erledigt = new Set(b.spalten.filter((s) => s.erledigt).map((s) => s.id));
-  return stand.karten.filter((k) => k.board === b.id && !erledigt.has(k.spalte)).length;
+  return stand.karten.filter((k) => k.board === b.id && k.art !== "vorschlag" && !erledigt.has(k.spalte)).length;
+}
+
+/** Karten nach ihrem Board sortiert abgelegt, in einem Durchgang */
+export function jeBoard(karten: Karte[]): Map<Kennung, Karte[]> {
+  const je = new Map<Kennung, Karte[]>();
+  for (const k of karten) {
+    const liste = je.get(k.board);
+    if (liste) liste.push(k);
+    else je.set(k.board, [k]);
+  }
+  return je;
+}
+
+/** Vorschläge aus deinen Boards mit dieser Entscheidung (HELF-582): Wichtiges zuerst, dann die neuesten */
+export function vorschlaege(entscheidung: Entscheidung = "offen", boardId?: Kennung): Karte[] {
+  const meine = new Set(stand.boards.filter((b) => (boardId ? b.id === boardId : b.mitglieder.some((m) => m.konto === ICH))).map((b) => b.id));
+  return stand.karten.filter((k) => k.art === "vorschlag" && meine.has(k.board) && (k.vorschlag?.entscheidung ?? "offen") === entscheidung)
+    .sort((a, b) => RANG[a.prioritaet] - RANG[b.prioritaet] || b.erstelltAm.localeCompare(a.erstelltAm));
 }
 
 /** Deine Boards, deren Name oder Kürzel den Text enthält (ohne Rücksicht auf Groß- und Kleinschreibung), nach Name */
@@ -434,7 +452,7 @@ export function meinTag(kontoId = ICH): MeinTag {
       tag.amZug.push({ ...e, zug });
       continue;
     }
-    if (!e.karte.zustaendig.includes(kontoId)) continue;
+    if (e.karte.art === "vorschlag" || !e.karte.zustaendig.includes(kontoId)) continue;
     const t = e.karte.faellig ? tageZwischen(uhr.heute, e.karte.faellig) : null;
     if (t !== null && t < 0) tag.ueberfaellig.push(e);
     else if (t === 0) (e.karte.serie ? tag.serien : tag.heute).push(e);

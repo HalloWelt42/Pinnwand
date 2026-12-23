@@ -9,7 +9,7 @@
   import { untrack } from "svelte";
   import { dragHandleZone, type DndEvent } from "svelte-dnd-action";
   import { FARBEN } from "../anzeige";
-  import { darf, filterAktiv, kartenNummer, papierkorbVon } from "../daten/abfragen";
+  import { darf, filterAktiv, kartenNummer, papierkorbVon, vorschlaege } from "../daten/abfragen";
   import { spalteAnlegen, spaltenOrdnen } from "../daten/anwendung/boards.svelte";
   import { ICH } from "../daten/ich";
   import { board, karte, karteAusNummer, karteHolen, konto, mitKonto, ordnerVon, stand } from "../daten/stand.svelte";
@@ -74,7 +74,8 @@
 
   const darstellung = $derived<Record<string, "offen">>(detail ? { [detail]: "offen" } : {});
   const ANSICHTEN = [["board", "Board", "fa-table-columns"], ["liste", "Liste", "fa-table-list"], ["kalender", "Kalender", "fa-calendar-days"],
-    ["zeitachse", "Zeitachse", "fa-bars-progress"]] as const;
+    ["zeitachse", "Zeitachse", "fa-bars-progress"], ["vorschlaege", "Vorschläge", "fa-lightbulb"]] as const;
+  const offeneVorschlaege = $derived(vorschlaege("offen", b.id).length);
   const eigeneRolle = $derived(b.rollen.find((r) => r.id === b.mitglieder.find((m) => m.konto === ICH)?.rolle)?.name ?? "");
   const ordner = $derived(ordnerVon(b.id)?.name ?? "Ohne Ordner");
   const imPapierkorb = $derived(papierkorbVon(b.id).length);
@@ -120,7 +121,8 @@
       abschnitt={ansicht === "board" ? "kopf" : ansicht} titel="Hilfe zu dieser Ansicht" /></h1>
     <nav class="reiter" aria-label="Ansichten des Boards">
       {#each ANSICHTEN as [id, name, symbol] (id)}
-        <a class:aktiv={ansicht === id} href={boardPfad(b.kuerzel, id === "board" ? "" : id)}><i class="fa-solid {symbol}"></i>{name}</a>
+        <a class:aktiv={ansicht === id} href={boardPfad(b.kuerzel, id === "board" ? "" : id)}><i class="fa-solid {symbol}"></i>{name}
+          {#if id === "vorschlaege" && offeneVorschlaege}<span class="zaehler">{offeneVorschlaege}</span>{/if}</a>
       {/each}
     </nav>
     <div class="rechts">

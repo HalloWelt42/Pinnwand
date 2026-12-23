@@ -422,9 +422,9 @@ export function karteAusNummer(b: Board, nr: string): Karte | undefined {
   return stand.karten.find((k) => k.board === b.id && k.schluessel === `${b.kuerzel}-${nr}`);
 }
 
-/** Alle Karten einer Spalte in ihrer Reihenfolge (ohne Zeitfenster) */
+/** Alle Karten einer Spalte in ihrer Reihenfolge (ohne Zeitfenster); Vorschläge stehen nicht im Board (HELF-582) */
 export function kartenDerSpalte(spalte: string): Karte[] {
-  return stand.karten.filter((k) => k.spalte === spalte).sort((a, b) => a.reihe - b.reihe);
+  return stand.karten.filter((k) => k.spalte === spalte && k.art !== "vorschlag").sort((a, b) => a.reihe - b.reihe);
 }
 
 /** Konto einer Person, auch der Pinnwand selbst (Vorbuchung der Serien); eine unbekannte Kennung ergibt einen Platzhalter

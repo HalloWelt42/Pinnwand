@@ -281,3 +281,16 @@ async def test_datenbank_aus_dem_betrieb_wird_nachgezogen(tmp_path):
     assert not {"art", "geloest"} & {z["name"] for z in v.execute("PRAGMA table_info(commitbezuege)")}
     assert commitbezuege.zusammenlegen(v) == 2
     assert [z["commitkennung"] for z in v.execute("SELECT commitkennung FROM commitbezuege")] == [h]
+
+
+async def test_hash_anfang_nutzt_den_index(pw: Pinnwand):
+    """Commits nach dem Anfang ihres Hash (Vorschläge, Suche) kommen über den Index; ein LIKE las je Hash die ganze
+    Tabelle, der Lauf der Vorschläge brauchte im Betrieb Minuten (HELF-578)."""
+    from app.anwendung.commits import hash_beginnt
+    bedingung, werte = hash_beginnt("ABF")
+    db = pw.app.state.dienste.anwendung.v.db
+    plan = await db.transaktion(lambda v: " ".join(z["detail"] for z in v.execute(f"EXPLAIN QUERY PLAN SELECT * FROM commits WHERE {bedingung}", werte)))
+    assert "USING INDEX commits_hash" in plan
+    passt = await db.transaktion(lambda v: [h for h in ("abf", "abf0", "abff" * 10, "abe" + "f" * 37, "ac0", "ab")
+                                            if v.execute(f"SELECT 1 FROM (SELECT ? AS hash) WHERE {bedingung}", (h, *werte)).fetchone()])
+    assert passt == ["abf", "abf0", "abff" * 10]

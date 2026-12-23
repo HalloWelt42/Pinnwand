@@ -122,6 +122,13 @@ def ort_rang(c: Commit | dict) -> tuple[bool, int, str]:
     return d.get("verweis") is None, len(d.get("reponame") or ""), d.get("reponame") or ""
 
 
+def hash_beginnt(anfang: str) -> tuple[str, tuple[str, str]]:
+    """Bedingung und Werte für Commits, deren Hash so beginnt: als Bereich, damit der Index auf dem Hash greift. Ein LIKE
+    nutzt ihn nicht und las je Hash die ganze Tabelle, die Vorschläge brauchten so Minuten (HELF-578)."""
+    a = anfang.lower()
+    return "hash >= ? AND hash < ?", (a, a + "g")            # g folgt auf jede Hexziffer
+
+
 def je_hash(zeilen: list[dict]) -> dict[str, list[Commit]]:
     """Commits nach Hash, je Hash die Fundorte in der Reihenfolge von `ort_rang`; die Hashes in der Folge der Zeilen."""
     gruppen: dict[str, list[Commit]] = {}
@@ -234,7 +241,7 @@ class Commits:
                     continue
                 texte = " ".join([karte.beschreibung or "", *(c.text for c in karte.kommentare)])
                 for h in hashes_in(texte):
-                    treffer = k.s.alle("commits", "hash LIKE ?", (f"{h}%",), "zeit DESC")
+                    treffer = k.s.alle("commits", *hash_beginnt(h), "zeit DESC")
                     if len({z["hash"] for z in treffer}) == 1:           # nur eindeutige
                         for z in treffer:
                             vorschlagen(k, karte, Commit.model_validate(z), GRUND_HASH, je_karte)
@@ -331,7 +338,7 @@ class Commits:
             return []
         hash_anfang = woerter[0] if len(woerter) == 1 and re.fullmatch(r"[0-9a-f]{4,64}", woerter[0]) else None
         if hash_anfang:
-            zeilen = await self.a.v.alle("commits", "hash LIKE ?", (f"{hash_anfang}%",), "zeit DESC")
+            zeilen = await self.a.v.alle("commits", *hash_beginnt(hash_anfang), "zeit DESC")
         else:
             zeilen = await self.a.v.alle("commits", " AND ".join(["lower(daten) LIKE ?"] * len(woerter)),
                                          tuple(f"%{w}%" for w in woerter), "zeit DESC")

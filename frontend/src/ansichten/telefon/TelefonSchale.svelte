@@ -1,6 +1,6 @@
 <script lang="ts">
   // Schale der Telefonansicht, eigener Aufbau statt verkleinerter Rechnerschale: oben ein schmaler Kopf (Zurück, Titel,
-  // Hinweise mit Zahl), darunter auf Wunsch eine feste Leiste der Ansicht (Spalten eines Boards), der Inhalt mit eigenem
+  // Einstellungen auf den Hauptseiten, Hinweise mit Zahl), darunter auf Wunsch eine feste Leiste der Ansicht (Spalten eines Boards), der Inhalt mit eigenem
   // Rollfeld, dann fest unten Knöpfe der Ansicht, die eine Meldung mit Rückgängig (teile/Meldung), die Laufleiste des Timers
   // und die Fußleiste mit den Reitern (Zeit nur mit Zeiterfassung). Der sichere Rand hält oben die Statusleiste frei;
   // unten steht die Fußleiste ohne Abstand. Fehlt die Verbindung, sagt es ein Band unter dem Kopf.
@@ -62,6 +62,9 @@
       <h1>{#if kopierbar}<Kennungsknopf wert={titel} klasse="pw-tel-kennung" />{:else}{titel}{/if}</h1>
       {#if unter}<span class="unter">{unter}</span>{/if}
     </div>
+    {#if !zurueck}
+      <a class="pw-tel-knopf" href={telPfad("/einstellungen")} title="Einstellungen" aria-label="Einstellungen"><i class="fa-solid fa-gear"></i></a>
+    {/if}
     {#if glocke}
       <a class="pw-tel-knopf pw-tel-glocke" href={telPfad("/hinweise")} title="Hinweise: zugewiesen, fällig, erwähnt, kommentiert, verschoben"
          aria-label="Hinweise, {neu} neu"><i class="fa-solid fa-bell"></i>

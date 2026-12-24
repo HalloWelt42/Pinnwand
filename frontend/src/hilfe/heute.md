@@ -33,7 +33,7 @@ mit Person, Karte, Board und seit wann. Der Abschnitt steht nur da, wenn eine so
   nennt sie bei jeder Anfrage; arbeitet eine andere Sitzung an derselben Karte weiter, übernimmt sie die Uhr.
 - Rechts steht, wie lange die Uhr schon läuft.
 - Eine Uhr heißt **verwaist**, wenn ihre Sitzung beendet ist: archiviert, nicht mehr vorhanden oder länger still als die
-  Frist aus den Einstellungen (**Sitzung gilt als beendet nach**, Gruppe Zeiterfassung, drei Stunden vorgegeben). Den
+  Frist aus den Einstellungen (**Helfer-Uhr verwaist nach** unter Betrieb, drei Stunden vorgegeben). Den
   Zustand meldet der Helfer selbst bei jedem Aufruf. Bei einer Uhr ohne Sitzung zählt die letzte Spur an der Karte
   (Kommentar oder Verlauf). Verwaiste Uhren stehen zuerst und sind getönt.
 - Bei einer verwaisten Uhr steht der Knopf **Bis 10:25 buchen** mit der Uhrzeit der letzten Aktivität der Sitzung. Ein
@@ -54,8 +54,8 @@ wenn etwas wartet. Eine Karte steht hier aus einem von zwei Gründen:
 - Das Neueste steht oben, das Älteste unten; daneben steht, seit wann die Karte wartet.
 - Warten beide Arten, wählst du oben zwischen **Alle**, **Fragen** und **Prüfen**.
 - Eine Karte unter Am Zug steht in keinem anderen Abschnitt, auch wenn sie fällig ist.
-- Welche Spalte auf Prüfung wartet, stellt jedes Board ein: in seinen Einstellungen, Reiter **Spalten**, Schalter
-  **Wartet auf Prüfung**. Vorgegeben ist er aus.
+- Welche Spalte auf Prüfung wartet, stellt jedes Board ein: in seinen Einstellungen unter **Spalten**, mit der
+  Aufgabe **Prüfung**.
 
 ## Die Abschnitte {#abschnitte}
 | Abschnitt | Was darin steht |
@@ -78,8 +78,8 @@ Dazu gelten diese Regeln:
   wie viele es insgesamt sind, steht neben dem Namen des Abschnitts. Fälliges und Am Zug stehen immer vollständig da.
 - Eine Karte mit einem Fälligkeitstag, der mehr als sieben Tage entfernt ist, erscheint erst, wenn sie in die Woche
   rückt, es sei denn, sie ist liegengeblieben oder blockiert.
-- Ab wann eine Karte liegt, stellt jedes Board selbst ein: in seinen Einstellungen, Reiter **Allgemein**, unter
-  **Alterung der Karten** bei **Gefahr ab** (Tage seit dem letzten Spaltenwechsel). Steht dort 0, gilt keine Karte des
+- Ab wann eine Karte liegt, stellt jedes Board selbst ein: in seinen Einstellungen, **Allgemein**, unter
+  **Liegende Karten** bei **Sanduhr rot ab** (Tage seit dem letzten Spaltenwechsel). Steht dort 0, gilt keine Karte des
   Boards als liegengeblieben.
 
 ## Eine Karte in Heute {#zeile}

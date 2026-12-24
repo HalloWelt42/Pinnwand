@@ -75,18 +75,18 @@ nicht mehr, hat der Hinweis kein Ziel und steht nur noch zum Lesen da.
   Hinweises, den du öffnest.
 
 ## Einstellen, was wohin kommt {#einstellen}
-Welche Hinweise du bekommst, stellst du unter **Einstellungen**, Reiter **Hinweise** ein. Auf der Seite Hinweise führt
+Welche Hinweise du bekommst, stellst du unter **Einstellungen**, **Hinweise** ein, am Telefon hinter dem Zahnrad. Auf der Seite Hinweise führt
 der Knopf **Einstellen** direkt dorthin.
 
-Unter **Welche Hinweise wohin** steht eine Tabelle: je Art eine Zeile, je Weg eine Spalte mit einem Schalter.
+Je Art steht eine Zeile da, je Weg eine Spalte mit einem Schalter.
 
-- **In der Pinnwand**: Glocke und Seite Hinweise.
-- **Push aufs Telefon**: Mitteilung auf deinen Telefonen, die Mitteilungen erlauben.
+- **Pinnwand**: Glocke und Seite Hinweise.
+- **Telefon**: Mitteilung auf deinen Telefonen, die Mitteilungen erlauben.
 
-Ein Klick auf einen Schalter wechselt zwischen **an** und **aus**; die Meldung bietet **Rückgängig** an. Die Wahl gilt
+Ein Klick auf einen Schalter gilt sofort; die Meldung bietet **Rückgängig** an. Die Wahl gilt
 für dein Konto, auf allen Geräten. Solange du nichts geschaltet hast, gilt:
 
-| Art | In der Pinnwand | Push aufs Telefon |
+| Art | Pinnwand | Telefon |
 |---|---|---|
 | Zugewiesen | an | an |
 | Fällig | an | an |
@@ -95,35 +95,34 @@ für dein Konto, auf allen Geräten. Solange du nichts geschaltet hast, gilt:
 | Kommentar | an | aus |
 | Verschoben | an | aus |
 
-Wichtig: eine Mitteilung entsteht aus einem Hinweis. Schaltest du eine Art **In der Pinnwand** aus, kommt sie auch
+Wichtig: eine Mitteilung entsteht aus einem Hinweis. Schaltest du eine Art unter **Pinnwand** aus, kommt sie auch
 nicht mehr aufs Telefon.
 
 ## Mitteilungen aufs Telefon {#push}
-Damit Hinweise als Mitteilung aufs Telefon kommen, richtest du das Telefon einmal ein. Die Schritte stehen auch unter
-**Einstellungen**, Reiter **Hinweise**, oben unter **Push aufs Telefon einrichten**.
+Damit Hinweise als Mitteilung aufs Telefon kommen, richtest du das Telefon einmal ein.
 
 1. Öffne die Pinnwand im Browser des Telefons und lege sie auf den Home-Bildschirm (siehe
    [Als App auf den Home-Bildschirm](hilfe:telefon/app)). Öffne sie danach von dort.
 2. Tippe oben rechts auf die Glocke. Oben auf der Seite Hinweise steht "Auf diesem Gerät kommen Hinweise noch nicht
    als Mitteilung an." Tippe auf **Mitteilungen erlauben** und bestätige die Frage des Telefons.
-3. Am Rechner steht das Telefon jetzt unter **Einstellungen**, Reiter **Hinweise**. Klicke auf
-   **Testmitteilung senden**. Die Meldung sagt, an wie viele Geräte sie ging, oder "Kein Gerät hat die
+3. Am Rechner steht das Telefon jetzt unter **Einstellungen**, **Hinweise**, **Telefone**. Klicke auf
+   **Testmitteilung**. Die Meldung sagt, an wie viele Geräte sie ging, oder "Kein Gerät hat die
    Testmitteilung angenommen".
 
 Eine Mitteilung trägt die Art und das Board als Titel und den Text des Hinweises. Ein Tippen darauf öffnet die
 Pinnwand an der Karte, ohne Karte auf der Seite Hinweise. Mitteilungen gehen an alle deine Geräte, die sie erlauben,
-für die Arten, die du für **Push aufs Telefon** eingeschaltet hast. In der Pinnwand bleibt der Hinweis in jedem Fall
+für die Arten, die du unter **Telefon** eingeschaltet hast. In der Pinnwand bleibt der Hinweis in jedem Fall
 stehen.
 
 ## Geräte verwalten {#geraete}
-Unter **Einstellungen**, Reiter **Hinweise**, stehen alle deine Geräte mit Mitteilungen, je mit Namen, wann es
-eingerichtet wurde und wann es zuletzt erreicht wurde.
+Unter **Einstellungen**, **Hinweise**, **Telefone** stehen alle deine Geräte mit Mitteilungen, je mit Namen und wann es
+zuletzt erreicht wurde.
 
+- **Dieses Gerät** schaltet Mitteilungen für das Gerät ein oder aus, an dem du gerade sitzt. Am Telefon steht der Schalter
+  unter **Dieses Telefon**.
 - Das X hinter einem Gerät nimmt es heraus; danach bekommt es keine Mitteilungen mehr.
-- **Testmitteilung senden** geht an alle deine Geräte mit Mitteilungen. Ohne eingerichtetes Gerät ist der Knopf
+- **Testmitteilung** geht an alle deine Geräte mit Mitteilungen. Ohne eingerichtetes Gerät ist der Knopf
   gesperrt; bis dahin kommen Hinweise nur in der Pinnwand.
-- Darunter steht, wie es mit dem Gerät aussieht, an dem du gerade sitzt. Bekommt es Mitteilungen, steht dort "Dieses
-  Gerät bekommt Mitteilungen." mit dem Knopf **Ausschalten**; sonst **Mitteilungen erlauben**.
 
 Lassen sich auf einem Gerät keine Mitteilungen erlauben, nennt die Pinnwand den Grund:
 

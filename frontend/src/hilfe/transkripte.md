@@ -8,7 +8,7 @@ Ein Transkript ist die schriftliche Mitschrift einer Aufnahme, etwa einer Bespre
 
 ## Was du brauchst {#voraussetzungen}
 - Das Modul **Transkripte** ist im Board an (siehe [Module einschalten](hilfe:module/einschalten)).
-- Die Transkription ist mit der Pinnwand verbunden. Fehlt die Verbindung, gibt es den Abschnitt **Transkripte** nicht; warum, sagt der Reiter **Module** (siehe [Wenn eine Verbindung fehlt](hilfe:module/verbindung-fehlt)).
+- Die Transkription ist mit der Pinnwand verbunden. Fehlt die Verbindung, gibt es den Abschnitt **Transkripte** nicht; warum, steht in den Einstellungen des Boards unter **Module** (siehe [Wenn eine Verbindung fehlt](hilfe:module/verbindung-fehlt)).
 - Zum Suchen, Verknüpfen, Lösen und für Notizen brauchst du im Board das Recht **Karten bearbeiten**, für die Spracheingabe das Recht **Karten anlegen**.
 - Die Pinnwand fragt die Transkription in deinem Namen. Suchen, abspielen und sprechen kannst du also nur, wenn dein Konto die Transkription selbst nutzen darf.
 

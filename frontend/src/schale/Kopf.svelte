@@ -85,5 +85,5 @@
   <a class="knopf symbol pw-glocke" href="/hinweise" aria-label="Hinweise"
      title={zahl ? `Hinweise: ${zahl} ungelesen; dort oben bestätigt "Alle gelesen" alle auf einmal` : "Hinweise"}><i class="fa-solid fa-bell"></i>
     {#if zahl}<span class="zaehler pille gefahr">{zahl}</span>{/if}</a>
-  <a class="knopf ohne" href="/einstellungen/konto" title="{konto(ICH).name}, angemeldet mit dem Kellerwolke-Konto"><Person id={ICH} /></a>
+  <a class="knopf ohne" href="/einstellungen/allgemein" title="{konto(ICH).name}, angemeldet mit dem Kellerwolke-Konto"><Person id={ICH} /></a>
 </div>

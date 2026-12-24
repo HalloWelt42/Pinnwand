@@ -1,36 +1,61 @@
-// Was nur die Ansichten der Verwaltung brauchen: die Grundfelder als Erklärung und die Reiter mit ihren Adressen. Daten,
-// Namen und Regeln stehen in der gemeinsamen Schicht.
+// Themen der Einstellungen mit ihren Adressen (HELF-585). Jedes Ding hat genau einen Platz; frühere Adressen führen zu
+// dem Thema, in dem ihr Inhalt heute steht.
 
-/** Grundfelder jeder Karte (fest, nicht abschaltbar), als Erklärung bei den eigenen Feldern */
-export const GRUNDFELDER = ["Titel", "Beschreibung", "Notizen", "Arbeit oder Idee", "Zuständige", "Priorität", "Start", "Fällig",
-  "Labels", "Checkliste", "Kommentare", "Cover", "Blockiert"];
-
-/** Reiter der Board-Einstellungen, je mit eigener Adresse /board/<kürzel>/einstellungen/<reiter>; Module nur, wenn diese
- *  Fassung welche anbietet (boardReiter) */
-export const BOARD_REITER = [
-  { id: "allgemein", name: "Allgemein", symbol: "fa-sliders" },
-  { id: "module", name: "Module", symbol: "fa-puzzle-piece" },
-  { id: "spalten", name: "Spalten", symbol: "fa-grip-vertical" },
-  { id: "labels", name: "Labels", symbol: "fa-tags" },
-  { id: "felder", name: "Felder", symbol: "fa-rectangle-list" },
-  { id: "rollen", name: "Rollen und Rechte", symbol: "fa-user-shield" },
-  { id: "mitglieder", name: "Mitglieder", symbol: "fa-users" },
-] as const;
-
-/** Die Reiter, die es gibt: Module nur, wenn diese Fassung welche anbietet */
-export function boardReiter(moduleDa: readonly string[]) {
-  return BOARD_REITER.filter((r) => r.id !== "module" || moduleDa.length > 0);
+export interface Thema {
+  id: string;
+  name: string;
+  symbol: string;
 }
 
-/** Reiter der Einstellungen, je mit eigener Adresse /einstellungen/<reiter>: deine eigenen und unter "app" die der ganzen
- *  Pinnwand */
-export const PERSON_REITER = [
-  { id: "darstellung", name: "Darstellung", symbol: "fa-circle-half-stroke" },
-  { id: "hinweise", name: "Hinweise", symbol: "fa-bell" },
-  { id: "konto", name: "Konto", symbol: "fa-circle-user" },
-  { id: "ordner", name: "Ordner", symbol: "fa-folder" },
-  { id: "papierkorb", name: "Papierkorb", symbol: "fa-trash-can" },
-  { id: "app", name: "App und Verbindungen", symbol: "fa-plug" },
+export interface Themengruppe {
+  /** Überschrift der Gruppe in der Liste; leer: ohne */
+  name: string;
+  themen: readonly Thema[];
+}
+
+/** Einstellungen eines Boards: /board/<kürzel>/einstellungen/<thema> */
+const BOARD_THEMEN: readonly Thema[] = [
+  { id: "allgemein", name: "Allgemein", symbol: "fa-sliders" },
+  { id: "spalten", name: "Spalten", symbol: "fa-table-columns" },
+  { id: "karten", name: "Labels & Felder", symbol: "fa-tags" },
+  { id: "module", name: "Module", symbol: "fa-puzzle-piece" },
   { id: "personen", name: "Personen", symbol: "fa-users" },
-  { id: "gestaltung", name: "Gestaltung", symbol: "fa-palette" },
-] as const;
+];
+const BOARD_FRUEHER: Record<string, string> = { labels: "karten", felder: "karten", rollen: "personen", mitglieder: "personen" };
+
+/** Die Themen, die es gibt: Module nur, wenn diese Version welche anbietet */
+export function boardThemen(moduleDa: readonly string[]): readonly Thema[] {
+  return BOARD_THEMEN.filter((t) => t.id !== "module" || moduleDa.length > 0);
+}
+
+/** Thema zu einem Teil der Adresse, auch einem früheren; ohne Treffer keines */
+export function boardThema(teil: string, moduleDa: readonly string[]): Thema | undefined {
+  return boardThemen(moduleDa).find((t) => t.id === (BOARD_FRUEHER[teil] ?? teil));
+}
+
+/** Einstellungen: /einstellungen/<thema>, erst deine eigenen, dann die der ganzen Pinnwand */
+export const APP_THEMEN: readonly Themengruppe[] = [
+  { name: "Für dich", themen: [
+    { id: "allgemein", name: "Allgemein", symbol: "fa-sliders" },
+    { id: "hinweise", name: "Hinweise", symbol: "fa-bell" },
+  ] },
+  { name: "Pinnwand", themen: [
+    { id: "boards", name: "Boards", symbol: "fa-table-columns" },
+    { id: "personen", name: "Personen", symbol: "fa-users" },
+    { id: "verbindungen", name: "Verbindungen", symbol: "fa-plug" },
+    { id: "betrieb", name: "Betrieb", symbol: "fa-server" },
+  ] },
+];
+
+/** Seiten unter einem Thema, mit eigener Adresse */
+export const UNTERSEITEN: Record<string, { name: string; unter: string }> = {
+  ordner: { name: "Ordner", unter: "boards" },
+  papierkorb: { name: "Papierkorb", unter: "boards" },
+};
+const APP_FRUEHER: Record<string, string> = { darstellung: "allgemein", konto: "allgemein", gestaltung: "allgemein", app: "verbindungen" };
+
+/** Seite zu einem Teil der Adresse, auch einem früheren; ohne Treffer keine */
+export function appSeite(teil: string): string | undefined {
+  const id = APP_FRUEHER[teil] ?? teil;
+  return id in UNTERSEITEN || APP_THEMEN.some((g) => g.themen.some((t) => t.id === id)) ? id : undefined;
+}

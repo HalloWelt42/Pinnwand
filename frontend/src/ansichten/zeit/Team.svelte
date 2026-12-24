@@ -122,7 +122,7 @@
     <div class="hinweis warnung pw-arbeitszeit-recht"><i class="fa-solid fa-user-lock"></i>
       <div><b>Nur deine Zeile.</b> In {b.name} hast du die Rolle {rolleName}; ihr fehlt das Recht "Abwesenheiten sehen". Besitzer des Boards
         vergeben es unter Rollen und Rechte.</div>
-      <span class="rechts"><a class="knopf klein" href={boardPfad(b.kuerzel, "einstellungen/rollen")}>Rollen ansehen</a></span>
+      <span class="rechts"><a class="knopf klein" href={boardPfad(b.kuerzel, "einstellungen/personen")}>Rollen ansehen</a></span>
     </div>
   {/if}
   {#if fehler}

@@ -4,6 +4,8 @@ import type { Route } from "../../routen";
 import { modulIrgendwo } from "../../daten/abfragen";
 import { boardAusKuerzel, karteAusNummer } from "../../daten/stand.svelte";
 import Boards from "./Boards.svelte";
+import Einstellungen from "./Einstellungen.svelte";
+import EinstellungenHinweise from "./EinstellungenHinweise.svelte";
 import Erfassen from "./Erfassen.svelte";
 import Heute from "./Heute.svelte";
 import Hinweise from "./Hinweise.svelte";
@@ -64,4 +66,7 @@ export const ROUTEN: Route[] = [
   },
   { geraet: "telefon", muster: /^\/erfassen$/, ansicht: () => ({ navi: "erfassen", komponente: Erfassen, werte: {} }) },
   { geraet: "telefon", muster: /^\/hinweise$/, ansicht: () => ({ navi: "hinweise", komponente: Hinweise, werte: {} }) },
+  // Themen, die es nur am Rechner gibt, führen zur Übersicht der Einstellungen
+  { geraet: "telefon", muster: /^\/einstellungen\/hinweise$/, ansicht: () => ({ navi: "einstellungen", komponente: EinstellungenHinweise, werte: {} }) },
+  { geraet: "telefon", muster: /^\/einstellungen(?:\/[a-z]+)?$/, ansicht: () => ({ navi: "einstellungen", komponente: Einstellungen, werte: {} }) },
 ];

@@ -11,7 +11,7 @@ Mit dem Modul KI an der Karte liest eine KI (künstliche Intelligenz: ein Progra
 - Die Leitstelle ist mit der Pinnwand verbunden. Die Leitstelle ist der Dienst, über den die Pinnwand eine KI fragt: Sie nimmt die Anfrage an und lässt ein Sprachmodell rechnen, das ist die eigentliche KI. Welches Modell rechnet, ist für die ganze Pinnwand eingestellt; ohne feste Wahl entscheidet die Leitstelle.
 - Für die meisten Vorschläge brauchst du ein Recht im Board, siehe die Tabelle unten.
 
-Fehlt die Leitstelle, erscheinen keine Zauberstab-Knöpfe. Warum, sagt der Reiter **Module** in den Einstellungen des Boards (siehe [Wenn eine Verbindung fehlt](hilfe:module/verbindung-fehlt)).
+Fehlt die Leitstelle, erscheinen keine Zauberstab-Knöpfe. Warum, steht unter **Module** in den Einstellungen des Boards (siehe [Wenn eine Verbindung fehlt](hilfe:module/verbindung-fehlt)).
 
 | Vorschlag | Wo du ihn findest | Wer ihn holen kann |
 |---|---|---|

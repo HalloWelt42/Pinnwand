@@ -1,0 +1,218 @@
+/* Einstellungen, die eigenen, die der Pinnwand und die eines Boards (HELF-585); Bausteine in
+   ansichten/verwaltung/teile. Keine Kästen, keine Linien: Abstand und Schrift gliedern, eine Fläche bekommt nur, was
+   aufgeklappt oder gewählt ist. Namen und Bedienelemente stehen auf jeder Seite in derselben Flucht. */
+
+/* ═══ Rahmen: Themen links, das gewählte rechts ═══════════════════════════════════════════════════════════════ */
+
+.pw-e {
+  flex: 1; min-height: 0; min-width: 0; container: einstellungen / inline-size;
+  /* Zeilen und Klappen ragen um so viel über die Flucht hinaus, damit ihre Fläche den Text nicht berührt */
+  --e-ueber: 10px;
+  --e-name: 236px;
+  --e-feld: 260px;
+  --e-hoehe: 34px;
+  --e-flaeche: var(--karte-2);
+}
+:root[data-theme="hell"] .pw-e { --e-flaeche: color-mix(in srgb, var(--text) 9%, transparent); }
+.pw-e-raster { display: grid; grid-template-columns: calc(var(--seitentitel) * 7.3) minmax(0, 1fr); gap: 0 calc(56px - var(--e-ueber)); height: 100%; min-height: 0; padding: 22px 0 0 var(--a5); }
+
+.pw-e-themen { min-width: 0; overflow-y: auto; padding-bottom: var(--a5); }
+.pw-e-themen h1 { display: flex; align-items: center; gap: var(--a2); margin: 0 0 18px; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+.pw-e-themen .gruppe + .gruppe { margin-top: 18px; }
+.pw-e-themen .gruppe > .name { display: block; margin-bottom: 4px; padding-left: 10px; font-size: var(--marke); font-weight: 600; color: var(--text-3); }
+.pw-e-themen a { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: var(--r2);
+                 color: var(--text-2); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.pw-e-themen a i { width: 18px; text-align: center; font-size: 14px; flex: none; }
+.pw-e-themen a:hover { background: var(--karte); }
+.pw-e-themen a.aktiv { background: var(--wahl); color: var(--akzent); }
+
+.pw-e-seite { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.pw-e-kopf { display: flex; align-items: center; gap: var(--a2) var(--a3); flex-wrap: wrap; max-width: 820px; min-height: 36px; margin: 0 var(--e-ueber) 8px; }
+.pw-e-kopf > .knopf.symbol:first-child { margin-left: calc(-1 * var(--e-ueber)); }
+.pw-e-kopf h2 { display: flex; align-items: center; gap: var(--a2); margin: 0; font: 700 var(--titel)/1.3 var(--schrift-zahl); }
+.pw-e-kopf .rechts { display: flex; flex-wrap: wrap; gap: var(--a2); margin-left: auto; }
+.pw-e-seite > .rollfeld { --rollfeld-oben: 0px; padding: 0 0 var(--a6); }
+.pw-e-inhalt { max-width: 820px; margin: 0 var(--e-ueber); min-width: 0; }
+.pw-e-inhalt section + section, .pw-e-innen.frei + section { margin-top: 30px; }
+.pw-e-inhalt h3 { display: flex; align-items: center; gap: var(--a3); margin: 0 0 6px; min-height: 26px; font-size: var(--gross); font-weight: 700; color: var(--text); }
+.pw-e-inhalt .zusatz { font-size: var(--klein); font-weight: 500; color: var(--text-3); }
+.pw-e-inhalt .warnung { color: var(--warn); }
+.pw-e-inhalt .leise { margin: var(--a3) 0; color: var(--text-3); }
+.pw-e-fehler { margin: 0; font-size: var(--klein); color: var(--gefahr); }
+fieldset.pw-e-sperre { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }
+/* ohne das Recht bleibt alles lesbar, aber was nur zum Ändern da ist, steht nicht da */
+fieldset.pw-e-sperre:disabled :is(.pw-e-neu, .pw-e-abschluss, .pw-e-knoepfe, .pw-e-chips button) { display: none; }
+fieldset.pw-e-sperre:disabled .pw-e-reihe > :is(.pw-e-griff, button.symbol) { visibility: hidden; }   /* die Spalten der Zeile bleiben */
+
+/* ═══ Bedienelemente: eigene Fläche statt Rand ═════════════════════════════════════════════════════════════════ */
+
+.pw-e .pw-e-inhalt .eingabe { width: var(--e-feld); max-width: 100%; height: var(--e-hoehe); border-color: transparent; background-color: var(--e-flaeche);
+                        text-align: left; font-family: var(--schrift); }
+.pw-e .pw-e-inhalt .eingabe.kurz { width: 76px; }
+.pw-e .pw-e-inhalt .eingabe.mittel { width: 156px; }
+.pw-e .pw-e-inhalt .eingabe:focus { border-color: transparent; background-color: var(--fokus-flaeche); }
+.pw-e .pw-e-inhalt .stufen { border-color: transparent; background: var(--e-flaeche); }
+.pw-e-inhalt .stufen button + button { box-shadow: none; }
+.pw-e-inhalt .stufen button { height: var(--e-hoehe); }
+.pw-e-inhalt .stufen.stufenwahl:has(span) button { min-width: 88px; }
+.pw-e-inhalt .chip { background: var(--e-flaeche); }
+:root[data-theme="hell"] .pw-e :is(.knopf:not(.ohne, .haupt, .gefahr-voll)) { background: var(--e-flaeche); }
+.pw-e-inhalt .pw-farbwahl-palette { display: flex; flex-wrap: wrap; gap: 9px; }
+.pw-e-inhalt .pw-farbwahl-palette button { width: 22px; height: 22px; }
+.pw-e-inhalt .pw-farbwahl-palette button i { width: auto; height: auto; background: none; color: var(--hg); font-size: 11px; }
+.pw-e .pw-e-suche.suche { width: 240px; max-width: 100%; height: 40px; flex: none; margin-bottom: 6px; border-color: transparent; background: var(--e-flaeche); }
+.pw-e-chips { display: flex; flex-wrap: wrap; gap: var(--a2); min-width: 0; padding: 5px 0; }
+.pw-e-chips .chip .knopf.symbol { width: 26px; height: 26px; margin-right: -8px; }
+
+/* Auswahllisten: ein Pfeil in der Schrift der Seite statt des Zeichens des Systems; ebenso die Auswahl des Appkerns */
+.pw-e .pw-e-inhalt select.eingabe { appearance: none; padding-right: 32px; background-repeat: no-repeat; background-position: right 11px center; background-size: 11px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%238c867b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.pw-e .pw-e-app .auswahl { width: var(--e-feld); }
+.pw-e .pw-e-app .auswahl-knopf { width: 100%; height: var(--e-hoehe); justify-content: space-between; border-color: transparent; background: var(--e-flaeche); font-size: inherit; }
+
+/* Zahl mit Minus und Plus: ein Feld, die Einheit dahinter; dieselbe Gestalt für die Zahlen des Appkerns */
+.pw-e-inhalt .pw-zahlfeld { justify-content: flex-start; gap: var(--a3); }
+.pw-e-inhalt .pw-zahlfeld .reihe, .pw-e-app .einstellung-zahl { display: inline-flex; align-items: center; }
+.pw-e-inhalt .pw-zahlfeld .reihe { background: var(--e-flaeche); border-radius: var(--r2); height: var(--e-hoehe); }
+.pw-e-inhalt .pw-zahlfeld .reihe button { width: 32px; height: 100%; border: 0; background: none; color: var(--text-2); cursor: pointer; border-radius: var(--r2); }
+.pw-e-inhalt .pw-zahlfeld .reihe button:hover:not(:disabled) { color: var(--text); background: var(--karte-3); }
+.pw-e-inhalt .pw-zahlfeld .reihe button:disabled { opacity: 0.35; cursor: default; }
+.pw-e .pw-e-inhalt .pw-zahlfeld .reihe .eingabe { width: 46px; padding: 0; text-align: center; background: none; font-family: var(--schrift-zahl); font-weight: 600; }
+.pw-e-inhalt .pw-zahlfeld .einheit { min-width: 0; }
+
+/* ═══ Zeile: Name links, Bedienelement rechts ══════════════════════════════════════════════════════════════════ */
+
+.pw-e-zeile, .pw-e-app .einstellung { display: grid; grid-template-columns: var(--e-name) minmax(0, 1fr); gap: 0 var(--a5); align-items: center; min-height: 48px; padding: 0; border: 0; }
+.pw-e-zeile > .name, .pw-e-app .einstellung .name { color: var(--text); font-weight: 500; min-width: 0; }
+.pw-e-zeile > .name.mit-punkt { display: flex; align-items: center; gap: 10px; text-decoration: none; overflow-wrap: anywhere; }
+.pw-e-zeile > .wert, .pw-e-app .einstellung .wert { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 6px var(--a3); min-width: 0; padding: 4px 0; color: var(--text-2); }
+.pw-e-app .einstellung .erklaerung:empty { display: none; }
+.pw-e-app .einstellung .erklaerung { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* Zusatz des Servers, etwa ein Pfad: eine Zeile */
+.pw-e-innen .erklaerung { display: none; }   /* den Stand der Verbindung sagt die Lampe der Zeile */
+.pw-e-app .einstellung .wert .eingabe:is(.einstellung-text, select) { width: var(--e-feld); }
+.pw-e-app .einstellung-reihe, .pw-e-app .einstellung-chips { justify-content: flex-start; }
+.pw-e-app .einstellung-reihe.untereinander { align-items: flex-start; }
+.pw-e-app .einstellung-geheim { height: var(--e-hoehe); padding: 0 var(--a3); border-radius: var(--r2); line-height: var(--e-hoehe); text-align: left; background: var(--e-flaeche); }
+.pw-e-app .einstellung-zahl { gap: 0; }
+.pw-e-app .einstellung-zahl .knopf { width: 32px; height: var(--e-hoehe); border: 0; border-radius: var(--r2) 0 0 var(--r2); background: var(--e-flaeche); }
+.pw-e-app .einstellung-zahl .knopf ~ .knopf { border-radius: 0 var(--r2) var(--r2) 0; }
+.pw-e-app .einstellung-zahl .zahl { min-width: 46px; height: var(--e-hoehe); line-height: var(--e-hoehe); font-weight: 600; background: var(--e-flaeche); }
+.pw-e-app .einstellung-zahl .einheit { margin-left: var(--a3); }
+.pw-e-abschluss { display: flex; flex-wrap: wrap; align-items: center; gap: var(--a2) var(--a3); margin-top: 34px; }
+.pw-e-knoepfe { display: flex; flex-wrap: wrap; gap: var(--a2); margin: 6px 0 0 calc(-1 * var(--a3)); }
+.pw-e-verweis { display: block; margin-top: var(--a2); padding: 0; border: 0; background: none; color: var(--text-3); font: inherit; cursor: pointer; }
+.pw-e-verweis:hover { color: var(--gefahr); }
+
+/* ═══ Listen: eine Zeile je Ding, Spalten in fester Breite ═════════════════════════════════════════════════════ */
+
+.pw-e-reihe { display: grid; align-items: center; min-height: 42px; gap: 0 var(--a4); position: relative; padding: 0 var(--e-ueber); margin: 0 calc(-1 * var(--e-ueber)); border-radius: var(--r2); }
+.pw-e-reihe:not(.spk):hover, .pw-e-klappe.offen > .pw-e-reihe { background: var(--karte); }
+.pw-e-reihe.spk { min-height: 26px; font-size: var(--marke); font-weight: 600; color: var(--text-3); }
+.pw-e-reihe > .name { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; color: var(--text); text-decoration: none; }
+.pw-e-reihe > .name > i, .pw-e-reihe > .name > .pw-e-griff { width: 18px; flex: none; text-align: center; color: var(--text-2); }
+.pw-e-reihe > .name > i.farbig { color: var(--f, var(--text-2)); }
+.pw-e-reihe .wort, .pw-e-reihe .neben { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pw-e-reihe .neben, .pw-e-reihe .verbindung { font-size: var(--klein); color: var(--text-2); }
+.pw-e-reihe .zahl { text-align: right; font-size: var(--klein); color: var(--text-2); }
+.pw-e-reihe.spk .zahl { font: inherit; color: inherit; }
+.pw-e .pw-e-inhalt .pw-e-reihe .eingabe { width: 100%; }
+.pw-e-reihe > .knopf.symbol, .pw-e-reihe > .schalter { justify-self: end; }
+.pw-e-reihe > .knopf.symbol { margin-right: -2px; }
+.pw-e-reihe .verbindung { display: flex; align-items: center; gap: 10px; }
+.pw-e-reihe .lampe { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--text-3); }
+.pw-e-reihe .lampe.gut { background: var(--gut); }
+.pw-e-reihe .lampe.gefahr { background: var(--gefahr); }
+.pw-e-reihe .tasten { display: flex; justify-content: flex-end; gap: var(--a1); }
+.pw-e-griff { color: var(--text-3); cursor: grab; text-align: center; }
+.pw-e-griff:hover { color: var(--text); }
+
+.pw-e-reihe.boards { grid-template-columns: minmax(0, 1fr) 70px 170px 32px; }
+.pw-e-reihe.ordner { grid-template-columns: 20px var(--e-feld) minmax(0, 1fr) 32px; }
+.pw-e-reihe.papierkorb { grid-template-columns: minmax(0, 1fr) 90px 200px auto; }
+.pw-e-reihe.person { grid-template-columns: minmax(0, 1fr) 190px 120px 32px; }
+.pw-e-reihe.mitglied { grid-template-columns: minmax(0, 1fr) 156px 100px 32px; }
+.pw-e-reihe.dienst { grid-template-columns: 190px 200px minmax(0, 1fr) 32px; }
+.pw-e-reihe.spalte { grid-template-columns: 20px minmax(0, 1fr) 130px 110px 150px 32px; }
+.pw-e-reihe.label { grid-template-columns: minmax(0, 1fr) 100px 32px; }
+.pw-e-reihe.modul { grid-template-columns: 210px minmax(0, 1fr) 52px; }
+
+/* Aufklappen: die ganze Zeile ist der Öffner, eigene Bedienelemente liegen darüber */
+.pw-e-klappe > .pw-e-reihe { cursor: pointer; }
+.pw-e-klappe .oeffner::after { content: ""; position: absolute; inset: 0; }
+.pw-e-klappe .pw-e-griff { position: relative; z-index: 1; }
+.pw-e-klappe.offen > .pw-e-reihe { border-radius: var(--r2) var(--r2) 0 0; }
+.pw-e-innen { --e-name: 162px; margin: 0 calc(-1 * var(--e-ueber)) 8px; padding: 2px var(--e-ueber) 12px 38px; background: var(--karte); border-radius: 0 0 var(--r2) var(--r2); }
+.pw-e-reihe.spalte + .pw-e-innen { padding-left: 46px; }
+.pw-e-innen .pw-e-zeile, .pw-e-innen .einstellung { min-height: 44px; }
+.pw-e-innen.frei { padding: 6px var(--e-ueber) 8px; border-radius: var(--r2); }
+.pw-e .pw-e-innen .stufen.stufenwahl:not(:has(span)) { display: grid; grid-template-columns: repeat(auto-fill, 34px); width: 100%; max-width: 434px; gap: 2px; background: none; overflow: visible; }
+.pw-e .pw-e-innen .stufen.stufenwahl:not(:has(span)) button { min-width: 0; padding: 0; border-radius: var(--r2); }
+
+.pw-e-neu { display: flex; flex-wrap: wrap; align-items: center; gap: var(--a2) var(--a3); min-height: 42px; margin-top: 8px; }
+.pw-e-neu .buendig { margin-left: calc(-1 * var(--a3)); }
+.pw-e-person { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.pw-e-person .pw-personenwahl { width: var(--e-feld); }
+.pw-e .pw-e-person .suche { height: var(--e-hoehe); border-color: transparent; background: var(--e-flaeche); }
+
+/* ═══ Letzte Entscheidung ══════════════════════════════════════════════════════════════════════════════════════ */
+
+.pw-e-frage { margin: 6px 0 10px; padding: var(--a3) var(--a4); border-radius: var(--r2); background: color-mix(in srgb, var(--gefahr) 12%, var(--karte)); }
+.pw-e-frage.ruhig { background: var(--karte); }
+.pw-e .pw-e-frage :is(.eingabe, .knopf:not(.ohne, .gefahr-voll)) { background-color: var(--e-flaeche); }
+.pw-e-frage .folgen { margin: 4px 0 var(--a3); color: var(--text-2); font-size: var(--klein); overflow-wrap: anywhere; }
+.pw-e-frage .folgen p { margin: var(--a2) 0 0; }
+.pw-e-frage .folgen .wahl { margin-top: var(--a2); }
+.pw-e-frage .knoepfe { display: flex; flex-wrap: wrap; gap: var(--a2); }
+.pw-e .pw-e-inhalt :is(.pw-endgueltig, .wahl label) { border-color: transparent; }
+.pw-e-inhalt > .pw-endgueltig, .pw-e-sperre > .pw-endgueltig { margin-top: var(--a4); }
+
+/* ═══ Rechte der Rollen ════════════════════════════════════════════════════════════════════════════════════════ */
+
+.pw-e-rollen { overflow-x: auto; margin: 0 calc(-1 * var(--e-ueber)); padding: 0 var(--e-ueber); }
+.pw-e-reihe.rechte { grid-template-columns: minmax(170px, 1fr) repeat(var(--rollen), 92px); gap: 0; min-width: calc(170px + var(--rollen) * 92px); }
+.pw-e-reihe.rechte .recht { color: var(--text); font-weight: 500; }
+.pw-e-rolle { min-height: 26px; padding: 0 6px; border: 0; background: none; border-radius: var(--r2); font: inherit; color: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; }
+.pw-e-rolle:hover { color: var(--text); background: var(--karte); }
+.pw-e-rolle.an { color: var(--akzent); }
+.pw-e-haken { height: 42px; border: 0; background: none; font-size: var(--klein); color: var(--text-3); cursor: pointer; }
+.pw-e-haken.an { color: var(--gut); }
+.pw-e-haken:disabled { cursor: default; }
+.pw-e-haken:hover:not(:disabled) { color: var(--text); }
+
+/* ═══ Leiste zum Speichern (nur, solange etwas offen ist) ══════════════════════════════════════════════════════ */
+
+.pw-e-speichern { display: flex; align-items: center; gap: var(--a3); max-width: 820px; margin: 0 var(--e-ueber) var(--a4); padding: var(--a2) var(--a4); border-radius: var(--r2); background: var(--karte-2); }
+.pw-e-speichern > span { flex: 1; min-width: 0; }
+
+/* ═══ Hinweise und Geräte, am Rechner und am Telefon ═══════════════════════════════════════════════════════════ */
+
+.pw-hinweiswege > div { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--wege), 130px); align-items: center; min-height: 42px; }
+.pw-hinweiswege > .wege { min-height: 26px; font-size: var(--marke); font-weight: 600; color: var(--text-3); }
+.pw-hinweiswege .weg { justify-self: center; display: inline-flex; }
+.pw-hinweiswege .name, .pw-mitteilungen .name { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; }
+.pw-hinweiswege .name i, .pw-mitteilungen .name i { width: 18px; flex: none; text-align: center; color: var(--text-2); }
+.pw-mitteilungen .geraet { display: flex; align-items: center; gap: var(--a3); min-height: 42px; }
+.pw-mitteilungen .geraet .name { flex: 1 0 auto; }
+.pw-mitteilungen .geraet .grund { font-size: var(--klein); color: var(--text-3); text-align: right; }
+.pw-mitteilungen .geraet .seit { font-size: var(--klein); color: var(--text-2); }
+.pw-mitteilungen > .knopf { margin-top: var(--a2); }
+
+/* ═══ Schmaler: erst die Abstände, dann die Themen nach oben ═══════════════════════════════════════════════════ */
+
+@container einstellungen (max-width: 1020px) {
+  .pw-e-raster { gap: 0 calc(32px - var(--e-ueber)); grid-template-columns: 172px minmax(0, 1fr); }
+  .pw-e-themen h1 { font-size: var(--titel); min-height: 36px; margin-bottom: 8px; }
+  .pw-e-inhalt, .pw-e-kopf, .pw-e-speichern { --e-name: 190px; margin-right: var(--a5); }
+  .pw-e-innen { --e-name: 150px; }
+  .pw-e-reihe.dienst { grid-template-columns: 150px 150px minmax(0, 1fr) 32px; }
+  .pw-e-reihe.spalte { grid-template-columns: 20px minmax(0, 1fr) 90px 80px 100px 32px; }
+  .pw-e-reihe.person { grid-template-columns: minmax(0, 1fr) 120px 90px 32px; }
+}
+@container einstellungen (max-width: 760px) {
+  .pw-e-raster { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 14px 0 0; }
+  .pw-e-themen { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 0 var(--a4) 10px; }
+  .pw-e-themen h1 { flex-basis: 100%; margin-bottom: 8px; }
+  .pw-e-themen .gruppe { display: contents; }
+  .pw-e-themen .gruppe > .name, .pw-e-themen a i { display: none; }
+  .pw-e-inhalt, .pw-e-kopf, .pw-e-speichern { margin-left: calc(var(--a4) + var(--e-ueber)); margin-right: calc(var(--a4) + var(--e-ueber)); }
+}

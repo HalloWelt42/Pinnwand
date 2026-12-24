@@ -375,3 +375,26 @@ button.pw-tel-ziel:active { background: var(--karte-2); }
 
 /* leere Ansicht am Telefon: ohne Tönung, also ohne eigenen Seitenrand; den gibt der Inhalt einmal */
 .pw-tel .pw-tel-inhalt > .leer { padding: var(--a4) 0; }
+
+/* ═══ Einstellungen (HELF-585): Zeilen ohne Kästen, Berührflächen ab 44 Pixeln ═══════════════════════════════ */
+
+.pw-tel-einst { display: flex; flex-direction: column; min-width: 0; --e-flaeche: var(--karte-2); }
+:root[data-theme="hell"] .pw-tel-einst { --e-flaeche: color-mix(in srgb, var(--text) 9%, transparent); }
+.pw-tel-einst h2 { margin: 18px 0 4px; font-family: var(--schrift); font-size: var(--marke); font-weight: 600; color: var(--text-3); }
+.pw-tel-einst h2:first-child { margin-top: 4px; }
+.pw-tel-einst .wahl { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 10px; }
+.pw-tel-einst .wahl .name { font-weight: 500; }
+.pw-tel .pw-tel-einst .stufen { border-color: transparent; background: var(--e-flaeche); }
+.pw-tel .pw-tel-einst .stufen button + button { box-shadow: none; }
+.pw-tel-einst .weiter { display: flex; align-items: center; gap: var(--a3); min-height: 52px; font-weight: 600; color: var(--text); text-decoration: none; }
+.pw-tel-einst .weiter > i:first-child { width: var(--pw-h-klein); text-align: center; color: var(--text-2); }
+.pw-tel-einst .weiter > :is(.fa-chevron-right, .knopf) { margin-left: auto; color: var(--text-3); }
+.pw-tel-einst .weiter > .knopf { min-height: 44px; margin-right: calc(-1 * var(--a3)); }
+.pw-tel-einst .pw-hinweiswege > div { grid-template-columns: minmax(0, 1fr) repeat(var(--wege), 66px); min-height: 52px; }
+.pw-tel-einst .pw-hinweiswege > .wege { min-height: 28px; }
+.pw-tel-einst :is(.pw-hinweiswege, .pw-mitteilungen) .name { font-weight: 500; }
+.pw-tel-einst .pw-hinweiswege .name i { display: none; }
+.pw-tel-einst .pw-mitteilungen .geraet { min-height: 52px; padding-right: 8px; }
+.pw-tel-einst .pw-mitteilungen > .knopf { min-height: 44px; background: var(--e-flaeche); }
+.pw-tel-einst .schalter { position: relative; }
+.pw-tel-einst .schalter::before { content: ""; position: absolute; inset: -9px -6px; }

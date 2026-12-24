@@ -1,24 +1,25 @@
 <script lang="ts">
-  // Personen (HELF-339): alle Personen deiner Boards mit ihrer Rolle je Board, als Besitzer der App alle Personen samt
-  // wartender Einladungen, App-Zugängen und wer die App nutzen darf. Oben einladen in mehrere Boards auf einmal; je
-  // Person aufklappbar: Kürzel und Farbe, Rolle je Board, austragen, in weitere Boards aufnehmen, Konto zurücksetzen oder
-  // löschen. Ändern geht nur in Boards, in denen du Mitglieder verwalten darfst (der Server prüft es). Die Übersicht
-  // liest der Server; sie wird neu gelesen, sobald sich Boards oder Konten im Stand ändern.
-  import { Hilfepunkt } from "appkern-oberflaeche";
+  // Personen (HELF-339): alle Personen deiner Boards, als Besitzer der App alle Personen samt wartender Einladungen,
+  // App-Zugängen und wer die App nutzen darf. Einladen in mehrere Boards auf einmal; je Person aufklappbar: Kürzel und
+  // Farbe, Rolle je Board, austragen, in weitere Boards aufnehmen, Konto zurücksetzen oder löschen. Ändern geht nur in
+  // Boards, in denen du Mitglieder verwalten darfst (der Server prüft es). Die Übersicht liest der Server; sie wird neu
+  // gelesen, sobald sich Boards oder Konten im Stand ändern. Darunter, wer sich überhaupt anmelden darf.
+  import { Stufenwahl } from "appkern-oberflaeche";
   import { darf, kellerwolkePersonen, nachName } from "../../../daten/abfragen";
-  import { kontonameOk, personAusText } from "../../../daten/anwendung/boards.svelte";
   import { inBoardsEinladen, personenLesen } from "../../../daten/anwendung/personen.svelte";
   import { ICH } from "../../../daten/ich";
-  import { stand } from "../../../daten/stand.svelte";
+  import { konto, stand } from "../../../daten/stand.svelte";
   import Person from "../../../board/Person.svelte";
-  import type { Board, KellerwolkePerson, Person as PersonDaten, Personen } from "../../../modell";
-  import Personenwahl from "../../../teile/Personenwahl.svelte";
+  import type { KellerwolkePerson, Person as PersonDaten, Personen, Zugangsart } from "../../../modell";
+  import { ANMELDUNG } from "../appfelder";
+  import AppFelder from "../teile/AppFelder.svelte";
+  import AppRahmen from "../teile/AppRahmen.svelte";
+  import Boardwahl from "../teile/Boardwahl.svelte";
+  import Einladungsperson from "../teile/Einladungsperson.svelte";
+  import Klappe from "../teile/Klappe.svelte";
+  import Zeile from "../teile/Zeile.svelte";
   import PersonBearbeiten from "./PersonBearbeiten.svelte";
-  import { gleichBreit } from "../../../teile/gleichbreit";
 
-  const VERWALTEN = "mitglieder.verwalten";
-
-  // --- Übersicht vom Server, neu gelesen bei jeder Änderung an Boards, Mitgliedern oder Konten im Stand ---------------
   let liste = $state<Personen | null>(null);
   let fehler = $state("");
   const zeichen = $derived(stand.boards.map((b) => b.id + b.mitglieder.map((m) => m.kellerwolke + m.rolle + m.konto).join()).join("|")
@@ -30,6 +31,8 @@
     return () => ab.abort();
   });
 
+  // --- Auswahl: erst ab einer langen Liste nötig ----------------------------------------------------------------------
+  const FILTER_AB = 9;
   type Filter = "alle" | "menschen" | "apps" | "wartet";
   let filter = $state<Filter>("alle");
   const passt: Record<Filter, (p: PersonDaten) => boolean> = {
@@ -38,140 +41,68 @@
     apps: (p) => !!p.app,
     wartet: (p) => p.zustand !== "angemeldet",
   };
-  const FILTER: [Filter, string][] = [["alle", "Alle"], ["menschen", "Menschen"], ["apps", "Apps"], ["wartet", "Wartet"]];
   const personen = $derived(liste?.personen ?? []);
-  const gezeigt = $derived(personen.filter(passt[filter]));
+  const lang = $derived(personen.length >= FILTER_AB);
+  const stufen = $derived(([["alle", "Alle"], ["menschen", "Menschen"], ["apps", "Apps"], ["wartet", "Wartet"]] as [Filter, string][])
+    .map(([wert, name]) => ({ wert, titel: `${name} ${personen.filter(passt[wert]).length}` })));
+  const gezeigt = $derived(lang ? personen.filter(passt[filter]) : personen);
   let offen = $state<string | null>(null);
 
-  // --- Einladen in mehrere Boards -----------------------------------------------------------------------------------
-  /** deine Boards, in denen du Mitglieder verwalten darfst */
-  const verwaltbar = $derived(stand.boards.filter((b) => darf(b, VERWALTEN)).sort(nachName));
-  let suche = $state("");
-  let gewaehlt = $state<KellerwolkePerson | null>(null);
-  let boards = $state<string[]>([]);
-  let rolle = $state("mitglied");
-  /** Vorschläge: Konten der Pinnwand, dazu wer wartet oder freigeschaltet ist */
-  const kandidaten = $derived([...kellerwolkePersonen(),
-    ...personen.filter((p) => !p.konto).map((p) => ({ kennung: p.kellerwolke, name: p.name }))]);
-  const getippt = $derived(suche.trim());
-  const einzuladen = $derived(gewaehlt ?? (getippt ? personAusText(getippt, kandidaten) : null));
-  const nameFalsch = $derived(!gewaehlt && !!getippt && !kontonameOk(getippt));
-  const gewaehlteBoards = $derived(verwaltbar.filter((b) => boards.includes(b.id)));
-  /** Rollen, die es in allen gewählten Boards gibt (Namen aus dem ersten) */
-  const rollen = $derived.by(() => {
-    const quelle: Board[] = gewaehlteBoards.length ? gewaehlteBoards : verwaltbar.slice(0, 1);
-    return (quelle[0]?.rollen ?? []).filter((r) => quelle.every((b) => b.rollen.some((x) => x.id === r.id)));
-  });
-  $effect(() => { if (rollen.length && !rollen.some((r) => r.id === rolle)) rolle = rollen.find((r) => r.id === "mitglied")?.id ?? rollen[0].id; });
-  /** Boards, in denen die gewählte Person schon ist: dort gibt es nichts einzuladen */
-  const schonDrin = (b: Board) => !!einzuladen && b.mitglieder.some((m) => m.kellerwolke === einzuladen.kennung);
-
-  function umschalten(id: string): void {
-    boards = boards.includes(id) ? boards.filter((x) => x !== id) : [...boards, id];
-  }
-  const einladbar = $derived(!!einzuladen && !nameFalsch && gewaehlteBoards.some((b) => !schonDrin(b)));
-  async function einladen(): Promise<void> {
-    if (!einzuladen || !einladbar) return;
-    if (await inBoardsEinladen(einzuladen.kennung, gewaehlteBoards.filter((b) => !schonDrin(b)).map((b) => b.id), rolle)) {
-      gewaehlt = null; suche = ""; boards = [];
-    }
-  }
-
-  const ZUSTAND: Record<string, [string, string]> = {
-    angemeldet: ["fertig", "angemeldet"], wartet: ["wartet", "wartet"], zugang: ["wartet", "ohne Board"],
+  const ZUGANG: Record<Zugangsart, [string, string]> = {
+    besitzer: ["Besitzer", "Besitzt die App und darf sie immer nutzen"],
+    freigeschaltet: ["Freigeschaltet", "Darf die App nutzen, seit der ersten Einladung"],
+    app: ["App-Zugang", "Meldet sich mit seinem App-Schlüssel an, ohne Freischaltung"],
+    keiner: ["Kein Zugang", "Kommt erst nach einer neuen Einladung wieder in die App"],
   };
-  /** Rolle als ein Buchstabe neben dem Board, der volle Name im Hinweis */
-  const zeichenRolle = (name: string) => name.slice(0, 1).toUpperCase();
+  function zugang(p: PersonDaten): [string, string] {
+    if (p.zustand === "wartet") return ["Wartet", "Eingeladen, wartet auf die erste Anmeldung"];
+    const [wort, satz] = p.zugang ? ZUGANG[p.zugang] : p.app ? ZUGANG.app : ["Angemeldet", "War schon in der Pinnwand"];
+    return [wort, p.inhaber ? `${satz}; gehört ${konto(p.inhaber).name}` : satz];
+  }
+  const anzahl = (n: number) => (n ? `${n} ${n === 1 ? "Board" : "Boards"}` : "Kein Board");
+
+  // --- Einladen in mehrere Boards --------------------------------------------------------------------------------------
+  const verwaltbar = $derived(stand.boards.filter((b) => darf(b, "mitglieder.verwalten")).sort(nachName));
+  let einladen = $state(false);
+  let person = $state<KellerwolkePerson | null>(null);
+  /** Vorschläge: Konten der Pinnwand, dazu wer wartet oder freigeschaltet ist */
+  const kandidaten = $derived([...kellerwolkePersonen(), ...personen.filter((p) => !p.konto).map((p) => ({ kennung: p.kellerwolke, name: p.name }))]);
+  async function los(ids: string[], rolle: string): Promise<boolean> {
+    const ok = !!person && (await inBoardsEinladen(person.kennung, ids, rolle));
+    if (ok) einladen = false;
+    return ok;
+  }
 </script>
 
-<div class="rollfeld">
-  <div class="pw-verwaltung-flaeche">
-    <p class="pw-verwaltung-satz"><i class="fa-solid fa-circle-info"></i>{#if liste?.alle}Du besitzt die App: hier stehen alle Personen der Pinnwand mit
-      ihren Boards, auch Boards, in denen du nicht bist. Ändern kannst du nur in Boards, in denen du Mitglieder verwalten darfst.{:else}Hier stehen
-      die Personen deiner Boards mit ihrer Rolle je Board. Ändern kannst du nur in Boards, in denen du Mitglieder verwalten darfst.{/if}<Hilfepunkt
-      thema="einstellungen" abschnitt="personen" /></p>
-
-    {#if verwaltbar.length}
-      <section class="bereich">
-        <h2 class="etikett">Einladen</h2>
-        <div class="pw-personen-einladen">
-          <span class="etikett klein">Person</span>
-          <div class="pw-verwaltung-formular">
-            {#if gewaehlt}
-              <span class="chip pw-verwaltung-gewaehlt">{#if gewaehlt.konto}<Person id={gewaehlt.konto} />{:else}<span class="pw-personenwahl-neu"><i class="fa-solid fa-user"></i></span>{/if}
-                {gewaehlt.name}<button class="knopf ohne symbol klein" title="Andere Person wählen" aria-label="Andere Person wählen"
-                                       onclick={() => (gewaehlt = null)}><i class="fa-solid fa-xmark"></i></button></span>
-            {:else}
-              <Personenwahl bind:text={suche} {kandidaten} platzhalter="Name oder Kontoname" waehlen={(p) => (gewaehlt = p)} />
-            {/if}
-          </div>
-          <span class="etikett klein">Boards</span>
-          <div class="pw-chipreihe">
-            {#each verwaltbar as b (b.id)}
-              <button class="chip" class:aktiv={boards.includes(b.id)} aria-pressed={boards.includes(b.id)} disabled={schonDrin(b)}
-                      title={schonDrin(b) ? `${einzuladen?.name} ist schon in ${b.name}` : undefined} onclick={() => umschalten(b.id)}>
-                <span class="pw-farbpunkt" data-farbe={b.farbe}></span>{b.name}</button>
-            {/each}
-          </div>
-          <span class="etikett klein">Rolle</span>
-          <div class="pw-verwaltung-formular">
-            <select name="rolle" class="eingabe" bind:value={rolle} aria-label="Rolle in den gewählten Boards">
-              {#each rollen as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
-            </select>
-            <button class="knopf haupt" disabled={!einladbar} onclick={einladen}><i class="fa-solid fa-paper-plane"></i>Einladen</button>
-          </div>
-        </div>
-        {#if nameFalsch && !/\s/.test(getippt)}
-          <span class="pw-verwaltung-fehler" role="alert">"{getippt}" ist kein Kontoname der Kellerwolke: nur Buchstaben, Ziffern, Punkt, Bindestrich,
-            Unterstrich und @, ohne Leerzeichen.</span>
-        {:else if einzuladen && !einzuladen.konto && !nameFalsch}
-          <p class="pw-verwaltung-satz"><i class="fa-solid fa-user-clock"></i>{einzuladen.kennung} war noch nie in der Pinnwand: die Person steht ab
-            sofort in den Boards und sieht sie, sobald sie sich mit diesem Kellerwolke-Konto das erste Mal anmeldet.</p>
-        {/if}
-        <p class="pw-verwaltung-satz">Angeboten werden Boards, in denen du Mitglieder verwalten darfst; die Rolle gibt es in allen gewählten Boards.</p>
-      </section>
-    {/if}
-
-    <section class="bereich">
-      <div class="pw-personen-kopf">
-        <h2 class="etikett">Personen <span class="zaehler">{personen.length}</span></h2>
-        <div class="stufen" role="group" aria-label="Personen zeigen">
-          {#each FILTER as [f, name] (f)}
-            <button class:an={filter === f} aria-pressed={filter === f} onclick={() => (filter = f)}>{name} {personen.filter(passt[f]).length}</button>
-          {/each}
-        </div>
-      </div>
-      {#if fehler}
-        <p class="pw-verwaltung-fehler" role="alert">Die Personen ließen sich nicht lesen: {fehler}</p>
-      {:else if !liste}
-        <p class="schwach">Liest die Personen ...</p>
-      {/if}
-      <div class="pw-verwaltung-liste" use:gleichBreit={".oben > .zustand"}>
+<AppRahmen seite="personen" app>
+  {#snippet knoepfe()}
+    {#if verwaltbar.length}<button class="knopf klein" aria-expanded={einladen} onclick={() => (einladen = !einladen)}><i class="fa-solid fa-user-plus"></i>Einladen</button>{/if}
+  {/snippet}
+  {#if einladen}
+    <div class="pw-e-innen frei">
+      <Zeile name="Person"><Einladungsperson bind:person {kandidaten} /></Zeile>
+      <Boardwahl boards={verwaltbar} schonDrin={(b) => !!person && b.mitglieder.some((m) => m.kellerwolke === person!.kennung)}
+                 knopf="Einladen" symbol="fa-paper-plane" bereit={!!person} ausfuehren={los} />
+    </div>
+  {/if}
+  <section>
+    {#if lang}<Stufenwahl wert={filter} optionen={stufen} beschriftung="Personen zeigen" anzeige="text" onwahl={(f) => (filter = f)} />{/if}
+    <div class="pw-e-liste">
+      <div class="pw-e-reihe person spk"><span>Name</span><span>Zugang</span><span>Boards</span><span></span></div>
+      {#if fehler}<p class="pw-e-fehler" role="alert">Die Personen ließen sich nicht lesen: {fehler}</p>{/if}
       {#each gezeigt as p (p.kellerwolke)}
-        <article class="pw-verwaltung-eintrag pw-personen-eintrag" aria-label="Person {p.name}">
-          <div class="oben">
-            {#if p.konto}<Person id={p.konto} gross />{:else}<span class="pw-personenwahl-neu gross"><i class="fa-solid fa-user-clock"></i></span>{/if}
-            <div class="wer pw-konten-wer"><b>{p.name}{#if p.konto === ICH}<span class="zaehler akzent">du</span>{/if}</b>
-              <span class="klein leise"><span class="pw-schluessel">{p.kellerwolke}</span>{#if p.app}, App-Zugang{/if}</span></div>
-            <span class="zustand {ZUSTAND[p.zustand][0]}">{ZUSTAND[p.zustand][1]}</span>
-            <span class="pw-personen-boards">
-              {#each p.boards as b (b.board)}
-                <span class="pw-boardrolle" title="{b.name}: {b.rollenname}"><span class="pw-farbpunkt" data-farbe={b.farbe}></span>{b.kuerzel}<b>{zeichenRolle(b.rollenname)}</b></span>
-              {:else}
-                <span class="schwach klein">kein Board</span>
-              {/each}
-            </span>
-            <button class="knopf klein" aria-expanded={offen === p.kellerwolke} onclick={() => (offen = offen === p.kellerwolke ? null : p.kellerwolke)}>
-              <i class="fa-solid {offen === p.kellerwolke ? 'fa-chevron-up' : 'fa-pen'}"></i>{offen === p.kellerwolke ? "Zuklappen" : "Bearbeiten"}</button>
-          </div>
-          {#if offen === p.kellerwolke}
-            <PersonBearbeiten person={p} alle={!!liste?.alle} {verwaltbar} geschlossen={() => (offen = null)} />
-          {/if}
-        </article>
-      {:else}
-        {#if liste}<p class="schwach">Niemand in dieser Auswahl.</p>{/if}
+        {@const [wort, satz] = zugang(p)}
+        <Klappe name={p.name} spalten="person" stift offen={offen === p.kellerwolke} umschalten={() => (offen = offen === p.kellerwolke ? null : p.kellerwolke)}>
+          {#snippet kopf()}
+            <span class="name" title={p.kellerwolke}>{#if p.konto}<Person id={p.konto} />{:else}<span class="pw-personenwahl-neu"><i class="fa-solid fa-user-clock"></i></span>{/if}
+              <span class="wort">{p.name}{p.konto === ICH ? " (du)" : ""}</span></span>
+            <span class="neben" title={satz}>{wort}</span>
+            <span class="neben" title={p.boards.map((b) => `${b.name}: ${b.rollenname}`).join(", ")}>{anzahl(p.boards.length)}</span>
+          {/snippet}
+          <PersonBearbeiten person={p} {verwaltbar} geschlossen={() => (offen = null)} />
+        </Klappe>
       {/each}
-      </div>
-    </section>
-  </div>
-</div>
+    </div>
+  </section>
+  <section><h3>Anmeldung</h3><AppFelder felder={ANMELDUNG} /></section>
+</AppRahmen>

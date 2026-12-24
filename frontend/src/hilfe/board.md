@@ -47,7 +47,7 @@ Was du dort wählst, gilt nur für dich an diesem Gerät, wie das Zeitfenster. W
 
 Neue Karten kommen oben in die Spalte, ebenso Kopien und Karten, die über **Status**, die Liste oder das Telefon in die Spalte wechseln. In einer sortierten Spalte steht eine hineingezogene Karte dort, wo die Sortierung sie hinstellt; innerhalb der Spalte umsortieren geht nur mit **Von Hand**.
 
-Eine lange Spalte zeigt zuerst so viele Karten, wie **Karten je Ladeschritt** in den Einstellungen des Boards angibt, anfangs 50. Rollst du ans Ende, kommen die nächsten; **Mehr laden** am Fuß der Spalte tut dasselbe, und oben steht, wie viele geladen sind, etwa 50 von 120 geladen. Suche und Filter gehen immer über alle Karten, nicht nur über die geladenen; Zahl und Grenze im Kopf zählen ebenfalls alle.
+Eine lange Spalte zeigt zuerst so viele Karten, wie **Auf einmal laden** in den Einstellungen des Boards angibt, anfangs 50. Rollst du ans Ende, kommen die nächsten; **Mehr laden** am Fuß der Spalte tut dasselbe, und oben steht, wie viele geladen sind, etwa 50 von 120 geladen. Suche und Filter gehen immer über alle Karten, nicht nur über die geladenen; Zahl und Grenze im Kopf zählen ebenfalls alle.
 
 ### Neue Spalte
 Mit demselben Recht steht am Ende des Spaltenstreifens der Knopf **Spalte** (**Neue Spalte am Ende anlegen**). Er öffnet ein Feld für den Namen und eine Farbwahl; vorgewählt ist eine Farbe, die noch keine Spalte trägt. Enter oder **Anlegen** legt die Spalte an, Escape oder **Abbrechen** bricht ab. Die neue Spalte kommt ans Ende, ohne Grenze und offen.
@@ -115,7 +115,7 @@ Jede offene Karte zeigt unten eine Sanduhr mit einer Zahl: so viele Tage liegt s
 | Warnung | bernsteinfarben | **Warnung ab**, anfangs 4 Tage |
 | Gefahr | rot | **Gefahr ab**, anfangs 8 Tage |
 
-Beide Schwellen stellst du in den Einstellungen des Boards unter **Alterung der Karten** ein; 0 schaltet eine Stufe aus. Dieselbe Stufe zeigt **Im Status** im Kartendetail. Deine offenen Karten ab der Gefahrschwelle, die weder überfällig noch in den nächsten sieben Tagen fällig sind und auf denen kein Timer läuft, erscheinen in [Heute](hilfe:heute) unter **Liegengeblieben**.
+Beide Schwellen stellst du in den Einstellungen des Boards unter **Liegende Karten** ein; 0 schaltet eine Stufe aus. Dieselbe Stufe zeigt **Im Status** im Kartendetail. Deine offenen Karten ab der Gefahrschwelle, die weder überfällig noch in den nächsten sieben Tagen fällig sind und auf denen kein Timer läuft, erscheinen in [Heute](hilfe:heute) unter **Liegengeblieben**.
 
 ## Was eine Karte zeigt {#karte}
 Eine Karte im Board zeigt alles, was du ohne Öffnen wissen musst. Von oben nach unten:
@@ -141,7 +141,7 @@ In der unteren Zeile:
 Beim Überfahren erscheinen oben rechts zwei Knöpfe, je nach deinen Rechten: die Kette zum Verknüpfen (nur bei Arbeitskarten) und der Papierkorb. Ändert gerade eine andere Person die Karte, zeigt sie fünf Sekunden lang deren Kürzel am Rand. Ein Klick auf die Karte, oder Enter, wenn sie den Fokus hat, öffnet das [Kartendetail](hilfe:kartendetail).
 
 ## Archiv {#archiv}
-Erledigte Karten, deren Abschluss länger zurückliegt als **Archiv ab** in den Einstellungen des Boards (anfangs 365 Tage), stehen nicht mehr im Board, sondern im Archiv. Am Fuß der Erledigt-Spalte steht dazu "Älter als 365 Tage im Archiv" mit dem Verweis **Archiv**; der Knopf **Archiv** rechts in der Werkzeugleiste führt ebenso dorthin.
+Erledigte Karten, deren Abschluss länger zurückliegt als **Ins Archiv nach** in den Einstellungen des Boards (anfangs 365 Tage), stehen nicht mehr im Board, sondern im Archiv. Am Fuß der Erledigt-Spalte steht dazu "Älter als 365 Tage im Archiv" mit dem Verweis **Archiv**; der Knopf **Archiv** rechts in der Werkzeugleiste führt ebenso dorthin.
 
 - Das Archiv zeigt die Karten als Tabelle, neueste zuerst, mit Abschlussdatum, Zuständigen, Labels und, mit Zeiterfassung, der gebuchten Zeit.
 - Es lädt seitenweise: **Mehr laden** oder Rollen ans Ende holt die nächsten.
@@ -157,4 +157,4 @@ Gelöschte Karten und Spalten landen im Papierkorb ihres Boards: der Knopf **Pap
 - **Wiederherstellen** bringt eine Karte mit demselben Schlüssel an ihre alte Stelle zurück, mit Kommentaren, Anhängen und Verknüpfung. Gibt es ihre Spalte nicht mehr, kommt sie in die erste Spalte. Eine Spalte kommt mit allen Karten an ihren alten Platz. Labels, Felder und Zuständige, die es im Board inzwischen nicht mehr gibt, fallen dabei weg.
 - **Endgültig entfernen** an einem Eintrag und **Papierkorb leeren** oben fragen vorher nach und nennen, was verloren geht. Das lässt sich nicht rückgängig machen; die gebuchte Zeit bleibt in den Zeitkonten.
 
-Karten wiederherstellen darf, wer das Recht Karten löschen hat, Spalten, wer das Recht Board verwalten hat. Endgültig entfernen darf nur, wer das Recht Papierkorb leeren hat; was deine Rolle nicht darf, steht oben über der Liste. Ein ganzes gelöschtes Board liegt im Papierkorb deiner [persönlichen Einstellungen](hilfe:einstellungen).
+Karten wiederherstellen darf, wer das Recht Karten löschen hat, Spalten, wer das Recht Board verwalten hat. Endgültig entfernen darf nur, wer das Recht Papierkorb leeren hat; was deine Rolle nicht darf, steht oben über der Liste. Ein ganzes gelöschtes Board liegt in den Einstellungen unter Boards, [Papierkorb](hilfe:einstellungen/papierkorb).

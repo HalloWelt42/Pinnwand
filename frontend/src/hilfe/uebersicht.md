@@ -18,7 +18,7 @@ Grundbegriffe kennen, findest dich in Kopf, Seitenleiste und Fußleiste zurecht 
   steht bis dahin nicht im Board (siehe [Vorschläge](hilfe:vorschlaege)).
 - **Ordner**: ordnen die Boards in deiner Seitenleiste. Sie gehören nur dir, tragen keine Rechte, und die anderen
   Mitglieder sortieren für sich.
-- **Module**: Zusätze, die man je Board einschaltet, in den Einstellungen des Boards im Reiter **Module**. Hat eines
+- **Module**: Zusätze, die man je Board einschaltet, in den Einstellungen des Boards unter **Module**. Hat eines
   deiner Boards ein Modul an, erscheint sein Bereich in der Seitenleiste.
 
 | Modul | Was es bringt |
@@ -45,7 +45,7 @@ Der Kopf steht oben auf jeder Seite. Von links nach rechts:
   ihn (die Sitzung wird gebucht, der Timer endet). Mehr unter [Zeiterfassung](hilfe:zeiterfassung).
 - Die **Glocke** mit der Zahl deiner ungelesenen Hinweise. Ein Klick öffnet die Seite **Hinweise**.
 - Der Knopf mit dem **Fragezeichen** öffnet diese Hilfe.
-- Dein **Kürzel im Kreis**: führt zu den Einstellungen, Reiter **Konto**.
+- Dein **Kürzel im Kreis**: führt zu den Einstellungen, **Allgemein**, mit deinem Konto.
 
 ## Suche über alle Boards {#suche}
 Das Suchfeld im Kopf findet Karten in allen Boards, in denen du Mitglied bist.
@@ -69,7 +69,7 @@ Die Seitenleiste links führt zu allen Bereichen und Boards.
 - Unter **Boards** stehen deine Boards, geordnet nach deinen Ordnern in deren Reihenfolge. Boards ohne Ordner stehen
   zuletzt unter **Ohne Ordner**, nach dem Alphabet. Jedes Board zeigt Farbpunkt, Kürzel und Namen; ein Klick öffnet es.
 - **Board anlegen** startet ein neues Board (siehe [Board anlegen](hilfe:uebersicht/board-anlegen)).
-- Unten **Hilfe** und **Einstellungen** (siehe [Persönliche Einstellungen](hilfe:einstellungen)).
+- Unten **Hilfe** und **Einstellungen** (siehe [Einstellungen](hilfe:einstellungen)).
 
 Der Bereich, in dem du gerade bist, ist hervorgehoben.
 
@@ -97,7 +97,7 @@ Liste findet Boards nach Name oder Kürzel und zeigt dann nur die Treffer; **Esc
 Marke, was auf dich wartet (siehe [Am Zug](hilfe:heute/amzug)).
 
 Jede Änderung meldet sich unten rechts und lässt sich dort rückgängig machen. Dieselben Ordner findest du auch unter
-**Einstellungen**, Reiter **Ordner**, mit Umsortieren der Ordner am Griff.
+**Einstellungen**, **Boards**, **Ordner**, mit Umsortieren der Ordner am Griff.
 
 ## Seitenleiste ein- und ausklappen {#einklappen}
 Ganz unten in der Seitenleiste steht der Knopf **Einklappen**. Eingeklappt zeigt die Seitenleiste nur noch die Symbole
@@ -190,7 +190,7 @@ Jedes neue Board bekommt die drei Rollen **Besitzer** (alle Rechte), **Mitglied*
 Berichte, aber nicht Board und Mitglieder verwalten, den Papierkorb leeren oder Zeiten anderer bearbeiten) und
 **Leser** (nur kommentieren).
 
-Ein eigenes Board als Vorlage sichern: öffne die Einstellungen des Boards, Reiter **Allgemein**, und klicke auf
+Ein eigenes Board als Vorlage sichern: öffne die Einstellungen des Boards, **Allgemein**, und klicke auf
 **Als Vorlage speichern**. Gib einen Namen ein und bestätige mit **Vorlage speichern**. Die Vorlage übernimmt den
 Aufbau ohne Karten und Mitglieder: Spalten, Felder, Labels und Module. Beim nächsten Anlegen steht sie ganz oben.
 

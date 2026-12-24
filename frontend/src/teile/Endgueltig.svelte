@@ -30,7 +30,7 @@
       laeuft = false;
     }
   }
-  const fokus = (feld: HTMLInputElement) => feld.focus();
+  const fokus = (feld: HTMLInputElement) => { feld.focus(); feld.closest(".pw-endgueltig")?.scrollIntoView({ block: "nearest" }); };
 </script>
 
 <div class="hinweis gefahr pw-endgueltig" role="alertdialog" aria-label={frage}>

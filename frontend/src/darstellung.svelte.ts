@@ -2,6 +2,8 @@
 // der Entwürfe. Gemerkt im Browser unter dem Schlüssel der Anzeige des Appkerns (den setzt auch die Ansichtsprüfung);
 // ohne Speicher gilt die Vorgabe: dunkel, Schrift Klein.
 
+import type { Wahlstufe } from "appkern-oberflaeche";
+
 const SCHLUESSEL = "appkern_anzeige";
 
 export type Thema = "hell" | "dunkel" | "system";
@@ -15,13 +17,21 @@ function gemerkt(): Partial<{ thema: Thema; schrift: Schrift }> {
   }
 }
 
+/** Die Wahlen, gleich am Rechner und am Telefon */
+export const FARBSCHEMATA: Wahlstufe<Thema>[] = [
+  { wert: "hell", titel: "Hell", symbol: "fa-sun" },
+  { wert: "dunkel", titel: "Dunkel", symbol: "fa-moon" },
+  { wert: "system", titel: "System", symbol: "fa-desktop", hinweis: "folgt der Einstellung des Geräts" },
+];
+export const SCHRIFTGROESSEN: Wahlstufe<Schrift>[] = [
+  { wert: "klein", titel: "Klein" }, { wert: "mittel", titel: "Mittel" }, { wert: "gross", titel: "Groß" },
+];
+
 const g = gemerkt();
-const THEMEN: Thema[] = ["hell", "dunkel", "system"];
-const STUFEN: Schrift[] = ["klein", "mittel", "gross"];
 /** nur bekannte Werte übernehmen (ein anderes Werkzeug kann unter demselben Schlüssel Fremdes gemerkt haben) */
 export const darstellung = $state<{ thema: Thema; schrift: Schrift }>({
-  thema: THEMEN.includes(g.thema as Thema) ? g.thema! : "dunkel",
-  schrift: STUFEN.includes(g.schrift as Schrift) ? g.schrift! : "klein",
+  thema: FARBSCHEMATA.some((x) => x.wert === g.thema) ? g.thema! : "dunkel",
+  schrift: SCHRIFTGROESSEN.some((x) => x.wert === g.schrift) ? g.schrift! : "klein",
 });
 
 function dunkel(): boolean {

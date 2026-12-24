@@ -1,12 +1,13 @@
 <script lang="ts">
   // Farbe aus der Palette des Appkerns wählen, als Knöpfe (kein nativer Farbwähler); das Wort steht immer dabei.
   // Kompakt zeigt nur die gewählte Farbe und klappt die Palette erst auf Klick auf (für Zeilen in Listen).
+  // Reihe zeigt alle Farben in einer Zeile ohne Wort; der Name steht im Hinweis (Einstellungen).
   import { FARBEN, FARBNAMEN } from "../anzeige";
   import type { Farbe } from "../modell";
 
-  let { wert, waehlen, kompakt = false, keine = false, wofuer = "Farbe" }: {
+  let { wert, waehlen, kompakt = false, reihe = false, keine = false, wofuer = "Farbe" }: {
     /** leer: keine Farbe (nur mit keine) */
-    wert: Farbe | undefined; waehlen: (f: Farbe | undefined) => void; kompakt?: boolean;
+    wert: Farbe | undefined; waehlen: (f: Farbe | undefined) => void; kompakt?: boolean; reihe?: boolean;
     /** auch "keine Farbe" anbieten (etwa beim Cover einer Karte) */
     keine?: boolean;
     /** wofür die Farbe gilt, für Hinweise und Vorlesen */
@@ -28,7 +29,9 @@
   </span>
 {/snippet}
 
-{#if kompakt}
+{#if reihe}
+  <span class="pw-farbwahl reihe">{@render palette()}</span>
+{:else if kompakt}
   <span class="pw-farbwahl">
     <button type="button" class="chip" data-farbe={wert} aria-expanded={offen} title="{wofuer} ändern" onclick={() => (offen = !offen)}>
       <span class="pw-farbpunkt"></span>{wert ? FARBNAMEN[wert] : "Keine"}<i class="fa-solid fa-chevron-{offen ? 'up' : 'down'}"></i></button>

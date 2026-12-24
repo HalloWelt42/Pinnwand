@@ -117,8 +117,8 @@ Mechanik) auf den Pi.
 ### Pfade
 
 `/heute`, `/hinweise`, `/zeiten`, `/arbeitszeit[/kalender|urlaub|team]`, `/serien[/<kennung>]`, `/berichte`,
-`/einstellungen/<reiter>`, `/boards/neu`, `/board/<kürzel>` (Kürzel klein, etwa `/board/prod`), `/board/prod/131` (Karte
-PROD-131 im Detail über dem Board), `/board/prod/liste|kalender|zeitachse`, `/board/prod/einstellungen/<reiter>`,
+`/einstellungen/<thema>`, `/boards/neu`, `/board/<kürzel>` (Kürzel klein, etwa `/board/prod`), `/board/prod/131` (Karte
+PROD-131 im Detail über dem Board), `/board/prod/liste|kalender|zeitachse`, `/board/prod/einstellungen/<thema>`,
 `/board/prod/archiv`, `/board/prod/papierkorb`. Das Kürzel bleibt beim Umbenennen fest und ist eindeutig, Verweise
 brechen also nie. Das Backend liefert für jeden Pfad außerhalb von `/api` die Oberfläche aus; am Telefon gelten dieselben
 Pfade mit der Telefonansicht.

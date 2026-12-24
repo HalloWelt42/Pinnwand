@@ -79,10 +79,10 @@ export function statusStufen(spalten: Spalte[]): Wahlstufe<Kennung>[] {
 
 export const HERKUNFT: Record<Herkunft, string> = { timer: "Timer", hand: "nachgetragen", korrektur: "Korrektur", serie: "Serie", termin: "Termin" };
 
-export const HINWEIS_WEGE: { id: HinweisWeg; name: string; symbol: string; text: string }[] = [
-  { id: "pinnwand", name: "In der Pinnwand", symbol: "fa-bell", text: "Glocke und Seite Hinweise; gelesen gilt auf allen Geräten" },
-  { id: "push", name: "Push aufs Telefon", symbol: "fa-mobile-screen", text: "Mitteilung auf dem Telefon über die Web-App" },
-  { id: "assistent", name: "Über den Assistenten", symbol: "fa-comment-dots", text: "Der Assistent nennt es in seinen Hinweisen" },
+export const HINWEIS_WEGE: { id: HinweisWeg; name: string; kurz: string; symbol: string; text: string }[] = [
+  { id: "pinnwand", name: "In der Pinnwand", kurz: "Pinnwand", symbol: "fa-bell", text: "Glocke und Seite Hinweise; gelesen gilt auf allen Geräten" },
+  { id: "push", name: "Push aufs Telefon", kurz: "Telefon", symbol: "fa-mobile-screen", text: "Mitteilung auf dem Telefon über die Web-App" },
+  { id: "assistent", name: "Über den Assistenten", kurz: "Assistent", symbol: "fa-comment-dots", text: "Der Assistent nennt es in seinen Hinweisen" },
 ];
 
 export const HINWEIS_ARTEN: { art: HinweisArt; name: string; symbol: string; farbe: Farbe; text: string }[] = [
@@ -97,6 +97,8 @@ export const HINWEIS_ARTEN: { art: HinweisArt; name: string; symbol: string; far
 export interface ModulBeschreibung {
   id: ModulKennung;
   name: string;
+  /** was es bringt, in wenigen Wörtern (Einstellungen des Boards) */
+  kurz: string;
   symbol: string;
   art: "fach" | "anbindung";
   text: string;
@@ -106,25 +108,25 @@ export interface ModulBeschreibung {
 
 /** Was jedes Modul in ein Board bringt; die Rechte erklärt es selbst (RECHTE in den Beispieldaten) */
 export const MODULE: ModulBeschreibung[] = [
-  { id: "zeiterfassung", name: "Zeiterfassung", symbol: "fa-stopwatch", art: "fach",
+  { id: "zeiterfassung", name: "Zeiterfassung", kurz: "Timer & gebuchte Zeit", symbol: "fa-stopwatch", art: "fach",
     text: "Timer und gebuchte Zeit an jeder Arbeitskarte; Ideen haben keine Zeiterfassung.",
     ansichten: ["Zeit an der Karte", "Stundenzettel unter Zeiten"], felder: ["Schätzung"] },
-  { id: "arbeitszeit", name: "Arbeitszeit und Urlaub", symbol: "fa-calendar-check", art: "fach",
+  { id: "arbeitszeit", name: "Arbeitszeit und Urlaub", kurz: "Auslastung & Abwesenheiten", symbol: "fa-calendar-check", art: "fach",
     text: "Zeigt Zeiten und Abwesenheiten der Mitglieder; das Zeitkonto bleibt bei jeder Person.",
     ansichten: ["Auslastung der Mitglieder", "Abwesenheiten im Kalender"], felder: [] },
-  { id: "serien", name: "Serien und Termine", symbol: "fa-repeat", art: "fach",
+  { id: "serien", name: "Serien und Termine", kurz: "Wiederkehrende Karten", symbol: "fa-repeat", art: "fach",
     text: "Wiederkehrende Karten und Termine mit Teilnehmern, angelegt in ihrer Zielspalte.",
     ansichten: ["Serien und Termine", "Termine im Kalender"], felder: ["Serie"] },
-  { id: "berichte", name: "Berichte", symbol: "fa-file-lines", art: "fach",
+  { id: "berichte", name: "Berichte", kurz: "PDF, Tabelle oder Text", symbol: "fa-file-lines", art: "fach",
     text: "Auswertungen des Boards als PDF, Tabelle oder Text.",
     ansichten: ["Berichte"], felder: [] },
-  { id: "transkripte", name: "Transkripte", symbol: "fa-closed-captioning", art: "anbindung",
+  { id: "transkripte", name: "Transkripte", kurz: "Aufnahmen an Karten", symbol: "fa-closed-captioning", art: "anbindung",
     text: "Karte mit Aufnahme und Transkript verknüpfen, Sprung zur Fundstelle; Spracheingabe beim Erfassen.",
     ansichten: ["Transkripte im Kartendetail"], felder: ["Transkript-Marken"] },
-  { id: "vorlesen", name: "Vorlesen", symbol: "fa-volume-high", art: "anbindung",
+  { id: "vorlesen", name: "Vorlesen", kurz: "Karten anhören", symbol: "fa-volume-high", art: "anbindung",
     text: "Beschreibung, Kommentare und den Tagesplan vorlesen lassen.",
     ansichten: ["Vorlesen an Beschreibung, Kommentaren und in Heute"], felder: [] },
-  { id: "ki", name: "KI an der Karte", symbol: "fa-wand-magic-sparkles", art: "anbindung",
+  { id: "ki", name: "KI an der Karte", kurz: "Zusammenfassen, Checkliste, Labels", symbol: "fa-wand-magic-sparkles", art: "anbindung",
     text: "Zusammenfassen, Checkliste und Labels vorschlagen, aus Text Karten machen; übernommen wird nur, was du bestätigst.",
     ansichten: ["Vorschläge im Kartendetail", "Karten aus Text beim Anlegen"], felder: [] },
 ];

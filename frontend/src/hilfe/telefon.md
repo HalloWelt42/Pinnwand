@@ -193,11 +193,16 @@ Termine stehen. **Alle gelesen** markiert alle auf einmal.
 Bekommt dieses Telefon noch keine Mitteilungen, steht oben **Mitteilungen erlauben** (siehe
 [Mitteilungen aufs Telefon](hilfe:hinweise/push)).
 
+## Einstellungen am Telefon {#einstellungen}
+Das Zahnrad oben rechts öffnet die Einstellungen: **Farbschema** und **Schriftgröße** für dieses Telefon, **Hinweise** (welche
+Art in der Pinnwand und als Mitteilung kommt, dazu Mitteilungen auf diesem Telefon und eine Testmitteilung) und
+**Abmelden**. Alles andere stellst du am Rechner ein (siehe [Einstellungen](hilfe:einstellungen)).
+
 ## Was du am Rechner machst {#rechner}
 Am Rechner hast du die ganze Pinnwand. Dort erledigst du:
 
-- Boards anlegen und die Einstellungen eines Boards: Module, Spalten, Labels, Felder, Rollen und Mitglieder,
-- deine persönlichen Einstellungen: Darstellung, welche Hinweise wohin kommen, Ordner und Papierkorb,
+- Boards anlegen und die Einstellungen eines Boards: Spalten, Labels, Felder, Module, Personen und Rollen,
+- Ordner und Papierkorb, Personen, Verbindungen und Betrieb der Pinnwand,
 - am Kartendetail Notizen, Labels, Priorität und eigene Felder, Anhänge, Verknüpfungen und die Vorschläge der KI,
 - die Ansichten Liste, Kalender und Zeitachse eines Boards, Archiv und Papierkorb,
 - Serien und Termine, Arbeitszeit und Urlaub, den Stundenzettel und Berichte,

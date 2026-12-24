@@ -8,7 +8,7 @@ Mit dem Modul Vorlesen liest dir die Pinnwand Texte laut vor: die ganze Karte, B
 
 ## Was du brauchst {#voraussetzungen}
 - Das Modul **Vorlesen** ist an (siehe [Module einschalten](hilfe:module/einschalten)). An Karten und Kommentaren muss es im Board dieser Karte an sein. Für Heute und die Berichte genügt es, wenn eines deiner Boards es an hat.
-- Die Vertonung ist mit der Pinnwand verbunden. Fehlt die Verbindung, gibt es keine Lautsprecher-Knöpfe; warum, sagt der Reiter **Module** (siehe [Wenn eine Verbindung fehlt](hilfe:module/verbindung-fehlt)).
+- Die Vertonung ist mit der Pinnwand verbunden. Fehlt die Verbindung, gibt es keine Lautsprecher-Knöpfe; warum, steht in den Einstellungen des Boards unter **Module** (siehe [Wenn eine Verbindung fehlt](hilfe:module/verbindung-fehlt)).
 - Die Pinnwand fragt die Vertonung in deinem Namen. Dein Konto muss sie also nutzen dürfen.
 
 ## Was vorgelesen werden kann {#was}
@@ -50,8 +50,8 @@ Es klingt immer nur ein Text gleichzeitig:
 - Startest du im Kartendetail eine Transkript-Stelle zum Abspielen (siehe [Abspielen ab der Stelle](hilfe:transkripte/abspielen)), endet das Vorlesen.
 
 ## Stimme und Tempo {#stimme}
-Die Stimme ist für die ganze Pinnwand eingestellt und gilt für alle gleich: unter **Einstellungen**, **App und
-Verbindungen**, Gruppe **Verbindungen**, Feld **Vorlesestimme**. Zur Wahl stehen die Stimmen aus dem Katalog der
+Die Stimme ist für die ganze Pinnwand eingestellt und gilt für alle gleich: unter **Einstellungen**, **Verbindungen**,
+**Vertonung**, Feld **Stimme**. Zur Wahl stehen die Stimmen aus dem Katalog der
 Vertonung und die privaten Stimmen, die die Vertonung der Pinnwand freigibt; die Liste kommt jedes Mal aus der
 Vertonung. Ohne Wahl spricht die Stimme ab Werk der Vertonung.
 

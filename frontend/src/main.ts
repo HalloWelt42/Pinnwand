@@ -12,6 +12,7 @@ import "./stil/board.css";
 import "./stil/detail.css";
 import "./stil/uebersicht.css";
 import "./stil/verwaltung.css";
+import "./stil/einstellungen.css";
 import "./stil/zeit.css";
 import "./stil/planung.css";
 import "./stil/telefon.css";

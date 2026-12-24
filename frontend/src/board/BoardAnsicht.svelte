@@ -127,7 +127,7 @@
     </nav>
     <div class="rechts">
       <span class="pw-personen" title="Mitglieder">{#each mitKonto(b) as m (m.konto)}<Person id={m.konto} />{/each}</span>
-      {#if darf(b, "mitglieder.verwalten")}<a class="knopf klein" href={boardPfad(b.kuerzel, "einstellungen/mitglieder")}><i class="fa-solid fa-user-plus"></i>Einladen</a>{/if}
+      {#if darf(b, "mitglieder.verwalten")}<a class="knopf klein" href={boardPfad(b.kuerzel, "einstellungen/personen")}><i class="fa-solid fa-user-plus"></i>Einladen</a>{/if}
       <a class="knopf klein" href={boardPfad(b.kuerzel, "einstellungen")} title="Einstellungen des Boards: Module, Spalten, Labels, Felder, Rollen, Mitglieder"><i class="fa-solid fa-sliders"></i>Einstellungen</a>
     </div>
     <div class="pfad"><i class="fa-solid fa-folder"></i>{ordner}<span class="pw-schluessel">Kürzel {b.kuerzel}</span>

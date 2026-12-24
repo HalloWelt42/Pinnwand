@@ -11,11 +11,11 @@
   $effect(() => { void verbindungenPruefen(); });
 
   /** Lampe und Wort: verbunden, gestört (mit Grund) oder nicht eingerichtet (dann fehlt der Dienst in der Liste) */
-  function lage(d: Dienst): { art: string; wort: string; grund: string } {
+  function lage(d: Dienst): { art: string; wort: string; grund: string; fehlt?: boolean } {
     const v = verbindungen.liste.find((x) => x.name === d.name);
     if (v?.ok) return { art: "gut", wort: "verbunden", grund: v.meldung };
     if (!v && !verbindungen.geprueft) return { art: "", wort: "wird geprüft", grund: "" };
-    if (!v || v.meldung === "nicht eingerichtet") return { art: "", wort: "nicht eingerichtet", grund: "" };
+    if (!v || v.meldung === "nicht eingerichtet") return { art: "", wort: "nicht eingerichtet", grund: "", fehlt: true };
     return { art: "gefahr", wort: "gestört", grund: v.meldung };
   }
 </script>
@@ -30,7 +30,7 @@
           <span class="verbindung" title={l.grund || undefined}><span class="lampe {l.art}"></span>{l.wort}</span>
           <span class="neben">{l.art === "gefahr" ? l.grund : d.wofuer}</span>
         {/snippet}
-        {#if einstellungen.felder.length}<AppFelder felder={d.felder} />{/if}
+        {#if einstellungen.felder.length}<AppFelder felder={d.felder.filter((f) => !(l.fehlt && f.erstMitDienst))} />{/if}
       </Klappe>
     {/each}
   </div>

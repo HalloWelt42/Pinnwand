@@ -9,6 +9,8 @@ export interface AppFeld {
   name: string;
   /** Einheit hinter der Zahl; ohne: die des Servers */
   einheit?: string;
+  /** nur zeigen, wenn der Dienst eingerichtet ist: vorher hat er nichts zur Wahl */
+  erstMitDienst?: boolean;
 }
 
 export interface Dienst {
@@ -24,9 +26,9 @@ export const DIENSTE: readonly Dienst[] = [
     { feld: "kellerwolke_adresse", name: "Adresse" }, { feld: "kellerwolke_schluessel", name: "Schlüssel" }] },
   { name: "Leitstelle", symbol: "fa-wand-magic-sparkles", wofuer: "KI an der Karte", felder: [
     { feld: "leitstelle_adresse", name: "Adresse" }, { feld: "leitstelle_schluessel", name: "Schlüssel" },
-    { feld: "ki_modell", name: "Modell" }, { feld: "leitstelle_extern", name: "Externe Modelle" }] },
+    { feld: "ki_modell", name: "Modell", erstMitDienst: true }, { feld: "leitstelle_extern", name: "Externe Modelle", erstMitDienst: true }] },
   { name: "Vertonung", symbol: "fa-volume-high", wofuer: "Vorlesen", felder: [
-    { feld: "vertonung_adresse", name: "Adresse" }, { feld: "vorlesen_stimme", name: "Stimme" }] },
+    { feld: "vertonung_adresse", name: "Adresse" }, { feld: "vorlesen_stimme", name: "Stimme", erstMitDienst: true }] },
   { name: "Transkription", symbol: "fa-microphone", wofuer: "Transkripte & Spracheingabe", felder: [
     { feld: "transkription_adresse", name: "Adresse" }] },
 ];

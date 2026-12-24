@@ -69,6 +69,9 @@ fieldset.pw-e-sperre:disabled .pw-e-reihe > :is(.pw-e-griff, button.symbol) { vi
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%238c867b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .pw-e .pw-e-app .auswahl { width: var(--e-feld); }
 .pw-e .pw-e-app .auswahl-knopf { width: 100%; height: var(--e-hoehe); justify-content: space-between; border-color: transparent; background: var(--e-flaeche); font-size: inherit; }
+/* nichts gewählt oder nichts im Angebot: das Feld sagt es, statt leer zu bleiben */
+.pw-e .pw-e-app .auswahl-knopf:has(> .auswahl-pfeil:first-child)::before { content: "nicht gewählt"; color: var(--text-3); }
+.pw-e .pw-e-app .einstellung-chips:empty::before { content: "keine im Angebot"; color: var(--text-3); }
 
 /* Zahl mit Minus und Plus: ein Feld, die Einheit dahinter; dieselbe Gestalt für die Zahlen des Appkerns */
 .pw-e-inhalt .pw-zahlfeld { justify-content: flex-start; gap: var(--a3); }
@@ -86,9 +89,7 @@ fieldset.pw-e-sperre:disabled .pw-e-reihe > :is(.pw-e-griff, button.symbol) { vi
 .pw-e-zeile > .name, .pw-e-app .einstellung .name { color: var(--text); font-weight: 500; min-width: 0; }
 .pw-e-zeile > .name.mit-punkt { display: flex; align-items: center; gap: 10px; text-decoration: none; overflow-wrap: anywhere; }
 .pw-e-zeile > .wert, .pw-e-app .einstellung .wert { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 6px var(--a3); min-width: 0; padding: 4px 0; color: var(--text-2); }
-.pw-e-app .einstellung .erklaerung:empty { display: none; }
-.pw-e-app .einstellung .erklaerung { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* Zusatz des Servers, etwa ein Pfad: eine Zeile */
-.pw-e-innen .erklaerung { display: none; }   /* den Stand der Verbindung sagt die Lampe der Zeile */
+.pw-e-app .einstellung .erklaerung { display: none; }   /* steht im Hinweis der Zeile; den Stand einer Verbindung sagt ihre Lampe */
 .pw-e-app .einstellung .wert .eingabe:is(.einstellung-text, select) { width: var(--e-feld); }
 .pw-e-app .einstellung-reihe, .pw-e-app .einstellung-chips { justify-content: flex-start; }
 .pw-e-app .einstellung-reihe.untereinander { align-items: flex-start; }

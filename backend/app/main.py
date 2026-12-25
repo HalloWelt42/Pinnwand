@@ -42,7 +42,7 @@ def app_bauen(daten: Path, transport: httpx.AsyncBaseTransport | None = None, uh
                             sprachausgabe=sprachausgabe,
                             sitzung_still_sek=lambda: geruest.einstellungen.stand.sitzung_still_stunden * 3600)
     geruest.einstellungen.anbieten("ki_modell", geruest.leitstelle_angebot("text"))
-    geruest.einstellungen.anbieten("transkription_adresse", geruest.verbund.angebot("Transkription", "transkription", transkription.adresse))
+    geruest.einstellungen.anbieten("transkription_adresse", geruest.verbund.angebot("Vertonung", "vertonung", transkription.adresse))
     geruest.verbund.anmelden("Transkription", transkription.adresse)
     geruest.begleiter_anmelden(Start(geruest.db), Vorbuchung(dienste.serien), Faelligkeit(dienste.hinweise), dienste.mitteilungen)
     app = geruest.fastapi()

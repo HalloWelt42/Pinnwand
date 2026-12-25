@@ -13,7 +13,7 @@ KI = {"gruppe": "KI an der Karte"}
 
 class AppEinstellungen(Grundeinstellungen, VorlesenEinstellungen):
     transkription_adresse: str = Field("", title="Transkription", json_schema_extra=VERBINDUNGEN,
-                                       description="Adresse der Transkription: Transkripte an Karten, Abspielen ab der "
+                                       description="Adresse der Vertonung: Transkripte an Karten, Abspielen ab der "
                                                    "Stelle und die Spracheingabe beim Erfassen. Leer: ohne "
                                                    "Transkripte und Spracheingabe.")
     sitzung_still_stunden: int = Field(3, ge=1, le=72, title="Sitzung gilt als beendet nach",

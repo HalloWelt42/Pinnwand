@@ -1,7 +1,7 @@
 ---
 zweck: "Plant Arbeit auf Boards: Karten in Spalten mit der Mechanik der alten Pinnwand, mehrere Boards mit eigenen Mitgliedern, Rollen und Rechten, angemeldet mit dem Konto der Kellerwolke, live für alle Beteiligten."
 geraet: [pi]
-abhaengigkeiten: [kellerwolke, leitstelle, transkription, vertonung, appkern]
+abhaengigkeiten: [kellerwolke, leitstelle, vertonung, appkern]
 daten:
   - "Pi: {{wurzel}}/daten/pinnwand.sqlite, alle Boards, Karten, Ordner, Hinweise, Vorlagen, Zeiteinträge, Timer, Zeitkonten, Abwesenheiten, Serien und Termine, das Journal für Rückgängig und die Einstellungen"
   - "Kellerwolke: Anhänge der Karten in der Ablage der Pinnwand, ein Ordner je Board; erstellte Berichte im Ordner Berichte"
@@ -47,7 +47,7 @@ Board ein Weg dorthin); die Karten der Serien legt die Pinnwand jeden Tag selbst
 [[Leitstelle]] vor: eine Zusammenfassung (Knopf mit dem Zauberstab im Kopf des Kartendetails), neue Punkte der
 Checkliste, Labels und, in der Schnelleingabe einer Spalte unter "Aus Text", mehrere Karten aus einem Text. Übernommen
 wird nur, was man in der Vorschau bestätigt, mit Rückgängig. Das Modul Transkripte hängt Stellen aus der
-[[Transkription]] an eine Karte (suchen, abspielen ab der Stelle, Notiz) und bringt am Telefon unter Erfassen
+[[Vertonung]] an eine Karte (suchen, abspielen ab der Stelle, Notiz) und bringt am Telefon unter Erfassen
 "Sprechen": der Text wächst beim Sprechen an jeder Pause, nach dem Stopp stehen Titel und Beschreibung zum Prüfen da. Suchen, hören und sprechen kann nur, wer die
 Transkription selbst nutzen darf. Vorlesen spricht über die [[Vertonung]] die Beschreibung, die ganze Karte, einen
 Kommentar, den Tagesplan in Heute und Berichte (Lautsprecher-Knopf; ein zweites Tippen hält an). Die Pinnwand entsteht
@@ -68,7 +68,7 @@ Was eine Stufe noch nicht hat, zeigt die Oberfläche nicht.
 - [[Leitstelle]] für KI an der Karte: dort unter Anwendungen einen Schlüssel für die Pinnwand erzeugen, in der Pinnwand
   unter Einstellungen, App und Verbindungen in der Gruppe Verbindungen Adresse und Schlüssel eintragen; das Modell steht
   dort in der Gruppe KI an der Karte (leer: die Leitstelle wählt). Ohne Leitstelle läuft alles andere wie gewohnt, nur ohne Vorschläge.
-- [[Transkription]] für das Modul Transkripte: in der Pinnwand unter Einstellungen, App und Verbindungen ihre Adresse eintragen
+- [[Vertonung]] für das Modul Transkripte: in der Pinnwand unter Einstellungen, App und Verbindungen ihre Adresse eintragen
   (die Auswahl bietet gefundene an). Angemeldet wird mit dem App-Schlüssel der Pinnwand im Auftrag der Person; die
   Transkription muss die Konten zulassen, die sie über die Pinnwand nutzen sollen. Ohne Adresse läuft alles andere wie
   gewohnt.
